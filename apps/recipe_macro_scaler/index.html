@@ -1,0 +1,3689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Recipe Macro &amp; Serving Calculator — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg: #080d12;
+      --surface: #0f1720;
+      --surface-2: #15212d;
+      --surface-3: #1c2c3c;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.14);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.13);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--emerald-bright);
+      outline-offset: 2px;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.13), transparent 40%),
+        radial-gradient(circle at 90% 6%, rgba(245, 158, 11, 0.10), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Toast: bottom-right on desktop (never overlaps header or bottom-left chip), below sticky header on mobile */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1200;
+      background: rgba(10, 20, 28, 0.97);
+      border: 1.5px solid var(--emerald-bright);
+      color: #ecfdf5;
+      padding: 10px 15px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 28px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-msg {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toast-undo-btn {
+      appearance: none;
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--amber-bright);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .toast-undo-btn:hover {
+      background: rgba(245, 158, 11, 0.35);
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 22px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+      color: #06131a;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .brand-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .brand-name {
+      color: var(--emerald-bright);
+      font-weight: 900;
+    }
+
+    .brand-h1 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .brand-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+      background: var(--emerald-bg);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 1.5px 6px;
+      border-radius: 999px;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Segmented Unit Toggle */
+    .unit-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .unit-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .unit-btn.active {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #041b13;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sm {
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .btn-danger-ghost {
+      background: rgba(251, 113, 133, 0.08);
+      border-color: rgba(251, 113, 133, 0.26);
+      color: var(--rose);
+    }
+
+    .btn-danger-ghost:hover {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: rgba(251, 113, 133, 0.5);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #031a12;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #1f1302;
+    }
+
+    .btn-amber:hover {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    }
+
+    /* Recipe Switcher Strip */
+    .recipe-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .recipe-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .recipe-tab {
+      appearance: none;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      min-width: 0;
+    }
+
+    .recipe-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .recipe-tab.active {
+      border-color: var(--emerald-bright);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 32, 0.95));
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.16);
+    }
+
+    .recipe-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .recipe-tab-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .recipe-tab-name-short {
+      display: none;
+    }
+
+    .recipe-tab-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--emerald-bright);
+      background: var(--emerald-bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .recipe-tab-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      min-width: 0;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .recipe-title-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      transition: all 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .icon-btn.danger:hover {
+      color: var(--rose);
+      border-color: rgba(251, 113, 133, 0.5);
+      background: var(--rose-bg);
+    }
+
+    .inline-rename-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .inline-rename-input {
+      background: var(--surface-2);
+      border: 1.5px solid var(--emerald-bright);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      min-width: 180px;
+    }
+
+    /* Servings Scaler Card */
+    .scaler-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .servings-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .servings-num {
+      font-size: 28px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      color: var(--amber-bright);
+      line-height: 1;
+    }
+
+    .servings-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .scale-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .scale-pill {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .scale-pill:hover {
+      border-color: var(--amber-bright);
+    }
+
+    .scale-pill.active {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      border-color: #fde68a;
+      color: #1c1203;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    input[type="range"]#servings-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--amber));
+      cursor: pointer;
+    }
+
+    input[type="range"]#servings-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--amber);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--dim);
+      font-weight: 700;
+      padding: 0 2px;
+    }
+
+    /* Macro Dashboard */
+    .macro-hero {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .donut-wrap svg {
+      width: 124px;
+      height: 124px;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-cal {
+      font-size: 22px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .donut-sub {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .cal-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .stat-tile.batch-tile {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), var(--surface-2));
+    }
+
+    .stat-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .stat-tile.batch-tile .stat-val {
+      color: var(--amber-bright);
+    }
+
+    .stat-note {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Macro Bars */
+    .macro-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .macro-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .macro-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      gap: 6px;
+    }
+
+    .macro-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .macro-nums {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .macro-nums strong {
+      color: var(--text);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Grocery Checklist */
+    .grocery-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .counter-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--emerald-bright);
+      background: var(--emerald-bg);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ingredient-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ingredient-item-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ingredient-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.16s ease;
+      user-select: none;
+    }
+
+    .ingredient-row:hover {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: var(--surface-3);
+    }
+
+    .ingredient-row.checked {
+      opacity: 0.56;
+      background: rgba(15, 23, 32, 0.72);
+      border-color: rgba(52, 211, 153, 0.25);
+    }
+
+    .ing-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ing-check {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(8, 13, 18, 0.6);
+      color: transparent;
+      transition: all 0.14s ease;
+    }
+
+    .ingredient-row.checked .ing-check {
+      background: var(--emerald);
+      border-color: var(--emerald-bright);
+      color: #031a12;
+    }
+
+    .ing-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .ing-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .ing-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ingredient-row.checked .ing-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .ing-aisle-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--sky);
+      background: var(--sky-bg);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .ing-macros {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .ing-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ing-qty {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--amber-bright);
+      background: var(--amber-bg);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .ingredient-row.checked .ing-qty {
+      color: var(--emerald-bright);
+      background: var(--emerald-bg);
+      border-color: rgba(52, 211, 153, 0.25);
+    }
+
+    .ing-action-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .ing-action-btn:hover {
+      background: rgba(148, 163, 184, 0.22);
+      color: var(--text);
+    }
+
+    .ing-del-btn {
+      background: rgba(251, 113, 133, 0.12);
+      color: var(--rose);
+    }
+
+    .ing-del-btn:hover {
+      background: rgba(251, 113, 133, 0.26);
+      color: #ffe4e6;
+    }
+
+    /* Inline Ingredient Editor */
+    .ing-edit-panel {
+      background: #0b131b;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .ing-edit-actions {
+      grid-column: span 6;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      padding-top: 2px;
+    }
+
+    .grocery-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .grocery-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .grocery-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Custom Ingredient Form */
+    .custom-form {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field.span-3 { grid-column: span 3; }
+    .field.span-2 { grid-column: span 2; }
+    .field.span-1 { grid-column: span 1; }
+    .field.span-6 { grid-column: span 6; }
+
+    .field label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 9px;
+      border-radius: 8px;
+    }
+
+    .field textarea {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--emerald-bright);
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.2);
+      outline: none;
+    }
+
+    .db-suggest-bar {
+      grid-column: span 6;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      color: #d1fae5;
+      flex-wrap: wrap;
+    }
+
+    .db-suggest-bar.visible {
+      display: flex;
+    }
+
+    /* Preview Box (expanded on desktop so 7+ aisle-grouped items never clip) */
+    .grocery-preview {
+      background: #0a1016;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    /* Utility bar at bottom of workspace (safe placement for Reset outside sticky mobile header) */
+    .workspace-utility {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 32, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .utility-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Paste / New Recipe Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(4, 8, 14, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 640px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .modal-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px;
+      gap: 10px;
+    }
+
+    .parse-preview-box {
+      background: #0a1016;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .parse-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .parse-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .parse-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(21, 33, 45, 0.72);
+    }
+
+    .parse-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .parse-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1.5px 5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .parse-badge.matched {
+      color: var(--emerald-bright);
+      background: var(--emerald-bg);
+    }
+
+    .parse-badge.est {
+      color: var(--amber-bright);
+      background: var(--amber-bg);
+    }
+
+    .parse-row-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .parse-row-right {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Responsive Tablet / Mobile */
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .col-stack {
+        display: contents;
+      }
+      #scaler-card { order: 1; }
+      #macro-dashboard-card { order: 2; }
+      #grocery-card { order: 3; }
+      #custom-card { order: 4; }
+      #preview-card { order: 5; }
+    }
+
+    @media (max-width: 520px) {
+      .app-shell {
+        padding: 0 10px 28px;
+        gap: 10px;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(8, 13, 18, 0.95);
+        backdrop-filter: blur(10px);
+        margin: 0 -10px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .brand {
+        gap: 8px;
+        width: 100%;
+      }
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+      }
+      .brand-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+      .brand-eyebrow {
+        font-size: 9.5px;
+      }
+      .brand-badge {
+        display: inline-block;
+        font-size: 8.5px;
+        padding: 1px 5px;
+      }
+      .brand-h1 {
+        font-size: 14px;
+        line-height: 1.18;
+      }
+      .topbar-controls {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      .unit-btn {
+        font-size: 11px;
+        padding: 5px 8px;
+      }
+      #new-recipe-btn {
+        font-size: 11px;
+        padding: 6px 10px;
+      }
+      .btn-label-long {
+        display: inline;
+      }
+      .btn {
+        font-size: 11.5px;
+        padding: 7px 10px;
+      }
+      .recipe-strip {
+        display: flex;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .recipe-tab {
+        flex: 1 0 112px;
+        min-width: 112px;
+        padding: 8px 8px;
+        border-radius: 10px;
+      }
+      .recipe-tab-name {
+        font-size: 12px;
+      }
+      .recipe-tab-name-full {
+        display: none;
+      }
+      .recipe-tab-name-short {
+        display: inline;
+      }
+      .recipe-tab-tag {
+        display: none;
+      }
+      .recipe-tab-meta {
+        font-size: 10px;
+      }
+      .card {
+        padding: 12px 11px;
+        border-radius: 14px;
+        gap: 10px;
+      }
+      .card-title {
+        font-size: 13.5px;
+      }
+      .servings-num {
+        font-size: 22px;
+      }
+      .servings-label {
+        font-size: 11.5px;
+      }
+      .scale-pill {
+        font-size: 11px;
+        padding: 4px 7px;
+      }
+      .macro-hero {
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 10px;
+      }
+      .donut-wrap, .donut-wrap svg {
+        width: 92px;
+        height: 92px;
+      }
+      .donut-cal {
+        font-size: 16px;
+      }
+      .donut-sub {
+        font-size: 8.5px;
+      }
+      .stat-tile {
+        padding: 7px 8px;
+      }
+      .stat-val {
+        font-size: 15px;
+      }
+      .stat-note {
+        font-size: 9.5px;
+      }
+      .ingredient-row {
+        padding: 8px 9px;
+        gap: 7px;
+      }
+      .ing-name {
+        font-size: 12px;
+      }
+      .ing-aisle-chip {
+        display: none;
+      }
+      .ing-macros {
+        font-size: 10px;
+      }
+      .ing-qty {
+        font-size: 12px;
+        padding: 3px 7px;
+      }
+      .custom-form,
+      .ing-edit-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .field.span-3,
+      .field.span-2,
+      .field.span-1,
+      .field.span-6,
+      .db-suggest-bar,
+      .ing-edit-actions {
+        grid-column: span 1;
+      }
+      .field.mobile-full,
+      .db-suggest-bar,
+      .ing-edit-actions {
+        grid-column: span 2;
+      }
+      .modal-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .grocery-preview {
+        max-height: 360px;
+      }
+      /* Place mobile toast at bottom-right so it never overlaps sticky header or bottom-left action chip */
+      .toast {
+        top: auto;
+        bottom: 14px;
+        right: 10px;
+        left: auto;
+        transform: translateY(12px);
+        font-size: 11.5px;
+        padding: 8px 12px;
+      }
+      .toast.show {
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Scale recipes cleanly with Unicode kitchen fractions, instant US ↔ Metric conversion, live SVG macro donut ring, and checkable grocery list copy. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/recipe_macro_scaler/" />
+<meta property="og:title" content="Free Recipe Macro &amp; Serving Calculator — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Scale recipes cleanly with Unicode kitchen fractions, instant US ↔ Metric conversion, live SVG macro donut ring, and checkable grocery list copy. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/recipe_macro_scaler/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Recipe Macro &amp; Serving Calculator — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Scale recipes cleanly with Unicode kitchen fractions, instant US ↔ Metric conversion, live SVG macro donut ring, and checkable grocery list copy. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Recipe Macro & Serving Calculator","description":"Scale recipes cleanly with Unicode kitchen fractions, instant US ↔ Metric conversion, live SVG macro donut ring, and checkable grocery list copy. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/recipe_macro_scaler/","applicationCategory":"HealthApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <div id="copy-toast" data-testid="copy-toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-msg" class="toast-msg"></span>
+  </div>
+
+  <!-- Paste / New Recipe Modal -->
+  <div id="recipe-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title" class="modal-title">Paste or Create a Custom Recipe</h2>
+          <p class="modal-sub">Paste any ingredient list — fractions, ranges &amp; weights auto-parse with offline nutrition &amp; density lookup.</p>
+        </div>
+        <button type="button" id="modal-close-btn" class="icon-btn" aria-label="Close modal">×</button>
+      </div>
+
+      <form id="paste-recipe-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="modal-form-grid">
+          <div class="field">
+            <label for="modal-recipe-name">Recipe Name</label>
+            <input id="modal-recipe-name" data-testid="modal-recipe-name" type="text" placeholder="e.g. High-Protein Oat Bowl" required />
+          </div>
+          <div class="field">
+            <label for="modal-recipe-servings">Serves (Yield)</label>
+            <input id="modal-recipe-servings" data-testid="modal-recipe-servings" type="number" min="0.5" max="24" step="0.5" value="2" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="modal-recipe-text">Ingredients (one per line)</label>
+          <textarea
+            id="modal-recipe-text"
+            data-testid="modal-recipe-text"
+            rows="6"
+            placeholder="1 1/2 cups rolled oats&#10;500 ml milk&#10;200g chicken breast&#10;2-3 cloves garlic&#10;½ avocado&#10;1/4 tsp salt"
+            required
+          ></textarea>
+        </div>
+
+        <div class="parse-preview-box" id="parse-preview-box">
+          <div class="parse-preview-head">
+            <span>Live Parse Preview</span>
+            <span id="parse-preview-summary">0 items · 0 kcal/srv</span>
+          </div>
+          <div class="parse-preview-list" id="parse-preview-list"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="modal-load-sample-btn" class="btn btn-sm btn-ghost">Load Sample</button>
+          <div class="modal-footer-right">
+            <button type="button" id="modal-cancel-btn" class="btn btn-sm">Cancel</button>
+            <button type="submit" id="modal-save-recipe-btn" data-testid="modal-save-recipe-btn" class="btn btn-primary">Save Recipe</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header (Clean & Uncrowded — Reset moved to bottom utility bar) -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" />
+            <path d="M7.5 4.2A9 9 0 0 1 16.5 4.2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-eyebrow">
+            <span class="brand-name">MacroScale</span>
+            <span class="brand-badge">FREE OFFLINE · 155+ FOODS</span>
+          </div>
+          <h1 class="brand-h1">Free Recipe Macro &amp; Serving Calculator</h1>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="unit-toggle" role="group" aria-label="Unit system">
+          <button type="button" id="unit-us-btn" data-testid="unit-us-btn" class="unit-btn active">US Cups/Oz</button>
+          <button type="button" id="unit-metric-btn" data-testid="unit-metric-btn" class="unit-btn">Metric g/ml</button>
+        </div>
+        <button type="button" id="new-recipe-btn" data-testid="new-recipe-btn" class="btn btn-primary">
+          + <span class="btn-label-long">Paste / New </span>Recipe
+        </button>
+      </div>
+    </header>
+
+    <!-- Recipe Switcher Strip -->
+    <div class="recipe-bar-wrap">
+      <nav class="recipe-strip" aria-label="Saved recipes" id="recipe-strip"></nav>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="main-grid">
+      <!-- Left Column: Scaler + Grocery Checklist + Custom Adder -->
+      <div class="col-stack">
+        <!-- Servings Scaler Card -->
+        <section class="card" id="scaler-card">
+          <div class="scaler-top">
+            <div class="servings-readout">
+              <span class="servings-num" id="servings-value" data-testid="servings-value">2</span>
+              <span class="servings-label" id="servings-label">servings batch</span>
+            </div>
+            <div class="scale-pills" role="group" aria-label="Quick servings scale">
+              <button type="button" class="scale-pill" data-servings="0.5" data-testid="pill-half">½x</button>
+              <button type="button" class="scale-pill" data-servings="1" data-testid="pill-1x">1x</button>
+              <button type="button" class="scale-pill active" data-servings="2" data-testid="pill-2x">2x</button>
+              <button type="button" class="scale-pill" data-servings="4" data-testid="pill-4x">4x</button>
+              <button type="button" class="scale-pill" data-servings="6" data-testid="pill-6x">6x</button>
+              <button type="button" class="scale-pill" data-servings="12" data-testid="pill-12x">12x</button>
+            </div>
+          </div>
+
+          <div class="slider-wrap">
+            <input
+              type="range"
+              id="servings-slider"
+              data-testid="servings-slider"
+              min="0.5"
+              max="24"
+              step="0.5"
+              value="2"
+              aria-label="Servings count"
+            />
+            <div class="slider-ticks">
+              <span>0.5</span><span>2</span><span>6</span><span>12</span><span>18</span><span>24 srv</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ingredient & Grocery Checklist Card -->
+        <section class="card" id="grocery-card">
+          <div class="card-header">
+            <div style="min-width:0;flex:1;">
+              <div class="card-title-row" id="recipe-title-display">
+                <h2 class="card-title" id="active-recipe-title" data-testid="active-recipe-title">Honey Garlic Chicken Bowl</h2>
+                <div class="recipe-title-actions">
+                  <button type="button" id="rename-recipe-btn" data-testid="rename-recipe-btn" class="icon-btn" title="Rename recipe" aria-label="Rename recipe">✎</button>
+                  <button type="button" id="delete-recipe-btn" data-testid="delete-recipe-btn" class="icon-btn danger" title="Delete recipe" aria-label="Delete recipe">🗑</button>
+                </div>
+              </div>
+              <div class="inline-rename-row" id="recipe-rename-row" hidden>
+                <input type="text" id="rename-recipe-input" class="inline-rename-input" aria-label="New recipe name" />
+                <button type="button" id="rename-save-btn" class="btn btn-sm btn-primary">Save</button>
+                <button type="button" id="rename-cancel-btn" class="btn btn-sm">Cancel</button>
+              </div>
+              <div class="card-subtitle">Tap or press Space/Enter on any item you already have in your pantry</div>
+            </div>
+            <div class="grocery-header-right">
+              <span class="counter-pill" id="grocery-counter" data-testid="grocery-counter">7/7 items to buy</span>
+            </div>
+          </div>
+
+          <div class="ingredient-list" id="ingredient-list" data-testid="ingredient-list"></div>
+
+          <div class="grocery-actions">
+            <span class="grocery-hint">Copies unchecked items grouped by grocery aisle</span>
+            <div class="grocery-actions-right">
+              <button type="button" id="uncheck-all-btn" data-testid="uncheck-all-btn" class="btn btn-sm btn-ghost">Uncheck All</button>
+              <button type="button" id="copy-grocery-btn" data-testid="copy-grocery-btn" class="btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                Copy Grocery List
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Custom Ingredient Adder -->
+        <section class="card" id="custom-card">
+          <div class="card-header">
+            <h2 class="card-title">+ Add Custom Ingredient</h2>
+            <span class="card-subtitle">Per 1 serving · leave macros blank to auto-estimate</span>
+          </div>
+          <form class="custom-form" id="custom-ing-form">
+            <div class="field span-3 mobile-full">
+              <label for="ing-name-input">Ingredient Name</label>
+              <input id="ing-name-input" data-testid="ing-name-input" type="text" placeholder="e.g. Greek Yogurt" required />
+            </div>
+            <div class="field span-2">
+              <label for="ing-amount-input">Amt (1 srv)</label>
+              <input id="ing-amount-input" data-testid="ing-amount-input" type="number" step="any" min="0.01" placeholder="0.5" required />
+            </div>
+            <div class="field span-1">
+              <label for="ing-unit-select">Unit</label>
+              <select id="ing-unit-select" data-testid="ing-unit-select">
+                <option value="cup">cup</option>
+                <option value="oz">oz</option>
+                <option value="lb">lb</option>
+                <option value="tbsp">tbsp</option>
+                <option value="tsp">tsp</option>
+                <option value="g">g</option>
+                <option value="ml">ml</option>
+                <option value="scoop">scoop</option>
+                <option value="pcs">pcs</option>
+              </select>
+            </div>
+
+            <div class="db-suggest-bar" id="db-suggest-bar">
+              <span id="db-suggest-text"></span>
+              <button type="button" id="db-suggest-apply" class="btn btn-sm btn-primary">Auto-fill Macros</button>
+            </div>
+
+            <div class="field span-2">
+              <label for="ing-cal-input">Calories</label>
+              <input id="ing-cal-input" data-testid="ing-cal-input" type="number" step="1" min="0" placeholder="Auto" />
+            </div>
+            <div class="field span-1">
+              <label for="ing-protein-input">P (g)</label>
+              <input id="ing-protein-input" data-testid="ing-protein-input" type="number" step="0.5" min="0" placeholder="Auto" />
+            </div>
+            <div class="field span-1">
+              <label for="ing-carbs-input">C (g)</label>
+              <input id="ing-carbs-input" data-testid="ing-carbs-input" type="number" step="0.5" min="0" placeholder="Auto" />
+            </div>
+            <div class="field span-2">
+              <label for="ing-fat-input">F (g)</label>
+              <input id="ing-fat-input" data-testid="ing-fat-input" type="number" step="0.5" min="0" placeholder="Auto" />
+            </div>
+            <div class="field span-6 mobile-full">
+              <button type="submit" id="add-ing-btn" data-testid="add-ing-btn" class="btn btn-amber" style="width:100%;">
+                + Add to Recipe &amp; Recalculate Macros
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Right Column: Live Per-Serving & Batch Macro Dashboard + Copy Preview -->
+      <div class="col-stack">
+        <section class="card" id="macro-dashboard-card" data-testid="macro-dashboard-card">
+          <div class="card-header">
+            <h2 class="card-title">Live Macro Breakdown</h2>
+            <span class="card-subtitle" id="macro-batch-badge" data-testid="macro-batch-badge">2-Serving Batch</span>
+          </div>
+
+          <div class="macro-hero">
+            <div class="donut-wrap">
+              <svg viewBox="0 0 120 120" id="macro-donut-svg" data-testid="macro-donut-svg" aria-label="Macro calorie breakdown donut chart">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="13" />
+                <circle id="donut-protein" cx="60" cy="60" r="46" fill="none" stroke="#34d399" stroke-width="13" stroke-linecap="butt" />
+                <circle id="donut-carbs" cx="60" cy="60" r="46" fill="none" stroke="#fbbf24" stroke-width="13" stroke-linecap="butt" />
+                <circle id="donut-fat" cx="60" cy="60" r="46" fill="none" stroke="#fb7185" stroke-width="13" stroke-linecap="butt" />
+              </svg>
+              <div class="donut-center">
+                <span class="donut-cal" id="donut-cal-val">610</span>
+                <span class="donut-sub">kcal / srv</span>
+              </div>
+            </div>
+
+            <div class="cal-compare-grid">
+              <div class="stat-tile">
+                <span class="stat-kicker">Per Serving</span>
+                <span class="stat-val" id="per-serving-cal" data-testid="per-serving-cal">610 kcal</span>
+                <span class="stat-note" id="per-serving-split">59P · 71C · 10F</span>
+              </div>
+              <div class="stat-tile batch-tile">
+                <span class="stat-kicker" id="batch-kicker">Total (2 srv)</span>
+                <span class="stat-val" id="batch-cal" data-testid="batch-cal">1,220 kcal</span>
+                <span class="stat-note" id="batch-split">118P · 142C · 20F</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="macro-bars">
+            <div class="macro-bar-row">
+              <div class="macro-bar-head">
+                <span><span class="macro-dot" style="background:#34d399;"></span>Protein</span>
+                <span class="macro-nums">
+                  <strong id="per-serving-protein" data-testid="per-serving-protein">59g</strong>/srv ·
+                  <strong id="batch-protein" data-testid="batch-protein">118g</strong> batch
+                  (<span id="pct-protein">39%</span>)
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="bar-protein" style="width:39%; background:linear-gradient(90deg,#10b981,#34d399);"></div>
+              </div>
+            </div>
+
+            <div class="macro-bar-row">
+              <div class="macro-bar-head">
+                <span><span class="macro-dot" style="background:#fbbf24;"></span>Carbs</span>
+                <span class="macro-nums">
+                  <strong id="per-serving-carbs" data-testid="per-serving-carbs">71g</strong>/srv ·
+                  <strong id="batch-carbs" data-testid="batch-carbs">142g</strong> batch
+                  (<span id="pct-carbs">47%</span>)
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="bar-carbs" style="width:47%; background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div>
+              </div>
+            </div>
+
+            <div class="macro-bar-row">
+              <div class="macro-bar-head">
+                <span><span class="macro-dot" style="background:#fb7185;"></span>Fat</span>
+                <span class="macro-nums">
+                  <strong id="per-serving-fat" data-testid="per-serving-fat">10g</strong>/srv ·
+                  <strong id="batch-fat" data-testid="batch-fat">20g</strong> batch
+                  (<span id="pct-fat">14%</span>)
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="bar-fat" style="width:14%; background:linear-gradient(90deg,#f43f5e,#fb7185);"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Grocery List Clipboard Preview (Aisle-Grouped) -->
+        <section class="card" id="preview-card">
+          <div class="card-header">
+            <h2 class="card-title">Aisle-Grouped Grocery Preview</h2>
+            <span class="card-subtitle" id="preview-unit-label">US Kitchen Fractions</span>
+          </div>
+          <pre class="grocery-preview" id="grocery-preview-text" data-testid="grocery-preview-text"></pre>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Utility Bar (Safe Reset outside cramped sticky mobile header) -->
+    <div class="workspace-utility">
+      <span class="utility-note">Saved locally in your browser · Density-aware US ↔ Metric conversions · 4P + 4C + 9F macro math</span>
+      <div class="utility-actions">
+        <button type="button" id="reset-btn" data-testid="reset-btn" class="btn btn-sm btn-danger-ghost" title="Reset starter recipes & defaults (6s Undo available)">
+          Reset Defaults
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "macroscale_v1_state";
+      const AISLE_ORDER = [
+        "Produce",
+        "Meat & Seafood",
+        "Dairy & Eggs",
+        "Pantry & Dry",
+        "Oils & Spices"
+      ];
+
+      // =========================================================================
+      // OFFLINE ~155-ITEM NUTRITION & CULINARY DENSITY DATABASE
+      // Tuple format: [name, aliasesCsv, p100, c100, f100, gPerCup, isLiquid, unitWeightG, aisle]
+      // Calories per 100g are derived via exact 4P + 4C + 9F so macros always reconcile!
+      // =========================================================================
+      const RAW_FOOD_DB = [
+        // --- Meat & Seafood (28) ---
+        ["Chicken Breast", "chicken,boneless skinless chicken,chicken tender,chicken fillet", 31, 0, 3.6, 140, 0, 170, "Meat & Seafood"],
+        ["Chicken Thigh", "chicken thighs,boneless chicken thigh", 24, 0, 10, 140, 0, 130, "Meat & Seafood"],
+        ["Ground Turkey", "turkey mince,lean ground turkey,turkey breast", 22, 0, 7, 150, 0, 115, "Meat & Seafood"],
+        ["Turkey Breast", "sliced turkey,roast turkey,deli turkey", 29, 0, 1.5, 140, 0, 115, "Meat & Seafood"],
+        ["Lean Ground Beef", "93/7 ground beef,90/10 ground beef,extra lean beef", 26, 0, 8, 150, 0, 115, "Meat & Seafood"],
+        ["Ground Beef", "beef mince,85/15 ground beef,hamburger meat", 21, 0, 15, 150, 0, 115, "Meat & Seafood"],
+        ["Sirloin Steak", "beef steak,top sirloin,flank steak,skirt steak", 27, 0, 9, 145, 0, 170, "Meat & Seafood"],
+        ["Ribeye Steak", "rib eye,ribeye", 24, 0, 21, 145, 0, 225, "Meat & Seafood"],
+        ["Pork Tenderloin", "pork loin,lean pork", 26, 0, 3.5, 140, 0, 150, "Meat & Seafood"],
+        ["Pork Chop", "pork chops,pork shoulder,ground pork", 24, 0, 12, 140, 0, 160, "Meat & Seafood"],
+        ["Bacon", "pork bacon,streaky bacon", 35, 1, 40, 100, 0, 12, "Meat & Seafood"],
+        ["Turkey Bacon", "smoked turkey bacon", 22, 2, 14, 100, 0, 15, "Meat & Seafood"],
+        ["Ham", "sliced ham,deli ham,diced ham", 19, 2, 5, 140, 0, 28, "Meat & Seafood"],
+        ["Chicken Sausage", "turkey sausage,italian sausage,sausage", 17, 3, 10, 140, 0, 85, "Meat & Seafood"],
+        ["Lamb Chop", "ground lamb,lamb", 25, 0, 16, 145, 0, 140, "Meat & Seafood"],
+        ["Wild Salmon", "salmon,salmon fillet,atlantic salmon,smoked salmon", 24, 0, 11, 145, 0, 142, "Meat & Seafood"],
+        ["Tuna", "canned tuna,tuna steak,ahi tuna,albacore tuna", 26, 0, 1.5, 150, 0, 140, "Meat & Seafood"],
+        ["Shrimp", "prawns,raw shrimp,cooked shrimp", 24, 0, 0.8, 145, 0, 15, "Meat & Seafood"],
+        ["Cod", "cod fillet,white fish,haddock,pollock", 20, 0, 0.7, 145, 0, 150, "Meat & Seafood"],
+        ["Tilapia", "tilapia fillet", 21, 0, 2, 145, 0, 140, "Meat & Seafood"],
+        ["Halibut", "mahi mahi,sea bass,snapper,trout", 22, 0, 2.5, 145, 0, 150, "Meat & Seafood"],
+        ["Sardines", "canned sardines,mackerel,anchovies", 24, 0, 11, 150, 0, 85, "Meat & Seafood"],
+        ["Scallops", "sea scallops,bay scallops", 17, 3, 0.8, 145, 0, 30, "Meat & Seafood"],
+        ["Crab Meat", "lump crab,lobster", 19, 0, 1.2, 135, 0, 100, "Meat & Seafood"],
+        ["Firm Tofu", "tofu,extra firm tofu,silken tofu", 12, 2, 6, 250, 0, 100, "Meat & Seafood"],
+        ["Tempeh", "soy tempeh", 19, 9, 11, 166, 0, 100, "Meat & Seafood"],
+        ["Seitan", "wheat gluten", 25, 4, 1.5, 140, 0, 100, "Meat & Seafood"],
+        ["Rotisserie Chicken", "shredded chicken,cooked chicken", 27, 0, 6, 140, 0, 140, "Meat & Seafood"],
+
+        // --- Dairy & Eggs (24) ---
+        ["Eggs", "egg,large egg,whole egg,eggs", 13, 1, 10, 243, 0, 50, "Dairy & Eggs"],
+        ["Egg Whites", "liquid egg whites,egg white", 11, 0.7, 0.2, 243, 1, 33, "Dairy & Eggs"],
+        ["Whole Milk", "milk,cow milk,fresh milk,2% milk", 3.3, 4.8, 3.2, 244, 1, 244, "Dairy & Eggs"],
+        ["Skim Milk", "nonfat milk,fat free milk,1% milk", 3.4, 5, 0.3, 245, 1, 245, "Dairy & Eggs"],
+        ["Almond Milk", "unsweetened almond milk", 0.5, 0.6, 1.1, 240, 1, 240, "Dairy & Eggs"],
+        ["Oat Milk", "unsweetened oat milk", 1.2, 7, 1.8, 240, 1, 240, "Dairy & Eggs"],
+        ["Soy Milk", "unsweetened soy milk", 3.3, 1.8, 1.8, 243, 1, 243, "Dairy & Eggs"],
+        ["Coconut Milk", "canned coconut milk,full fat coconut milk", 2, 3, 20, 240, 1, 240, "Dairy & Eggs"],
+        ["Heavy Cream", "heavy whipping cream,whipping cream,double cream", 2.8, 2.8, 36, 238, 1, 238, "Dairy & Eggs"],
+        ["Half and Half", "light cream,coffee cream", 3, 4.3, 11.5, 242, 1, 242, "Dairy & Eggs"],
+        ["Greek Yogurt", "nonfat greek yogurt,plain greek yogurt,greek yogurt 0%", 10, 3.6, 0.4, 245, 0, 170, "Dairy & Eggs"],
+        ["Full-Fat Greek Yogurt", "whole milk greek yogurt,plain yogurt,yogurt", 9, 4, 5, 245, 0, 170, "Dairy & Eggs"],
+        ["Cottage Cheese", "low fat cottage cheese,2% cottage cheese", 11, 3.5, 2.5, 226, 0, 113, "Dairy & Eggs"],
+        ["Cheddar Cheese", "shredded cheddar,cheese,colby jack,monterey jack", 24, 1.5, 33, 113, 0, 28, "Dairy & Eggs"],
+        ["Mozzarella Cheese", "shredded mozzarella,fresh mozzarella,part skim mozzarella", 24, 2.5, 17, 112, 0, 28, "Dairy & Eggs"],
+        ["Parmesan Cheese", "grated parmesan,parmigiano,pecorino", 35, 3.5, 26, 100, 0, 28, "Dairy & Eggs"],
+        ["Feta Cheese", "crumbled feta,goat cheese", 14, 4, 21, 150, 0, 28, "Dairy & Eggs"],
+        ["Cream Cheese", "philadelphia cream cheese,ricotta", 6, 4, 34, 232, 0, 28, "Dairy & Eggs"],
+        ["Butter", "unsalted butter,salted butter", 0.8, 0.1, 81, 227, 0, 14, "Dairy & Eggs"],
+        ["Ghee", "clarified butter", 0, 0, 99, 205, 0, 14, "Dairy & Eggs"],
+        ["Sour Cream", "creme fraiche", 2.4, 4.6, 19, 230, 0, 30, "Dairy & Eggs"],
+        ["Whey Protein", "protein powder,vanilla whey,chocolate whey,casein protein", 75, 9, 3, 96, 0, 32, "Dairy & Eggs"],
+        ["Buttermilk", "cultured buttermilk", 3.3, 4.8, 1, 245, 1, 245, "Dairy & Eggs"],
+        ["Swiss Cheese", "provolone,gouda,gruyere", 27, 1.5, 28, 108, 0, 28, "Dairy & Eggs"],
+
+        // --- Grains, Flours & Bread (27) ---
+        ["Rolled Oats", "oats,old fashioned oats,quick oats,oatmeal", 13.2, 67.7, 6.5, 80, 0, 40, "Pantry & Dry"],
+        ["Steel Cut Oats", "irish oats", 12.5, 68, 6.5, 160, 0, 40, "Pantry & Dry"],
+        ["Jasmine Rice", "white rice,basmati rice,long grain rice,rice", 7.2, 79, 0.6, 185, 0, 65, "Pantry & Dry"],
+        ["Sushi Rice", "short grain rice,arborio rice,risotto rice", 6.5, 80, 0.5, 200, 0, 75, "Pantry & Dry"],
+        ["Brown Rice", "whole grain rice,wild rice", 7.5, 76, 2.7, 190, 0, 65, "Pantry & Dry"],
+        ["Cooked Rice", "steamed rice,cooked white rice,cooked brown rice", 2.7, 28, 0.3, 158, 0, 158, "Pantry & Dry"],
+        ["Quinoa", "dry quinoa,white quinoa,red quinoa", 14, 64, 6, 170, 0, 50, "Pantry & Dry"],
+        ["Couscous", "bulgur,farro,barley,millet", 12.8, 77, 0.6, 173, 0, 60, "Pantry & Dry"],
+        ["Pasta", "spaghetti,penne,macaroni,rigatoni,fettuccine,noodles", 13, 74, 1.5, 105, 0, 85, "Pantry & Dry"],
+        ["Whole Wheat Pasta", "protein pasta,chickpea pasta", 14.5, 71, 2.5, 105, 0, 85, "Pantry & Dry"],
+        ["Rice Noodles", "ramen noodles,udon,soba noodles", 6, 80, 0.8, 100, 0, 85, "Pantry & Dry"],
+        ["Bread", "whole wheat bread,sliced bread,white bread,toast", 10, 46, 3.5, 60, 0, 30, "Pantry & Dry"],
+        ["Sourdough Bread", "ciabatta,baguette,artisan bread", 10, 52, 1.5, 60, 0, 45, "Pantry & Dry"],
+        ["Tortilla", "flour tortilla,wrap,burrito tortilla", 8, 50, 7, 60, 0, 45, "Pantry & Dry"],
+        ["Corn Tortilla", "taco shell", 6, 45, 2.8, 60, 0, 26, "Pantry & Dry"],
+        ["Pita Bread", "naan,flatbread", 9, 55, 1.5, 60, 0, 60, "Pantry & Dry"],
+        ["Bagel", "english muffin,burger bun", 10, 53, 1.5, 60, 0, 95, "Pantry & Dry"],
+        ["All-Purpose Flour", "flour,white flour,bread flour,cake flour", 10, 76, 1, 120, 0, 120, "Pantry & Dry"],
+        ["Whole Wheat Flour", "spelt flour,rye flour", 13, 72, 2, 120, 0, 120, "Pantry & Dry"],
+        ["Almond Flour", "almond meal", 21, 21, 50, 96, 0, 96, "Pantry & Dry"],
+        ["Oat Flour", "ground oats", 13, 66, 7, 92, 0, 92, "Pantry & Dry"],
+        ["Coconut Flour", "desiccated coconut", 18, 60, 14, 112, 0, 112, "Pantry & Dry"],
+        ["Cornstarch", "corn starch,tapioca starch,arrowroot", 0.3, 91, 0.1, 128, 0, 8, "Pantry & Dry"],
+        ["Breadcrumbs", "panko,panko breadcrumbs", 13, 72, 5, 108, 0, 30, "Pantry & Dry"],
+        ["Cornmeal", "polenta,grits", 8, 77, 1.8, 157, 0, 50, "Pantry & Dry"],
+        ["Granola", "muesli,cereal", 10, 64, 16, 120, 0, 50, "Pantry & Dry"],
+        ["Rice Cakes", "crackers,pretzels", 8, 81, 3, 40, 0, 9, "Pantry & Dry"],
+
+        // --- Legumes, Nuts & Seeds (20) ---
+        ["Black Beans", "canned black beans,kidney beans,pinto beans,cannellini beans", 8.5, 22, 0.5, 172, 0, 172, "Pantry & Dry"],
+        ["Chickpeas", "garbanzo beans,canned chickpeas", 8.9, 27, 2.6, 164, 0, 164, "Pantry & Dry"],
+        ["Lentils", "dry lentils,red lentils,green lentils", 25, 60, 1.1, 192, 0, 50, "Pantry & Dry"],
+        ["Edamame", "shelled edamame,soybeans", 11.5, 9.5, 5, 155, 0, 80, "Produce"],
+        ["Peanut Butter", "natural peanut butter,creamy peanut butter", 25, 20, 50, 258, 0, 32, "Pantry & Dry"],
+        ["Almond Butter", "cashew butter,sunflower seed butter", 21, 19, 55, 250, 0, 32, "Pantry & Dry"],
+        ["Tahini", "sesame paste", 17, 21, 54, 240, 0, 15, "Pantry & Dry"],
+        ["Hummus", "chickpea dip", 8, 14, 10, 246, 0, 30, "Dairy & Eggs"],
+        ["Peanuts", "roasted peanuts", 26, 16, 49, 146, 0, 28, "Pantry & Dry"],
+        ["Almonds", "sliced almonds,raw almonds,roasted almonds", 21, 22, 50, 143, 0, 28, "Pantry & Dry"],
+        ["Walnuts", "chopped walnuts,pecans", 15, 14, 65, 120, 0, 28, "Pantry & Dry"],
+        ["Cashews", "raw cashews,roasted cashews", 18, 30, 44, 137, 0, 28, "Pantry & Dry"],
+        ["Pistachios", "pine nuts,hazelnuts,macadamia nuts", 20, 28, 45, 123, 0, 28, "Pantry & Dry"],
+        ["Chia Seeds", "black chia seeds", 17, 42, 31, 170, 0, 12, "Pantry & Dry"],
+        ["Flax Seeds", "ground flaxseed,flax meal", 18, 29, 42, 168, 0, 10, "Pantry & Dry"],
+        ["Hemp Seeds", "hemp hearts", 32, 9, 49, 160, 0, 10, "Pantry & Dry"],
+        ["Pumpkin Seeds", "pepitas", 30, 11, 49, 138, 0, 28, "Pantry & Dry"],
+        ["Sunflower Seeds", "sunflower kernels", 21, 20, 51, 140, 0, 28, "Pantry & Dry"],
+        ["Sesame Seeds", "toasted sesame seeds", 18, 23, 50, 144, 0, 9, "Oils & Spices"],
+        ["Shredded Coconut", "coconut flakes", 7, 24, 65, 85, 0, 20, "Pantry & Dry"],
+
+        // --- Produce: Vegetables & Fruits (40) ---
+        ["Broccoli", "broccoli florets,broccolini", 2.8, 6.6, 0.4, 91, 0, 150, "Produce"],
+        ["Spinach", "baby spinach,fresh spinach", 2.9, 3.6, 0.4, 30, 0, 60, "Produce"],
+        ["Kale", "tuscan kale,arugula,mixed greens,spring mix", 3.3, 6, 0.7, 35, 0, 60, "Produce"],
+        ["Romaine Lettuce", "lettuce,iceberg lettuce,butter lettuce", 1.2, 3.3, 0.3, 47, 0, 85, "Produce"],
+        ["Cucumber", "english cucumber,persian cucumber", 0.7, 3.6, 0.1, 120, 0, 150, "Produce"],
+        ["Tomato", "roma tomato,vine tomato,cherry tomatoes,grape tomatoes", 0.9, 3.9, 0.2, 150, 0, 125, "Produce"],
+        ["Bell Pepper", "red bell pepper,green pepper,yellow pepper,sweet pepper", 1, 6, 0.3, 149, 0, 120, "Produce"],
+        ["Onion", "yellow onion,red onion,white onion,shallot", 1.1, 9.3, 0.1, 160, 0, 110, "Produce"],
+        ["Green Onion", "scallions,spring onion,chives", 1.8, 7.3, 0.2, 100, 0, 15, "Produce"],
+        ["Garlic", "garlic cloves,minced garlic,cloves garlic,clove garlic", 6.4, 33, 0.5, 136, 0, 3, "Produce"],
+        ["Fresh Ginger", "ginger,ginger root,grated ginger", 1.8, 18, 0.8, 96, 0, 15, "Produce"],
+        ["Carrots", "carrot,baby carrots,shredded carrot", 0.9, 9.6, 0.2, 128, 0, 61, "Produce"],
+        ["Celery", "celery stalks,celery ribs", 0.7, 3, 0.2, 101, 0, 40, "Produce"],
+        ["Zucchini", "courgette,yellow squash", 1.2, 3.1, 0.3, 124, 0, 196, "Produce"],
+        ["Cauliflower", "cauliflower florets,cauliflower rice", 1.9, 5, 0.3, 107, 0, 150, "Produce"],
+        ["Asparagus", "asparagus spears", 2.2, 3.9, 0.1, 134, 0, 16, "Produce"],
+        ["Green Beans", "string beans,snap peas,snow peas", 1.8, 7, 0.2, 100, 0, 100, "Produce"],
+        ["Mushrooms", "cremini mushrooms,button mushrooms,shiitake,portobello", 3.1, 3.3, 0.3, 70, 0, 18, "Produce"],
+        ["Sweet Potato", "yam,sweet potatoes", 1.6, 20, 0.1, 133, 0, 150, "Produce"],
+        ["Potato", "russet potato,yukon gold,red potato,baby potatoes", 2, 17.5, 0.1, 150, 0, 170, "Produce"],
+        ["Corn", "sweet corn,corn kernels", 3.3, 19, 1.4, 154, 0, 90, "Produce"],
+        ["Green Peas", "frozen peas,peas", 5.4, 14.5, 0.4, 145, 0, 80, "Produce"],
+        ["Cabbage", "red cabbage,napa cabbage,bok choy,coleslaw mix", 1.3, 5.8, 0.1, 89, 0, 100, "Produce"],
+        ["Brussels Sprouts", "brussel sprouts", 3.4, 9, 0.3, 88, 0, 20, "Produce"],
+        ["Eggplant", "aubergine,butternut squash,pumpkin", 1, 6, 0.2, 82, 0, 250, "Produce"],
+        ["Jalapeno", "jalapeño,chili pepper,serrano,habanero", 0.9, 6.5, 0.4, 90, 0, 14, "Produce"],
+        ["Fresh Herbs", "cilantro,parsley,basil,mint,dill,rosemary,thyme", 3, 5, 0.6, 20, 0, 15, "Produce"],
+        ["Avocado", "ripe avocado,hass avocado", 2, 8.5, 14.7, 150, 0, 150, "Produce"],
+        ["Banana", "ripe banana,bananas", 1.1, 23, 0.3, 150, 0, 118, "Produce"],
+        ["Apple", "honeycrisp apple,green apple,pear", 0.3, 14, 0.2, 125, 0, 182, "Produce"],
+        ["Blueberries", "fresh blueberries,frozen blueberries", 0.7, 14.5, 0.3, 148, 0, 148, "Produce"],
+        ["Strawberries", "fresh strawberries,sliced strawberries", 0.7, 7.7, 0.3, 152, 0, 15, "Produce"],
+        ["Raspberries", "blackberries,mixed berries", 1.2, 12, 0.6, 123, 0, 123, "Produce"],
+        ["Mango", "diced mango,frozen mango,peach,nectarine", 0.8, 15, 0.4, 165, 0, 200, "Produce"],
+        ["Pineapple", "pineapple chunks", 0.5, 13, 0.1, 165, 0, 165, "Produce"],
+        ["Orange", "mandarin,clementine,grapefruit", 0.9, 11.8, 0.1, 180, 0, 131, "Produce"],
+        ["Lemon", "lemon juice,fresh lemon", 1.1, 9.3, 0.3, 244, 1, 58, "Produce"],
+        ["Lime", "lime juice,fresh lime", 0.7, 10.5, 0.2, 244, 1, 44, "Produce"],
+        ["Grapes", "cherries,watermelon,cantaloupe", 0.7, 18, 0.2, 151, 0, 100, "Produce"],
+        ["Medjool Dates", "dates,raisins,dried cranberries", 2, 75, 0.2, 150, 0, 24, "Pantry & Dry"],
+
+        // --- Oils, Sauces, Spices & Sweeteners (32) ---
+        ["Olive Oil", "extra virgin olive oil,evoo,vegetable oil,canola oil,avocado oil,oil", 0, 0, 100, 218, 1, 14, "Oils & Spices"],
+        ["Toasted Sesame Oil", "sesame oil", 0, 0, 100, 218, 1, 14, "Oils & Spices"],
+        ["Coconut Oil", "virgin coconut oil", 0, 0, 100, 218, 0, 14, "Oils & Spices"],
+        ["Soy Sauce", "low-sodium soy sauce,tamari,coconut aminos", 8, 5, 0, 255, 1, 16, "Oils & Spices"],
+        ["Teriyaki Sauce", "hoisin sauce,oyster sauce,fish sauce,worcestershire", 5, 16, 0, 260, 1, 18, "Oils & Spices"],
+        ["Sriracha", "hot sauce,tabasco,chili garlic sauce,gochujang", 2, 19, 1, 250, 1, 15, "Oils & Spices"],
+        ["Mayonnaise", "mayo,spicy sriracha mayo,sriracha mayo,aioli", 1, 1, 75, 220, 0, 14, "Oils & Spices"],
+        ["Ketchup", "bbq sauce,barbecue sauce", 1.3, 27, 0.2, 240, 0, 17, "Oils & Spices"],
+        ["Dijon Mustard", "mustard,yellow mustard,whole grain mustard", 4, 5, 4, 249, 0, 5, "Oils & Spices"],
+        ["Tomato Sauce", "marinara sauce,crushed tomatoes,tomato puree,passata", 1.5, 6, 0.3, 245, 1, 125, "Pantry & Dry"],
+        ["Tomato Paste", "double concentrated tomato paste", 4.3, 19, 0.5, 262, 0, 16, "Pantry & Dry"],
+        ["Salsa", "pico de gallo,enchilada sauce", 1.5, 7, 0.2, 260, 0, 30, "Pantry & Dry"],
+        ["Basil Pesto", "pesto", 5, 6, 45, 240, 0, 15, "Oils & Spices"],
+        ["Rice Vinegar", "seasoned rice vinegar,apple cider vinegar,white vinegar,vinegar", 0, 5, 0, 240, 1, 15, "Oils & Spices"],
+        ["Balsamic Vinegar", "balsamic glaze", 0.5, 17, 0, 255, 1, 16, "Oils & Spices"],
+        ["Raw Honey", "honey", 0.3, 82, 0, 340, 0, 21, "Pantry & Dry"],
+        ["Maple Syrup", "pure maple syrup,agave syrup,agave nectar", 0, 67, 0, 315, 1, 20, "Pantry & Dry"],
+        ["White Sugar", "sugar,granulated sugar,cane sugar", 0, 100, 0, 200, 0, 12, "Pantry & Dry"],
+        ["Brown Sugar", "light brown sugar,dark brown sugar,coconut sugar", 0, 98, 0, 220, 0, 14, "Pantry & Dry"],
+        ["Powdered Sugar", "confectioners sugar,icing sugar", 0, 100, 0, 120, 0, 8, "Pantry & Dry"],
+        ["Cocoa Powder", "unsweetened cocoa,cacao powder", 20, 58, 14, 86, 0, 5, "Pantry & Dry"],
+        ["Dark Chocolate", "chocolate chips,semi-sweet chocolate", 8, 46, 42, 170, 0, 28, "Pantry & Dry"],
+        ["Salt", "kosher salt,sea salt,table salt,fine salt", 0, 0, 0, 288, 0, 6, "Oils & Spices"],
+        ["Black Pepper", "ground pepper,peppercorns,cracked pepper", 10, 64, 3, 116, 0, 2, "Oils & Spices"],
+        ["Paprika", "smoked paprika,chili powder,cayenne,cumin,turmeric,curry powder,oregano,garlic powder,onion powder,italian seasoning", 14, 54, 13, 110, 0, 2.5, "Oils & Spices"],
+        ["Cinnamon", "ground cinnamon,nutmeg,ginger powder,pumpkin spice", 4, 81, 1.2, 125, 0, 2.6, "Oils & Spices"],
+        ["Baking Powder", "baking soda,yeast", 0, 28, 0, 230, 0, 4.8, "Pantry & Dry"],
+        ["Vanilla Extract", "almond extract", 0, 13, 0, 208, 1, 4.2, "Oils & Spices"],
+        ["Chicken Broth", "chicken stock,bone broth,beef broth,vegetable broth,stock", 2, 0.5, 0.3, 240, 1, 240, "Pantry & Dry"],
+        ["Water", "warm water,cold water,ice water", 0, 0, 0, 240, 1, 240, "Pantry & Dry"],
+        ["Brewed Coffee", "espresso", 0.1, 0, 0, 240, 1, 240, "Pantry & Dry"],
+        ["Orange Juice", "apple juice,pineapple juice,juice", 0.7, 10.4, 0.2, 248, 1, 248, "Dairy & Eggs"]
+      ];
+
+      const FOOD_DB = RAW_FOOD_DB.map((row) => {
+        const [name, aliasesCsv, p, c, f, gPerCup, isLiquid, unitWeightG, aisle] = row;
+        const cal = Math.round(4 * p + 4 * c + 9 * f);
+        const terms = [name, ...(aliasesCsv ? aliasesCsv.split(",") : [])]
+          .map((t) => t.trim().toLowerCase())
+          .filter(Boolean);
+        return { name, terms, cal, p, c, f, gPerCup, isLiquid: Boolean(isLiquid), unitWeightG, aisle };
+      });
+
+      function normalizeFoodQuery(str) {
+        return String(str || "")
+          .toLowerCase()
+          .replace(/\([^)]*\)/g, " ")
+          .replace(/,.*$/, " ")
+          .replace(/[^a-z0-9% ]+/g, " ")
+          .replace(/\b(fresh|raw|cooked|organic|chopped|diced|minced|sliced|grated|shredded|crushed|melted|softened|cold|warm|hot|large|medium|small|boneless|skinless|lean|extra|virgin|unsalted|salted|plain|low|sodium|free|fat|whole|pure|toasted|roasted|shelled|ripe|frozen|canned|dried|ground|powdered|fine|coarse|packed|sifted|optional|to taste)\b/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function lookupFood(rawName) {
+        if (!rawName || !rawName.trim()) return null;
+        const rawLower = rawName.toLowerCase().replace(/[^a-z0-9% ]+/g, " ").replace(/\s+/g, " ").trim();
+        const cleaned = normalizeFoodQuery(rawName);
+        let best = null;
+        let bestScore = 0;
+
+        for (let i = 0; i < FOOD_DB.length; i++) {
+          const item = FOOD_DB[i];
+          for (let j = 0; j < item.terms.length; j++) {
+            const term = item.terms[j];
+            let score = 0;
+            if (rawLower === term || cleaned === term) {
+              score = 120 + term.length;
+            } else if (rawLower.includes(term) && term.length >= 3) {
+              const wordBoundary = new RegExp(`(^|\\s)${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(s|es)?(\\s|$)`);
+              score = wordBoundary.test(rawLower) ? 90 + term.length : 55 + term.length;
+            } else if (cleaned && cleaned.includes(term) && term.length >= 3) {
+              score = 75 + term.length;
+            } else if (cleaned && term.includes(cleaned) && cleaned.length >= 4) {
+              score = 60 + cleaned.length;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              best = item;
+            }
+          }
+        }
+        return bestScore >= 58 ? best : null;
+      }
+
+      function inferAisle(name, matchedFood) {
+        if (matchedFood && matchedFood.aisle) return matchedFood.aisle;
+        const q = String(name || "").toLowerCase();
+        if (/\b(chicken|beef|pork|turkey|salmon|tuna|shrimp|fish|steak|bacon|sausage|lamb|cod|tilapia|crab|tofu|tempeh)\b/.test(q)) return "Meat & Seafood";
+        if (/\b(milk|yogurt|cheese|butter|cream|egg|whey|kefir|ricotta|mozzarella|cheddar|parmesan|feta|ghee)\b/.test(q)) return "Dairy & Eggs";
+        if (/\b(oil|sauce|vinegar|salt|pepper|spice|paprika|cumin|cinnamon|oregano|thyme|basil|mayo|mustard|ketchup|sriracha|extract|seasoning)\b/.test(q)) return "Oils & Spices";
+        if (/\b(broccoli|spinach|kale|lettuce|cucumber|tomato|onion|garlic|ginger|carrot|celery|zucchini|pepper|avocado|banana|apple|berry|berries|lemon|lime|orange|mango|mushroom|potato|asparagus|cabbage|herbs|cilantro|parsley|edamame)\b/.test(q)) return "Produce";
+        return "Pantry & Dry";
+      }
+
+      // =========================================================================
+      // STARTER RECIPES (Every ingredient & total reconciles to 4P + 4C + 9F)
+      // =========================================================================
+      const STARTER_RECIPES = [
+        {
+          id: "honey-garlic-chicken",
+          name: "Honey Garlic Chicken Bowl",
+          shortName: "Honey Chicken",
+          tag: "59g P",
+          ingredients: [
+            { id: "hgc-chicken", name: "Chicken Breast", usAmt: 6, usUnit: "oz", metricAmt: 170, metricUnit: "g", cal: 254, protein: 50, carbs: 0, fat: 6, aisle: "Meat & Seafood" },
+            { id: "hgc-rice", name: "Jasmine Rice", usAmt: 0.375, usUnit: "cup", metricAmt: 65, metricUnit: "g", cal: 228, protein: 5, carbs: 52, fat: 0, aisle: "Pantry & Dry", gPerCup: 185 },
+            { id: "hgc-broccoli", name: "Broccoli Florets", usAmt: 0.75, usUnit: "cup", metricAmt: 70, metricUnit: "g", cal: 24, protein: 2, carbs: 4, fat: 0, aisle: "Produce", gPerCup: 91 },
+            { id: "hgc-honey", name: "Raw Honey", usAmt: 0.75, usUnit: "tbsp", metricAmt: 16, metricUnit: "g", cal: 52, protein: 0, carbs: 13, fat: 0, aisle: "Pantry & Dry", gPerCup: 340 },
+            { id: "hgc-soy", name: "Low-Sodium Soy Sauce", usAmt: 1, usUnit: "tbsp", metricAmt: 15, metricUnit: "ml", cal: 12, protein: 2, carbs: 1, fat: 0, aisle: "Oils & Spices", gPerCup: 255, isLiquid: true },
+            { id: "hgc-garlic", name: "Minced Garlic", usAmt: 0.75, usUnit: "tsp", metricAmt: 4, metricUnit: "g", cal: 4, protein: 0, carbs: 1, fat: 0, aisle: "Produce", gPerCup: 136 },
+            { id: "hgc-sesame", name: "Toasted Sesame Oil", usAmt: 0.25, usUnit: "tbsp", metricAmt: 4, metricUnit: "ml", cal: 36, protein: 0, carbs: 0, fat: 4, aisle: "Oils & Spices", gPerCup: 218, isLiquid: true }
+          ]
+        },
+        {
+          id: "crispy-salmon-poke",
+          name: "Crispy Salmon Poke",
+          shortName: "Salmon Poke",
+          tag: "46g P",
+          ingredients: [
+            { id: "csp-salmon", name: "Wild Salmon Fillet", usAmt: 5, usUnit: "oz", metricAmt: 142, metricUnit: "g", cal: 280, protein: 34, carbs: 0, fat: 16, aisle: "Meat & Seafood" },
+            { id: "csp-rice", name: "Sushi Rice", usAmt: 0.375, usUnit: "cup", metricAmt: 75, metricUnit: "g", cal: 260, protein: 5, carbs: 60, fat: 0, aisle: "Pantry & Dry", gPerCup: 200 },
+            { id: "csp-edamame", name: "Edamame (Shelled)", usAmt: 0.3333, usUnit: "cup", metricAmt: 52, metricUnit: "g", cal: 62, protein: 6, carbs: 5, fat: 2, aisle: "Produce", gPerCup: 155 },
+            { id: "csp-avocado", name: "Ripe Avocado", usAmt: 0.25, usUnit: "cup", metricAmt: 38, metricUnit: "g", cal: 61, protein: 1, carbs: 3, fat: 5, aisle: "Produce", gPerCup: 150 },
+            { id: "csp-cucumber", name: "English Cucumber", usAmt: 0.5, usUnit: "cup", metricAmt: 60, metricUnit: "g", cal: 8, protein: 0, carbs: 2, fat: 0, aisle: "Produce", gPerCup: 120 },
+            { id: "csp-mayo", name: "Spicy Sriracha Mayo", usAmt: 0.75, usUnit: "tbsp", metricAmt: 11, metricUnit: "g", cal: 76, protein: 0, carbs: 1, fat: 8, aisle: "Oils & Spices", gPerCup: 220 },
+            { id: "csp-vinegar", name: "Seasoned Rice Vinegar", usAmt: 0.75, usUnit: "tbsp", metricAmt: 11, metricUnit: "ml", cal: 8, protein: 0, carbs: 2, fat: 0, aisle: "Oils & Spices", gPerCup: 240, isLiquid: true }
+          ]
+        },
+        {
+          id: "protein-overnight-oats",
+          name: "Protein Overnight Oats",
+          shortName: "Protein Oats",
+          tag: "41g P",
+          ingredients: [
+            { id: "poo-oats", name: "Rolled Oats", usAmt: 0.5, usUnit: "cup", metricAmt: 40, metricUnit: "g", cal: 155, protein: 5, carbs: 27, fat: 3, aisle: "Pantry & Dry", gPerCup: 80 },
+            { id: "poo-whey", name: "Vanilla Whey Protein", usAmt: 1, usUnit: "scoop", metricAmt: 32, metricUnit: "g", cal: 117, protein: 24, carbs: 3, fat: 1, aisle: "Dairy & Eggs", gPerCup: 96 },
+            { id: "poo-yogurt", name: "Greek Yogurt (0%)", usAmt: 0.375, usUnit: "cup", metricAmt: 85, metricUnit: "g", cal: 48, protein: 9, carbs: 3, fat: 0, aisle: "Dairy & Eggs", gPerCup: 245 },
+            { id: "poo-milk", name: "Almond Milk", usAmt: 0.625, usUnit: "cup", metricAmt: 150, metricUnit: "ml", cal: 17, protein: 1, carbs: 1, fat: 1, aisle: "Dairy & Eggs", gPerCup: 240, isLiquid: true },
+            { id: "poo-chia", name: "Black Chia Seeds", usAmt: 0.75, usUnit: "tbsp", metricAmt: 9, metricUnit: "g", cal: 51, protein: 2, carbs: 4, fat: 3, aisle: "Pantry & Dry", gPerCup: 170 },
+            { id: "poo-berries", name: "Fresh Blueberries", usAmt: 0.3333, usUnit: "cup", metricAmt: 50, metricUnit: "g", cal: 28, protein: 0, carbs: 7, fat: 0, aisle: "Produce", gPerCup: 148 }
+          ]
+        }
+      ];
+
+      function makeShortName(name) {
+        const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (words.length <= 2) return name.slice(0, 16);
+        const candidate = `${words[0]} ${words[1]}`;
+        return candidate.length <= 16 ? candidate : words[0].slice(0, 15);
+      }
+
+      function cloneRecipes() {
+        return JSON.parse(JSON.stringify(STARTER_RECIPES));
+      }
+
+      function defaultState() {
+        return {
+          activeRecipeId: "honey-garlic-chicken",
+          servings: 2,
+          unitSystem: "us",
+          recipes: cloneRecipes(),
+          checkedByRecipe: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.recipes) || parsed.recipes.length === 0) {
+            return defaultState();
+          }
+          // Backfill aisle / shortName on legacy saved data
+          parsed.recipes.forEach((r) => {
+            if (!r.shortName) r.shortName = makeShortName(r.name);
+            if (Array.isArray(r.ingredients)) {
+              r.ingredients.forEach((ing) => {
+                if (!ing.aisle) ing.aisle = inferAisle(ing.name, lookupFood(ing.name));
+              });
+            }
+          });
+          return {
+            activeRecipeId: parsed.activeRecipeId || parsed.recipes[0].id,
+            servings: Math.min(24, Math.max(0.5, Number(parsed.servings) || 2)),
+            unitSystem: parsed.unitSystem === "metric" ? "metric" : "us",
+            recipes: parsed.recipes,
+            checkedByRecipe: parsed.checkedByRecipe && typeof parsed.checkedByRecipe === "object" ? parsed.checkedByRecipe : {}
+          };
+        } catch (_err) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let editingIngId = null;
+      let toastTimer = null;
+      let undoCallback = null;
+
+      function cloneStateSnapshot() {
+        return JSON.parse(JSON.stringify(state));
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      // Expose read-only state hook for tooling/tests
+      Object.defineProperty(window, "__MACROSCALE_STATE__", {
+        get: () => cloneStateSnapshot(),
+        configurable: true
+      });
+
+      // =========================================================================
+      // SMART KITCHEN FRACTIONS & ACCURATE UNIT CONVERSIONS
+      // =========================================================================
+      const KITCHEN_FRACTIONS = [
+        { val: 0, str: "" },
+        { val: 1 / 8, str: "⅛" },
+        { val: 1 / 4, str: "¼" },
+        { val: 1 / 3, str: "⅓" },
+        { val: 3 / 8, str: "⅜" },
+        { val: 1 / 2, str: "½" },
+        { val: 5 / 8, str: "⅝" },
+        { val: 2 / 3, str: "⅔" },
+        { val: 3 / 4, str: "¾" },
+        { val: 7 / 8, str: "⅞" },
+        { val: 1, str: "1" }
+      ];
+
+      const COARSE_FRACTIONS = [
+        { val: 0, str: "" },
+        { val: 1 / 4, str: "¼" },
+        { val: 1 / 3, str: "⅓" },
+        { val: 1 / 2, str: "½" },
+        { val: 2 / 3, str: "⅔" },
+        { val: 3 / 4, str: "¾" },
+        { val: 1, str: "1" }
+      ];
+
+      function formatKitchenFraction(value, unit) {
+        if (!Number.isFinite(value) || value <= 0) return "0";
+        // Fix near-zero bug: never force ⅛ for values below 1/16!
+        if (value < 0.0625) {
+          return unit === "tsp" ? "pinch" : "<⅛";
+        }
+        const whole = Math.floor(value);
+        const frac = value - whole;
+        // For >= 2 cups/lb, snap to clean ¼ / ⅓ / ½ increments (so 500 ml = 2.08 cups -> "2 cups"!)
+        const table = whole >= 2 && (unit === "cup" || unit === "lb" || unit === "oz")
+          ? COARSE_FRACTIONS
+          : KITCHEN_FRACTIONS;
+
+        let best = table[0];
+        let minDiff = Infinity;
+        for (let i = 0; i < table.length; i++) {
+          const d = Math.abs(frac - table[i].val);
+          if (d < minDiff) {
+            minDiff = d;
+            best = table[i];
+          }
+        }
+
+        if (best.val === 1) return String(whole + 1);
+        if (best.val === 0) return whole === 0 ? "<⅛" : String(whole);
+        return whole > 0 ? `${whole}${best.str}` : best.str;
+      }
+
+      function pluralizeUnit(unit, qty) {
+        const plural = qty > 1.01;
+        if (unit === "cup") return plural ? "cups" : "cup";
+        if (unit === "scoop") return plural ? "scoops" : "scoop";
+        if (unit === "clove") return plural ? "cloves" : "clove";
+        if (unit === "slice") return plural ? "slices" : "slice";
+        if (unit === "can") return plural ? "cans" : "can";
+        if (unit === "stalk") return plural ? "stalks" : "stalk";
+        if (unit === "fillet") return plural ? "fillets" : "fillet";
+        return unit;
+      }
+
+      function formatMetricQty(value, unit) {
+        if (!Number.isFinite(value) || value <= 0) return `0 ${unit}`;
+        // Auto-roll Metric volume: ml <-> L at >= 1000 ml
+        if (unit === "ml" && value >= 1000) {
+          const liters = Math.round((value / 1000) * 100) / 100;
+          return `${liters.toLocaleString("en-US")} L`;
+        }
+        // Auto-roll Metric weight: g <-> kg at >= 1500 g (keeps 1,020 g readable in grams for medium batches)
+        if (unit === "g" && value >= 1500) {
+          const kg = Math.round((value / 1000) * 100) / 100;
+          return `${kg.toLocaleString("en-US")} kg`;
+        }
+        const rounded = value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
+        return `${rounded.toLocaleString("en-US")} ${unit}`;
+      }
+
+      function formatUsVolume(totalTsp) {
+        if (!Number.isFinite(totalTsp) || totalTsp <= 0) return "0 tsp";
+        if (totalTsp < 0.0625) return "pinch";
+        if (totalTsp >= 12) {
+          const cups = totalTsp / 48;
+          return `${formatKitchenFraction(cups, "cup")} ${pluralizeUnit("cup", cups)}`;
+        }
+        if (totalTsp >= 3) {
+          const tbsp = totalTsp / 3;
+          return `${formatKitchenFraction(tbsp, "tbsp")} tbsp`;
+        }
+        return `${formatKitchenFraction(totalTsp, "tsp")} tsp`;
+      }
+
+      function formatIngredientQty(ing, servings, unitSystem) {
+        if (unitSystem === "metric") {
+          const mVal = ing.metricAmt * servings;
+          return formatMetricQty(mVal, ing.metricUnit);
+        }
+
+        const uVal = ing.usAmt * servings;
+        const unit = ing.usUnit;
+
+        // Volume auto-rolling: tsp <-> tbsp <-> cup
+        if (unit === "tsp") return formatUsVolume(uVal);
+        if (unit === "tbsp") {
+          // Keep 1..4 tbsp cleanly as tbsp unless >= 4 tbsp (12 tsp = 1/4 cup)
+          return formatUsVolume(uVal * 3);
+        }
+        if (unit === "cup") return formatUsVolume(uVal * 48);
+
+        // Weight auto-rolling: oz <-> lb & tiny gram weights
+        if (unit === "oz" || unit === "lb") {
+          const totalOz = unit === "lb" ? uVal * 16 : uVal;
+          // Tiny gram weights (< 0.35 oz ≈ 10 g): never round 2 g salt to ¼ oz (7 g)!
+          if (ing.metricUnit === "g" && ing.metricAmt * servings < 10) {
+            const grams = ing.metricAmt * servings;
+            if (ing.gPerCup) {
+              const tsp = grams / (ing.gPerCup / 48);
+              if (tsp >= 0.125) return formatUsVolume(tsp);
+            }
+            return formatMetricQty(grams, "g");
+          }
+          if (totalOz >= 16) {
+            const lbs = totalOz / 16;
+            return `${formatKitchenFraction(lbs, "lb")} lb`;
+          }
+          return `${formatKitchenFraction(totalOz, "oz")} oz`;
+        }
+
+        if (unit === "g" || unit === "ml") {
+          return formatMetricQty(uVal, unit);
+        }
+
+        const fracStr = formatKitchenFraction(uVal, unit);
+        return fracStr === "pinch" ? "pinch" : `${fracStr} ${pluralizeUnit(unit, uVal)}`;
+      }
+
+      function convertUnitWithDensity(amount, unit, matchedFood) {
+        const gPerCup = matchedFood ? matchedFood.gPerCup : null;
+        const isLiquid = matchedFood ? matchedFood.isLiquid : (unit === "ml" || unit === "l");
+        const unitWeightG = matchedFood ? matchedFood.unitWeightG : 50;
+
+        switch (unit) {
+          case "oz": {
+            const g = Math.round(amount * 28.3495 * 10) / 10;
+            return { usAmt: amount, usUnit: "oz", metricAmt: g, metricUnit: "g", gramsForMacro: g };
+          }
+          case "lb": {
+            const g = Math.round(amount * 453.592 * 10) / 10;
+            return { usAmt: amount * 16, usUnit: "oz", metricAmt: g, metricUnit: "g", gramsForMacro: g };
+          }
+          case "cup": {
+            if (isLiquid) {
+              const ml = Math.round(amount * 240 * 10) / 10;
+              const grams = amount * (gPerCup || 240);
+              return { usAmt: amount, usUnit: "cup", metricAmt: ml, metricUnit: "ml", gramsForMacro: grams };
+            }
+            const grams = Math.round(amount * (gPerCup || 140) * 10) / 10;
+            return { usAmt: amount, usUnit: "cup", metricAmt: grams, metricUnit: "g", gramsForMacro: grams };
+          }
+          case "tbsp": {
+            if (isLiquid) {
+              const ml = Math.round(amount * 15 * 10) / 10;
+              const grams = (amount / 16) * (gPerCup || 240);
+              return { usAmt: amount, usUnit: "tbsp", metricAmt: ml, metricUnit: "ml", gramsForMacro: grams };
+            }
+            const grams = Math.round(amount * ((gPerCup || 160) / 16) * 10) / 10;
+            return { usAmt: amount, usUnit: "tbsp", metricAmt: grams, metricUnit: "g", gramsForMacro: grams };
+          }
+          case "tsp": {
+            if (isLiquid) {
+              const ml = Math.round(amount * 5 * 10) / 10;
+              const grams = (amount / 48) * (gPerCup || 240);
+              return { usAmt: amount, usUnit: "tsp", metricAmt: ml, metricUnit: "ml", gramsForMacro: grams };
+            }
+            const grams = Math.round(amount * ((gPerCup || 160) / 48) * 10) / 10;
+            return { usAmt: amount, usUnit: "tsp", metricAmt: grams, metricUnit: "g", gramsForMacro: grams };
+          }
+          case "g": {
+            // Tiny gram weights (< 10 g): use tsp if density known, else keep sensible grams
+            if (amount < 10) {
+              if (gPerCup) {
+                const tsp = amount / (gPerCup / 48);
+                return { usAmt: tsp, usUnit: "tsp", metricAmt: amount, metricUnit: "g", gramsForMacro: amount };
+              }
+              return { usAmt: amount, usUnit: "g", metricAmt: amount, metricUnit: "g", gramsForMacro: amount };
+            }
+            return { usAmt: amount / 28.3495, usUnit: "oz", metricAmt: amount, metricUnit: "g", gramsForMacro: amount };
+          }
+          case "kg": {
+            const g = amount * 1000;
+            return { usAmt: g / 28.3495, usUnit: "oz", metricAmt: g, metricUnit: "g", gramsForMacro: g };
+          }
+          case "ml": {
+            // Convert ml -> tsp (5 ml/tsp); formatUsVolume automatically rolls >= 12 tsp -> cups (500 ml -> 2 cups!)
+            const tsp = amount / 5;
+            const grams = (amount / 240) * (gPerCup || 240);
+            return { usAmt: tsp, usUnit: "tsp", metricAmt: amount, metricUnit: "ml", gramsForMacro: grams };
+          }
+          case "l": {
+            const ml = amount * 1000;
+            const tsp = ml / 5;
+            const grams = (ml / 240) * (gPerCup || 240);
+            return { usAmt: tsp, usUnit: "tsp", metricAmt: ml, metricUnit: "ml", gramsForMacro: grams };
+          }
+          case "scoop": {
+            const g = Math.round(amount * (matchedFood ? matchedFood.unitWeightG : 32) * 10) / 10;
+            return { usAmt: amount, usUnit: "scoop", metricAmt: g, metricUnit: "g", gramsForMacro: g };
+          }
+          default: {
+            const g = Math.round(amount * unitWeightG * 10) / 10;
+            return { usAmt: amount, usUnit: unit || "pcs", metricAmt: g, metricUnit: "g", gramsForMacro: g };
+          }
+        }
+      }
+
+      function estimateMacrosForGrams(matchedFood, grams) {
+        if (!matchedFood) {
+          // Conservative generic fallback (~120 kcal/100g)
+          const p = Math.round((grams / 100) * 5 * 10) / 10;
+          const c = Math.round((grams / 100) * 15 * 10) / 10;
+          const f = Math.round((grams / 100) * 4 * 10) / 10;
+          return { cal: Math.round(4 * p + 4 * c + 9 * f), protein: p, carbs: c, fat: f, matched: false };
+        }
+        const factor = grams / 100;
+        const p = Math.round(matchedFood.p * factor * 10) / 10;
+        const c = Math.round(matchedFood.c * factor * 10) / 10;
+        const f = Math.round(matchedFood.f * factor * 10) / 10;
+        const cal = Math.round(4 * p + 4 * c + 9 * f);
+        return { cal, protein: p, carbs: c, fat: f, matched: true };
+      }
+
+      // =========================================================================
+      // FREE-TEXT MULTI-LINE RECIPE PARSER
+      // Handles: "1 1/2 cups rolled oats", "200g chicken breast", "3/4 cup milk",
+      //          "2-3 cloves garlic", "1/4 tsp salt", "½ avocado", "500 ml milk"
+      // =========================================================================
+      const UNICODE_FRACS = {
+        "¼": 0.25, "½": 0.5, "¾": 0.75,
+        "⅐": 1 / 7, "⅑": 1 / 9, "⅒": 0.1,
+        "⅓": 1 / 3, "⅔": 2 / 3,
+        "⅕": 0.2, "⅖": 0.4, "⅗": 0.6, "⅘": 0.8,
+        "⅙": 1 / 6, "⅚": 5 / 6,
+        "⅛": 0.125, "⅜": 0.375, "⅝": 0.625, "⅞": 0.875
+      };
+
+      const UNIT_ALIASES = {
+        tsp: "tsp", teaspoon: "tsp", teaspoons: "tsp", tsps: "tsp",
+        tbsp: "tbsp", tablespoon: "tbsp", tablespoons: "tbsp", tbsps: "tbsp", tbs: "tbsp",
+        cup: "cup", cups: "cup", c: "cup",
+        oz: "oz", ounce: "oz", ounces: "oz",
+        lb: "lb", lbs: "lb", pound: "lb", pounds: "lb",
+        g: "g", gr: "g", gram: "g", grams: "g", gm: "g", gms: "g",
+        kg: "kg", kilogram: "kg", kilograms: "kg", kgs: "kg",
+        ml: "ml", milliliter: "ml", milliliters: "ml", millilitre: "ml", millilitres: "ml",
+        l: "l", liter: "l", liters: "l", litre: "l", litres: "l",
+        scoop: "scoop", scoops: "scoop",
+        clove: "clove", cloves: "clove",
+        slice: "slice", slices: "slice",
+        can: "can", cans: "can",
+        stalk: "stalk", stalks: "stalk",
+        fillet: "fillet", fillets: "fillet",
+        pcs: "pcs", pc: "pcs", piece: "pcs", pieces: "pcs", whole: "pcs",
+        pinch: "tsp", dash: "tsp"
+      };
+
+      function parseQtyToken(str) {
+        let s = str.trim();
+        if (!s) return NaN;
+        // Replace unicode fractions with "+0.5" style tokens
+        s = s.replace(/([¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g, (ch) => ` ${UNICODE_FRACS[ch]} `);
+        s = s.replace(/\s+/g, " ").trim();
+        const parts = s.split(" ");
+        let total = 0;
+        let sawNum = false;
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i];
+          if (/^\d+\/\d+$/.test(p)) {
+            const [num, den] = p.split("/").map(Number);
+            if (den > 0) { total += num / den; sawNum = true; }
+          } else if (/^\d+(?:\.\d+)?$/.test(p)) {
+            total += parseFloat(p);
+            sawNum = true;
+          }
+        }
+        return sawNum ? total : NaN;
+      }
+
+      function parseIngredientLine(rawLine, recipeServings) {
+        let line = String(rawLine || "").trim();
+        if (!line) return null;
+        // Strip leading bullets, checkboxes, list numbers ("1. ", "- ", "• ", "[ ] ")
+        line = line.replace(/^(\[[ xX]?\]\s*|[-*•·–—]\s*|\d+\)\s*)/, "").trim();
+        // Skip section headers ending with ":"
+        if (!line || /:$/.test(line)) return null;
+
+        // Parse leading quantity (supports ranges like "2-3" or "1 to 2", mixed "1 1/2", unicode "½", attached "200g")
+        const qtyPattern = /^((?:\d+\s+\d+\/\d+|\d+\/\d+|\d*(?:\.\d+)?\s*[¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|\d+(?:\.\d+)?)(?:\s*(?:-|–|—|to)\s*(?:\d+\s+\d+\/\d+|\d+\/\d+|\d*(?:\.\d+)?\s*[¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|\d+(?:\.\d+)?))?)/i;
+
+        let batchAmt = 1;
+        let rest = line;
+        const mQty = line.match(qtyPattern);
+        if (mQty && mQty[1].trim()) {
+          const qtyChunk = mQty[1].trim();
+          const rangeSplit = qtyChunk.split(/\s*(?:-|–|—|\bto\b)\s*/i);
+          if (rangeSplit.length === 2) {
+            const a = parseQtyToken(rangeSplit[0]);
+            const b = parseQtyToken(rangeSplit[1]);
+            if (Number.isFinite(a) && Number.isFinite(b)) batchAmt = (a + b) / 2;
+            else if (Number.isFinite(a)) batchAmt = a;
+          } else {
+            const v = parseQtyToken(qtyChunk);
+            if (Number.isFinite(v) && v > 0) batchAmt = v;
+          }
+          rest = line.slice(mQty[0].length).trim();
+        }
+
+        // Check for optional unit word (handles attached units like "200g" -> rest starts with "g chicken")
+        let unit = "pcs";
+        let name = rest;
+        const mFlOz = rest.match(/^fl\.?\s*oz\.?\b\s*(.*)$/i);
+        if (mFlOz) {
+          unit = "ml";
+          batchAmt = batchAmt * 29.5735;
+          name = mFlOz[1].trim();
+        } else {
+          const mUnit = rest.match(/^([a-zA-Z]+)\.?(?:\s+|$)(.*)$/);
+          if (mUnit) {
+            const rawUnit = mUnit[1].toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(UNIT_ALIASES, rawUnit)) {
+              unit = UNIT_ALIASES[rawUnit];
+              if (rawUnit === "pinch" || rawUnit === "dash") batchAmt = batchAmt * 0.0625;
+              name = (mUnit[2] || "").replace(/^of\s+/i, "").trim();
+            }
+          }
+        }
+
+        // Clean leftover leading "of " or size adjectives only if name remains non-empty
+        name = name.replace(/^of\s+/i, "").trim();
+        if (!name) name = line;
+
+        // Capitalize first letter cleanly without mutating user payload structure
+        const displayName = name.length > 0 ? name.charAt(0).toUpperCase() + name.slice(1) : name;
+
+        const srv = Math.max(0.5, Number(recipeServings) || 1);
+        const perSrvAmt = batchAmt / srv;
+        const matchedFood = lookupFood(displayName);
+        const conv = convertUnitWithDensity(perSrvAmt, unit, matchedFood);
+        const est = estimateMacrosForGrams(matchedFood, conv.gramsForMacro);
+        const aisle = inferAisle(displayName, matchedFood);
+
+        const slug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 20) || "ing";
+        return {
+          id: `ing-${slug}-${Math.random().toString(36).slice(2, 7)}`,
+          name: displayName,
+          usAmt: conv.usAmt,
+          usUnit: conv.usUnit,
+          metricAmt: conv.metricAmt,
+          metricUnit: conv.metricUnit,
+          cal: est.cal,
+          protein: est.protein,
+          carbs: est.carbs,
+          fat: est.fat,
+          aisle,
+          gPerCup: matchedFood ? matchedFood.gPerCup : undefined,
+          isLiquid: matchedFood ? matchedFood.isLiquid : undefined,
+          matchedFoodName: matchedFood ? matchedFood.name : null,
+          custom: true
+        };
+      }
+
+      function parseRecipeBlock(text, servings) {
+        return String(text || "")
+          .split(/\r?\n/)
+          .map((line) => parseIngredientLine(line, servings))
+          .filter(Boolean);
+      }
+
+      // =========================================================================
+      // STATE HELPERS, SAFE DOM BUILDERS & TOAST WITH 6s UNDO
+      // =========================================================================
+      function getActiveRecipe() {
+        return state.recipes.find((r) => r.id === state.activeRecipeId) || state.recipes[0];
+      }
+
+      function getCheckedSet(recipeId) {
+        const arr = state.checkedByRecipe[recipeId] || [];
+        return new Set(arr);
+      }
+
+      function fmtNum(n) {
+        const rounded = Math.round(n * 10) / 10;
+        return Number.isInteger(rounded) ? rounded.toLocaleString("en-US") : rounded.toFixed(1);
+      }
+
+      function createCheckSvg() {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("width", "13");
+        svg.setAttribute("height", "13");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "3.5");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        const poly = document.createElementNS(ns, "polyline");
+        poly.setAttribute("points", "20 6 9 17 4 12");
+        svg.appendChild(poly);
+        return svg;
+      }
+
+      function buildGroceryText(recipe, servings, unitSystem) {
+        const checked = getCheckedSet(recipe.id);
+        const toBuy = recipe.ingredients.filter((ing) => !checked.has(ing.id));
+        const header = `${recipe.name} — ${servings} serving${servings === 1 ? "" : "s"} (${unitSystem === "metric" ? "Metric" : "US"})`;
+        if (toBuy.length === 0) {
+          return `${header}\nAll ingredients already in pantry!`;
+        }
+
+        const groups = {};
+        AISLE_ORDER.forEach((a) => { groups[a] = []; });
+        toBuy.forEach((ing) => {
+          const aisle = AISLE_ORDER.includes(ing.aisle) ? ing.aisle : "Pantry & Dry";
+          groups[aisle].push(`[ ] ${formatIngredientQty(ing, servings, unitSystem)} ${ing.name}`);
+        });
+
+        const sections = [];
+        AISLE_ORDER.forEach((aisle) => {
+          if (groups[aisle].length > 0) {
+            sections.push(`${aisle}:\n${groups[aisle].join("\n")}`);
+          }
+        });
+        return `${header}\n\n${sections.join("\n\n")}`;
+      }
+
+      function showToast(msg, options) {
+        const opts = options || {};
+        const el = document.getElementById("copy-toast");
+        const msgEl = document.getElementById("toast-msg");
+        if (!el || !msgEl) return;
+
+        // Clear any previous undo button
+        const existingUndo = el.querySelector(".toast-undo-btn");
+        if (existingUndo) existingUndo.remove();
+        undoCallback = null;
+
+        msgEl.textContent = msg;
+
+        if (typeof opts.onUndo === "function") {
+          undoCallback = opts.onUndo;
+          const undoBtn = document.createElement("button");
+          undoBtn.type = "button";
+          undoBtn.className = "toast-undo-btn";
+          undoBtn.dataset.testid = "toast-undo-btn";
+          undoBtn.textContent = "Undo";
+          undoBtn.addEventListener("click", () => {
+            if (undoCallback) {
+              const fn = undoCallback;
+              undoCallback = null;
+              fn();
+            }
+          });
+          el.appendChild(undoBtn);
+        }
+
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        const duration = opts.durationMs || (opts.onUndo ? 6000 : 2600);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("show");
+          undoCallback = null;
+        }, duration);
+      }
+
+      function copyToClipboard(text) {
+        window.__lastCopiedGroceryList = text;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).catch(() => {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (_err) {
+          // noop
+        }
+        document.body.removeChild(ta);
+      }
+
+      function updateDonut(pGrams, cGrams, fGrams) {
+        const pCal = Math.max(0, pGrams * 4);
+        const cCal = Math.max(0, cGrams * 4);
+        const fCal = Math.max(0, fGrams * 9);
+        const total = pCal + cCal + fCal || 1;
+        const pFrac = pCal / total;
+        const cFrac = cCal / total;
+        const fFrac = fCal / total;
+
+        const r = 46;
+        const circ = 2 * Math.PI * r;
+        const pLen = pFrac * circ;
+        const cLen = cFrac * circ;
+        const fLen = fFrac * circ;
+
+        const elP = document.getElementById("donut-protein");
+        const elC = document.getElementById("donut-carbs");
+        const elF = document.getElementById("donut-fat");
+
+        elP.setAttribute("stroke-dasharray", `${pLen.toFixed(2)} ${circ.toFixed(2)}`);
+        elP.setAttribute("stroke-dashoffset", "0");
+
+        elC.setAttribute("stroke-dasharray", `${cLen.toFixed(2)} ${circ.toFixed(2)}`);
+        elC.setAttribute("stroke-dashoffset", `${(-pLen).toFixed(2)}`);
+
+        elF.setAttribute("stroke-dasharray", `${fLen.toFixed(2)} ${circ.toFixed(2)}`);
+        elF.setAttribute("stroke-dashoffset", `${(-(pLen + cLen)).toFixed(2)}`);
+
+        const pPct = Math.round(pFrac * 100);
+        const cPct = Math.round(cFrac * 100);
+        const fPct = Math.max(0, 100 - pPct - cPct);
+
+        document.getElementById("pct-protein").textContent = `${pPct}%`;
+        document.getElementById("pct-carbs").textContent = `${cPct}%`;
+        document.getElementById("pct-fat").textContent = `${fPct}%`;
+
+        document.getElementById("bar-protein").style.width = `${pPct}%`;
+        document.getElementById("bar-carbs").style.width = `${cPct}%`;
+        document.getElementById("bar-fat").style.width = `${fPct}%`;
+      }
+
+      function toggleIngredientChecked(recipe, ingId) {
+        const nextSet = getCheckedSet(recipe.id);
+        if (nextSet.has(ingId)) nextSet.delete(ingId);
+        else nextSet.add(ingId);
+        state.checkedByRecipe[recipe.id] = Array.from(nextSet);
+        saveState();
+        render();
+      }
+
+      function deleteIngredientWithUndo(recipe, ing) {
+        const prevSnapshot = cloneStateSnapshot();
+        recipe.ingredients = recipe.ingredients.filter((x) => x.id !== ing.id);
+        const nextSet = getCheckedSet(recipe.id);
+        nextSet.delete(ing.id);
+        state.checkedByRecipe[recipe.id] = Array.from(nextSet);
+        if (editingIngId === ing.id) editingIngId = null;
+        saveState();
+        render();
+        showToast(`Removed ${ing.name}`, {
+          durationMs: 6000,
+          onUndo: () => {
+            state = prevSnapshot;
+            saveState();
+            render();
+            showToast(`Restored ${ing.name}`);
+          }
+        });
+      }
+
+      function buildInlineEditor(recipe, ing) {
+        const form = document.createElement("form");
+        form.className = "ing-edit-panel";
+        form.addEventListener("click", (ev) => ev.stopPropagation());
+
+        function makeField(labelText, inputEl, spanClass) {
+          const wrap = document.createElement("div");
+          wrap.className = `field ${spanClass}`;
+          const lbl = document.createElement("label");
+          lbl.textContent = labelText;
+          wrap.appendChild(lbl);
+          wrap.appendChild(inputEl);
+          return wrap;
+        }
+
+        const nameIn = document.createElement("input");
+        nameIn.type = "text";
+        nameIn.value = ing.name;
+        nameIn.required = true;
+
+        const amtIn = document.createElement("input");
+        amtIn.type = "number";
+        amtIn.step = "any";
+        amtIn.min = "0.01";
+        amtIn.value = state.unitSystem === "metric" ? String(ing.metricAmt) : String(Math.round(ing.usAmt * 1000) / 1000);
+        amtIn.required = true;
+
+        const unitSel = document.createElement("select");
+        ["cup", "oz", "lb", "tbsp", "tsp", "g", "ml", "scoop", "clove", "slice", "pcs"].forEach((u) => {
+          const opt = document.createElement("option");
+          opt.value = u;
+          opt.textContent = u;
+          unitSel.appendChild(opt);
+        });
+        const currentUnit = state.unitSystem === "metric" ? ing.metricUnit : ing.usUnit;
+        if (!Array.from(unitSel.options).some((o) => o.value === currentUnit)) {
+          const extraOpt = document.createElement("option");
+          extraOpt.value = currentUnit;
+          extraOpt.textContent = currentUnit;
+          unitSel.appendChild(extraOpt);
+        }
+        unitSel.value = currentUnit;
+
+        const calIn = document.createElement("input");
+        calIn.type = "number";
+        calIn.step = "1";
+        calIn.min = "0";
+        calIn.value = String(ing.cal);
+
+        const pIn = document.createElement("input");
+        pIn.type = "number";
+        pIn.step = "0.5";
+        pIn.min = "0";
+        pIn.value = String(ing.protein);
+
+        const cIn = document.createElement("input");
+        cIn.type = "number";
+        cIn.step = "0.5";
+        cIn.min = "0";
+        cIn.value = String(ing.carbs);
+
+        const fIn = document.createElement("input");
+        fIn.type = "number";
+        fIn.step = "0.5";
+        fIn.min = "0";
+        fIn.value = String(ing.fat);
+
+        const aisleSel = document.createElement("select");
+        AISLE_ORDER.forEach((a) => {
+          const opt = document.createElement("option");
+          opt.value = a;
+          opt.textContent = a;
+          aisleSel.appendChild(opt);
+        });
+        aisleSel.value = AISLE_ORDER.includes(ing.aisle) ? ing.aisle : "Pantry & Dry";
+
+        form.appendChild(makeField("Ingredient", nameIn, "span-3 mobile-full"));
+        form.appendChild(makeField("Amt (1 srv)", amtIn, "span-2"));
+        form.appendChild(makeField("Unit", unitSel, "span-1"));
+        form.appendChild(makeField("Calories", calIn, "span-1"));
+        form.appendChild(makeField("P (g)", pIn, "span-1"));
+        form.appendChild(makeField("C (g)", cIn, "span-1"));
+        form.appendChild(makeField("F (g)", fIn, "span-1"));
+        form.appendChild(makeField("Aisle", aisleSel, "span-2 mobile-full"));
+
+        const actions = document.createElement("div");
+        actions.className = "ing-edit-actions";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn btn-sm";
+        cancelBtn.textContent = "Cancel";
+        cancelBtn.addEventListener("click", () => {
+          editingIngId = null;
+          render();
+        });
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "submit";
+        saveBtn.className = "btn btn-sm btn-primary";
+        saveBtn.textContent = "Save Changes";
+
+        actions.appendChild(cancelBtn);
+        actions.appendChild(saveBtn);
+        form.appendChild(actions);
+
+        form.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const newName = nameIn.value.trim();
+          const newAmt = parseFloat(amtIn.value);
+          if (!newName || !Number.isFinite(newAmt) || newAmt <= 0) return;
+
+          const matched = lookupFood(newName);
+          const conv = convertUnitWithDensity(newAmt, unitSel.value, matched);
+          ing.name = newName;
+          ing.usAmt = conv.usAmt;
+          ing.usUnit = conv.usUnit;
+          ing.metricAmt = conv.metricAmt;
+          ing.metricUnit = conv.metricUnit;
+          ing.gPerCup = matched ? matched.gPerCup : ing.gPerCup;
+          ing.isLiquid = matched ? matched.isLiquid : ing.isLiquid;
+          ing.protein = parseFloat(pIn.value) || 0;
+          ing.carbs = parseFloat(cIn.value) || 0;
+          ing.fat = parseFloat(fIn.value) || 0;
+          ing.cal = calIn.value.trim() !== "" ? (parseFloat(calIn.value) || 0) : Math.round(4 * ing.protein + 4 * ing.carbs + 9 * ing.fat);
+          ing.aisle = aisleSel.value;
+
+          editingIngId = null;
+          saveState();
+          render();
+          showToast(`Updated ${ing.name}`);
+        });
+
+        return form;
+      }
+
+      // =========================================================================
+      // MAIN RENDER (100% XSS-SAFE DOM CONSTRUCTION — ZERO innerHTML INTERPOLATION)
+      // =========================================================================
+      function render() {
+        const recipe = getActiveRecipe();
+        const servings = state.servings;
+        const unitSystem = state.unitSystem;
+        const checked = getCheckedSet(recipe.id);
+
+        // 1. Unit buttons
+        document.getElementById("unit-us-btn").classList.toggle("active", unitSystem === "us");
+        document.getElementById("unit-metric-btn").classList.toggle("active", unitSystem === "metric");
+
+        // 2. Recipe tabs (pure DOM nodes, textContent only — zero XSS!)
+        const strip = document.getElementById("recipe-strip");
+        strip.replaceChildren();
+        state.recipes.forEach((r) => {
+          const perCal = Math.round(r.ingredients.reduce((s, i) => s + i.cal, 0));
+          const perP = Math.round(r.ingredients.reduce((s, i) => s + i.protein, 0));
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "recipe-tab" + (r.id === recipe.id ? " active" : "");
+          btn.dataset.recipeId = r.id;
+          btn.dataset.testid = `recipe-tab-${r.id}`;
+          btn.setAttribute("aria-pressed", r.id === recipe.id ? "true" : "false");
+
+          const top = document.createElement("div");
+          top.className = "recipe-tab-top";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "recipe-tab-name";
+          const fullSpan = document.createElement("span");
+          fullSpan.className = "recipe-tab-name-full";
+          fullSpan.textContent = r.name;
+          const shortSpan = document.createElement("span");
+          shortSpan.className = "recipe-tab-name-short";
+          shortSpan.textContent = r.shortName || makeShortName(r.name);
+          nameSpan.appendChild(fullSpan);
+          nameSpan.appendChild(shortSpan);
+
+          const tagSpan = document.createElement("span");
+          tagSpan.className = "recipe-tab-tag";
+          tagSpan.textContent = `${perP}g P`;
+
+          top.appendChild(nameSpan);
+          top.appendChild(tagSpan);
+
+          const metaSpan = document.createElement("span");
+          metaSpan.className = "recipe-tab-meta";
+          metaSpan.textContent = `${perCal} kcal/srv · ${r.ingredients.length} items`;
+
+          btn.appendChild(top);
+          btn.appendChild(metaSpan);
+
+          btn.addEventListener("click", () => {
+            state.activeRecipeId = r.id;
+            editingIngId = null;
+            closeRenameInline();
+            saveState();
+            render();
+          });
+          strip.appendChild(btn);
+        });
+
+        // 3. Servings Scaler
+        document.getElementById("servings-value").textContent = String(servings);
+        document.getElementById("servings-label").textContent = servings === 1 ? "serving batch" : "servings batch";
+        document.getElementById("servings-slider").value = String(servings);
+        document.querySelectorAll(".scale-pill").forEach((pill) => {
+          pill.classList.toggle("active", Number(pill.dataset.servings) === servings);
+        });
+
+        // 4. Macros calculation
+        const perCal = recipe.ingredients.reduce((s, i) => s + i.cal, 0);
+        const perP = recipe.ingredients.reduce((s, i) => s + i.protein, 0);
+        const perC = recipe.ingredients.reduce((s, i) => s + i.carbs, 0);
+        const perF = recipe.ingredients.reduce((s, i) => s + i.fat, 0);
+
+        const batchCal = perCal * servings;
+        const batchP = perP * servings;
+        const batchC = perC * servings;
+        const batchF = perF * servings;
+
+        document.getElementById("macro-batch-badge").textContent = `${servings}-Serving Batch`;
+        document.getElementById("donut-cal-val").textContent = fmtNum(Math.round(perCal));
+        document.getElementById("per-serving-cal").textContent = `${fmtNum(Math.round(perCal))} kcal`;
+        document.getElementById("per-serving-split").textContent = `${fmtNum(perP)}P · ${fmtNum(perC)}C · ${fmtNum(perF)}F`;
+
+        document.getElementById("batch-kicker").textContent = `Total (${servings} srv)`;
+        document.getElementById("batch-cal").textContent = `${fmtNum(Math.round(batchCal))} kcal`;
+        document.getElementById("batch-split").textContent = `${fmtNum(batchP)}P · ${fmtNum(batchC)}C · ${fmtNum(batchF)}F`;
+
+        document.getElementById("per-serving-protein").textContent = `${fmtNum(perP)}g`;
+        document.getElementById("batch-protein").textContent = `${fmtNum(batchP)}g`;
+        document.getElementById("per-serving-carbs").textContent = `${fmtNum(perC)}g`;
+        document.getElementById("batch-carbs").textContent = `${fmtNum(batchC)}g`;
+        document.getElementById("per-serving-fat").textContent = `${fmtNum(perF)}g`;
+        document.getElementById("batch-fat").textContent = `${fmtNum(batchF)}g`;
+
+        updateDonut(perP, perC, perF);
+
+        // 5. Ingredient & Grocery Checklist (pure DOM nodes, keyboard accessible, inline edit & delete)
+        document.getElementById("active-recipe-title").textContent = recipe.name;
+        const totalCount = recipe.ingredients.length;
+        const toBuyCount = recipe.ingredients.filter((i) => !checked.has(i.id)).length;
+        const checkedCount = totalCount - toBuyCount;
+        document.getElementById("grocery-counter").textContent = `${toBuyCount}/${totalCount} items to buy`;
+
+        const uncheckBtn = document.getElementById("uncheck-all-btn");
+        uncheckBtn.disabled = checkedCount === 0;
+        uncheckBtn.style.opacity = checkedCount === 0 ? "0.45" : "1";
+
+        const delRecipeBtn = document.getElementById("delete-recipe-btn");
+        delRecipeBtn.disabled = state.recipes.length <= 1;
+        delRecipeBtn.style.opacity = state.recipes.length <= 1 ? "0.4" : "1";
+
+        const listEl = document.getElementById("ingredient-list");
+        listEl.replaceChildren();
+
+        recipe.ingredients.forEach((ing) => {
+          const isChecked = checked.has(ing.id);
+          const qtyText = formatIngredientQty(ing, servings, unitSystem);
+          const scaledCal = Math.round(ing.cal * servings);
+          const scaledP = fmtNum(ing.protein * servings);
+
+          const wrap = document.createElement("div");
+          wrap.className = "ingredient-item-wrap";
+
+          const row = document.createElement("div");
+          row.className = "ingredient-row" + (isChecked ? " checked" : "");
+          row.dataset.testid = "ingredient-row";
+          row.dataset.ingId = ing.id;
+          row.setAttribute("role", "checkbox");
+          row.setAttribute("aria-checked", isChecked ? "true" : "false");
+          row.setAttribute("tabindex", "0");
+
+          const left = document.createElement("div");
+          left.className = "ing-left";
+
+          const checkBox = document.createElement("div");
+          checkBox.className = "ing-check";
+          checkBox.setAttribute("aria-hidden", "true");
+          checkBox.appendChild(createCheckSvg());
+
+          const info = document.createElement("div");
+          info.className = "ing-info";
+
+          const nameLine = document.createElement("div");
+          nameLine.className = "ing-name-line";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "ing-name";
+          nameSpan.textContent = ing.name;
+          nameLine.appendChild(nameSpan);
+
+          if (ing.aisle) {
+            const aisleChip = document.createElement("span");
+            aisleChip.className = "ing-aisle-chip";
+            aisleChip.textContent = ing.aisle;
+            nameLine.appendChild(aisleChip);
+          }
+
+          const macrosSpan = document.createElement("span");
+          macrosSpan.className = "ing-macros";
+          macrosSpan.textContent = `${scaledCal} kcal · ${scaledP}g P${isChecked ? " · IN PANTRY" : ""}`;
+
+          info.appendChild(nameLine);
+          info.appendChild(macrosSpan);
+
+          left.appendChild(checkBox);
+          left.appendChild(info);
+
+          const right = document.createElement("div");
+          right.className = "ing-right";
+
+          const qtySpan = document.createElement("span");
+          qtySpan.className = "ing-qty";
+          qtySpan.dataset.testid = "ingredient-qty";
+          qtySpan.textContent = qtyText;
+          right.appendChild(qtySpan);
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "ing-action-btn ing-edit-btn";
+          editBtn.title = "Edit ingredient";
+          editBtn.setAttribute("aria-label", `Edit ${ing.name}`);
+          editBtn.textContent = "✎";
+          editBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            editingIngId = editingIngId === ing.id ? null : ing.id;
+            render();
+          });
+          right.appendChild(editBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "ing-action-btn ing-del-btn";
+          delBtn.dataset.delId = ing.id;
+          delBtn.title = "Remove ingredient";
+          delBtn.setAttribute("aria-label", `Remove ${ing.name}`);
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            deleteIngredientWithUndo(recipe, ing);
+          });
+          right.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(right);
+
+          row.addEventListener("click", () => {
+            toggleIngredientChecked(recipe, ing.id);
+          });
+
+          row.addEventListener("keydown", (ev) => {
+            if (ev.target !== row) return;
+            if (ev.key === " " || ev.key === "Enter") {
+              ev.preventDefault();
+              toggleIngredientChecked(recipe, ing.id);
+            }
+          });
+
+          wrap.appendChild(row);
+
+          if (editingIngId === ing.id) {
+            wrap.appendChild(buildInlineEditor(recipe, ing));
+          }
+
+          listEl.appendChild(wrap);
+        });
+
+        // 6. Grocery preview (aisle-grouped)
+        document.getElementById("preview-unit-label").textContent =
+          unitSystem === "metric" ? "Metric Scale (g / ml)" : "US Kitchen Fractions";
+        document.getElementById("grocery-preview-text").textContent = buildGroceryText(recipe, servings, unitSystem);
+      }
+
+      // =========================================================================
+      // INLINE RECIPE RENAME & DELETE
+      // =========================================================================
+      function openRenameInline() {
+        const recipe = getActiveRecipe();
+        document.getElementById("recipe-title-display").hidden = true;
+        const row = document.getElementById("recipe-rename-row");
+        const input = document.getElementById("rename-recipe-input");
+        row.hidden = false;
+        input.value = recipe.name;
+        input.focus();
+        input.select();
+      }
+
+      function closeRenameInline() {
+        document.getElementById("recipe-rename-row").hidden = true;
+        document.getElementById("recipe-title-display").hidden = false;
+      }
+
+      function commitRenameInline() {
+        const input = document.getElementById("rename-recipe-input");
+        const nextName = input.value.trim();
+        if (!nextName) return;
+        const recipe = getActiveRecipe();
+        recipe.name = nextName;
+        recipe.shortName = makeShortName(nextName);
+        closeRenameInline();
+        saveState();
+        render();
+        showToast(`Renamed recipe to ${nextName}`);
+      }
+
+      document.getElementById("rename-recipe-btn").addEventListener("click", openRenameInline);
+      document.getElementById("rename-save-btn").addEventListener("click", commitRenameInline);
+      document.getElementById("rename-cancel-btn").addEventListener("click", closeRenameInline);
+      document.getElementById("rename-recipe-input").addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          commitRenameInline();
+        } else if (ev.key === "Escape") {
+          closeRenameInline();
+        }
+      });
+
+      document.getElementById("delete-recipe-btn").addEventListener("click", () => {
+        if (state.recipes.length <= 1) {
+          showToast("Keep at least one recipe in your deck");
+          return;
+        }
+        const recipe = getActiveRecipe();
+        const prevSnapshot = cloneStateSnapshot();
+        state.recipes = state.recipes.filter((r) => r.id !== recipe.id);
+        delete state.checkedByRecipe[recipe.id];
+        state.activeRecipeId = state.recipes[0].id;
+        editingIngId = null;
+        saveState();
+        render();
+        showToast(`Deleted "${recipe.name}"`, {
+          durationMs: 6000,
+          onUndo: () => {
+            state = prevSnapshot;
+            saveState();
+            render();
+            showToast(`Restored "${recipe.name}"`);
+          }
+        });
+      });
+
+      // =========================================================================
+      // PASTE / NEW RECIPE MODAL
+      // =========================================================================
+      const modalEl = document.getElementById("recipe-modal");
+      const modalNameEl = document.getElementById("modal-recipe-name");
+      const modalServingsEl = document.getElementById("modal-recipe-servings");
+      const modalTextEl = document.getElementById("modal-recipe-text");
+
+      function updateModalPreview() {
+        const srv = Math.max(0.5, parseFloat(modalServingsEl.value) || 2);
+        const parsed = parseRecipeBlock(modalTextEl.value, srv);
+        const list = document.getElementById("parse-preview-list");
+        const summary = document.getElementById("parse-preview-summary");
+        list.replaceChildren();
+
+        const perCal = Math.round(parsed.reduce((s, i) => s + i.cal, 0));
+        const perP = Math.round(parsed.reduce((s, i) => s + i.protein, 0));
+        summary.textContent = `${parsed.length} item${parsed.length === 1 ? "" : "s"} · ${perCal} kcal · ${perP}g P / srv`;
+
+        if (parsed.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.fontSize = "11.5px";
+          empty.style.color = "var(--dim)";
+          empty.textContent = "Paste ingredients above (e.g. 1 1/2 cups rolled oats, 500 ml milk, 200g chicken breast)";
+          list.appendChild(empty);
+          return;
+        }
+
+        parsed.forEach((ing) => {
+          const row = document.createElement("div");
+          row.className = "parse-row";
+
+          const left = document.createElement("div");
+          left.className = "parse-row-left";
+
+          const badge = document.createElement("span");
+          badge.className = "parse-badge " + (ing.matchedFoodName ? "matched" : "est");
+          badge.textContent = ing.matchedFoodName ? "DB" : "Est";
+
+          const nm = document.createElement("span");
+          nm.className = "parse-row-name";
+          nm.textContent = ing.name;
+
+          left.appendChild(badge);
+          left.appendChild(nm);
+
+          const right = document.createElement("span");
+          right.className = "parse-row-right";
+          const usStr = formatIngredientQty(ing, srv, "us");
+          const metStr = formatIngredientQty(ing, srv, "metric");
+          right.textContent = `${usStr} (${metStr}) · ${ing.cal} kcal/srv`;
+
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        });
+      }
+
+      function openRecipeModal() {
+        modalEl.hidden = false;
+        modalEl.classList.add("open");
+        updateModalPreview();
+        modalNameEl.focus();
+      }
+
+      function closeRecipeModal() {
+        modalEl.classList.remove("open");
+        modalEl.hidden = true;
+      }
+
+      document.getElementById("new-recipe-btn").addEventListener("click", openRecipeModal);
+      document.getElementById("modal-close-btn").addEventListener("click", closeRecipeModal);
+      document.getElementById("modal-cancel-btn").addEventListener("click", closeRecipeModal);
+      modalEl.addEventListener("click", (ev) => {
+        if (ev.target === modalEl) closeRecipeModal();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && modalEl.classList.contains("open")) {
+          closeRecipeModal();
+        }
+      });
+
+      modalTextEl.addEventListener("input", updateModalPreview);
+      modalServingsEl.addEventListener("input", updateModalPreview);
+
+      document.getElementById("modal-load-sample-btn").addEventListener("click", () => {
+        if (!modalNameEl.value.trim()) modalNameEl.value = "Savory Chicken & Oat Bowl";
+        modalServingsEl.value = "2";
+        modalTextEl.value = [
+          "500 ml milk",
+          "1 1/2 cups rolled oats",
+          "200g chicken breast",
+          "2-3 cloves garlic",
+          "½ avocado",
+          "1/4 tsp salt"
+        ].join("\n");
+        updateModalPreview();
+      });
+
+      document.getElementById("paste-recipe-form").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const name = modalNameEl.value.trim();
+        const srv = Math.min(24, Math.max(0.5, parseFloat(modalServingsEl.value) || 2));
+        const ingredients = parseRecipeBlock(modalTextEl.value, srv);
+        if (!name || ingredients.length === 0) {
+          showToast("Enter a recipe name and at least 1 ingredient");
+          return;
+        }
+
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "custom";
+        const id = `custom-${slug}-${Date.now().toString(36)}`;
+        const perP = Math.round(ingredients.reduce((s, i) => s + i.protein, 0));
+
+        state.recipes.push({
+          id,
+          name,
+          shortName: makeShortName(name),
+          tag: `${perP}g P`,
+          custom: true,
+          ingredients
+        });
+        state.activeRecipeId = id;
+        state.servings = srv;
+        editingIngId = null;
+
+        saveState();
+        render();
+        closeRecipeModal();
+        modalNameEl.value = "";
+        modalTextEl.value = "";
+        modalServingsEl.value = "2";
+        showToast(`Saved "${name}" (${ingredients.length} ingredients)`);
+      });
+
+      // =========================================================================
+      // CUSTOM INGREDIENT ADDER + NON-INTRUSIVE DB AUTO-FILL SUGGESTION
+      // =========================================================================
+      const nameInputEl = document.getElementById("ing-name-input");
+      const amtInputEl = document.getElementById("ing-amount-input");
+      const unitSelectEl = document.getElementById("ing-unit-select");
+      const calInputEl = document.getElementById("ing-cal-input");
+      const pInputEl = document.getElementById("ing-protein-input");
+      const cInputEl = document.getElementById("ing-carbs-input");
+      const fInputEl = document.getElementById("ing-fat-input");
+      const suggestBarEl = document.getElementById("db-suggest-bar");
+      const suggestTextEl = document.getElementById("db-suggest-text");
+
+      let lastSuggestedMacros = null;
+
+      function updateCustomSuggest() {
+        const name = nameInputEl.value.trim();
+        const amt = parseFloat(amtInputEl.value) || 1;
+        const matched = lookupFood(name);
+        if (!matched) {
+          lastSuggestedMacros = null;
+          suggestBarEl.classList.remove("visible");
+          return;
+        }
+        const conv = convertUnitWithDensity(amt, unitSelectEl.value, matched);
+        const est = estimateMacrosForGrams(matched, conv.gramsForMacro);
+        lastSuggestedMacros = est;
+        suggestTextEl.textContent = `DB match: ${matched.name} (~${Math.round(conv.gramsForMacro)}g → ${est.cal} kcal · ${est.protein}P · ${est.carbs}C · ${est.fat}F)`;
+        suggestBarEl.classList.add("visible");
+      }
+
+      nameInputEl.addEventListener("input", updateCustomSuggest);
+      amtInputEl.addEventListener("input", updateCustomSuggest);
+      unitSelectEl.addEventListener("change", updateCustomSuggest);
+
+      document.getElementById("db-suggest-apply").addEventListener("click", () => {
+        if (!lastSuggestedMacros) return;
+        calInputEl.value = String(lastSuggestedMacros.cal);
+        pInputEl.value = String(lastSuggestedMacros.protein);
+        cInputEl.value = String(lastSuggestedMacros.carbs);
+        fInputEl.value = String(lastSuggestedMacros.fat);
+      });
+
+      document.getElementById("custom-ing-form").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const name = nameInputEl.value.trim();
+        const amt = parseFloat(amtInputEl.value);
+        if (!name || !Number.isFinite(amt) || amt <= 0) return;
+
+        const matched = lookupFood(name);
+        const conv = convertUnitWithDensity(amt, unitSelectEl.value, matched);
+        const est = estimateMacrosForGrams(matched, conv.gramsForMacro);
+
+        const hasExplicitMacros =
+          calInputEl.value.trim() !== "" ||
+          pInputEl.value.trim() !== "" ||
+          cInputEl.value.trim() !== "" ||
+          fInputEl.value.trim() !== "";
+
+        const protein = hasExplicitMacros ? (parseFloat(pInputEl.value) || 0) : est.protein;
+        const carbs = hasExplicitMacros ? (parseFloat(cInputEl.value) || 0) : est.carbs;
+        const fat = hasExplicitMacros ? (parseFloat(fInputEl.value) || 0) : est.fat;
+        const cal = hasExplicitMacros
+          ? (calInputEl.value.trim() !== "" ? (parseFloat(calInputEl.value) || 0) : Math.round(4 * protein + 4 * carbs + 9 * fat))
+          : est.cal;
+
+        const recipe = getActiveRecipe();
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+        recipe.ingredients.push({
+          id: `custom-${slug}-${Date.now().toString(36)}`,
+          name,
+          usAmt: conv.usAmt,
+          usUnit: conv.usUnit,
+          metricAmt: conv.metricAmt,
+          metricUnit: conv.metricUnit,
+          cal,
+          protein,
+          carbs,
+          fat,
+          aisle: inferAisle(name, matched),
+          gPerCup: matched ? matched.gPerCup : undefined,
+          isLiquid: matched ? matched.isLiquid : undefined,
+          custom: true
+        });
+
+        saveState();
+        render();
+        showToast(`Added ${name} (+${Math.round(cal * state.servings)} batch kcal)`);
+        nameInputEl.value = "";
+        amtInputEl.value = "";
+        calInputEl.value = "";
+        pInputEl.value = "";
+        cInputEl.value = "";
+        fInputEl.value = "";
+        suggestBarEl.classList.remove("visible");
+        lastSuggestedMacros = null;
+      });
+
+      // =========================================================================
+      // CORE CONTROL EVENTS
+      // =========================================================================
+      document.getElementById("unit-us-btn").addEventListener("click", () => {
+        state.unitSystem = "us";
+        saveState();
+        render();
+      });
+
+      document.getElementById("unit-metric-btn").addEventListener("click", () => {
+        state.unitSystem = "metric";
+        saveState();
+        render();
+      });
+
+      document.getElementById("servings-slider").addEventListener("input", (ev) => {
+        state.servings = Math.min(24, Math.max(0.5, Number(ev.target.value) || 1));
+        saveState();
+        render();
+      });
+
+      document.querySelectorAll(".scale-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.servings = Math.min(24, Math.max(0.5, Number(pill.dataset.servings) || 2));
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById("uncheck-all-btn").addEventListener("click", () => {
+        const recipe = getActiveRecipe();
+        const prev = state.checkedByRecipe[recipe.id] || [];
+        if (prev.length === 0) return;
+        state.checkedByRecipe[recipe.id] = [];
+        saveState();
+        render();
+        showToast("Unchecked all pantry items");
+      });
+
+      document.getElementById("copy-grocery-btn").addEventListener("click", () => {
+        const recipe = getActiveRecipe();
+        const text = buildGroceryText(recipe, state.servings, state.unitSystem);
+        copyToClipboard(text);
+        const checked = getCheckedSet(recipe.id);
+        const toBuy = recipe.ingredients.filter((i) => !checked.has(i.id)).length;
+        showToast(`Copied ${toBuy} grocery item${toBuy === 1 ? "" : "s"} to clipboard!`);
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        const prevSnapshot = cloneStateSnapshot();
+        state = defaultState();
+        editingIngId = null;
+        closeRenameInline();
+        saveState();
+        render();
+        showToast("Reset recipes & servings to default", {
+          durationMs: 6000,
+          onUndo: () => {
+            state = prevSnapshot;
+            saveState();
+            render();
+            showToast("Restored your recipes & settings!");
+          }
+        });
+      });
+
+      render();
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/recipe_macro_scaler/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

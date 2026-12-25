@@ -1,0 +1,2273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free White Noise &amp; Pomodoro Timer — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg-deep: #060a14;
+      --bg-card: rgba(14, 21, 38, 0.88);
+      --bg-card-inner: rgba(9, 14, 26, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --mint: #34d399;
+      --amber: #fb923c;
+      --rose: #fb7185;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 86% 20%, rgba(167, 139, 250, 0.14), transparent 44%),
+        radial-gradient(circle at 75% 88%, rgba(251, 146, 60, 0.13), transparent 44%),
+        var(--bg-deep);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    #playIcon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .studio-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .studio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1 60%, #f59e0b);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.32);
+    }
+
+    .brand-text h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .free-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--subtle);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .studio-shell[data-audio-active="true"] .status-dot {
+      background: var(--mint);
+      box-shadow: 0 0 10px var(--mint);
+    }
+
+    .btn-master {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-master:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-master:active {
+      transform: scale(0.97);
+    }
+
+    .btn-master.playing {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border-color: #6ee7b7;
+      color: #031520;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Main Grid */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .engine-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Visualizer */
+    .viz-frame {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(6, 11, 24, 0.95), rgba(11, 18, 34, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    #visualizerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .viz-overlay {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .viz-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      background: rgba(6, 10, 20, 0.72);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .viz-preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber);
+      background: rgba(6, 10, 20, 0.72);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 146, 60, 0.28);
+    }
+
+    /* Presets */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-inner);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #ffffff;
+    }
+
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+
+    .preset-btn[data-preset="midnightHearth"].active {
+      background: rgba(251, 146, 60, 0.18);
+      border-color: var(--amber);
+      box-shadow: 0 0 18px rgba(251, 146, 60, 0.24);
+    }
+
+    .preset-btn[data-preset="rainyCafe"].active {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--mint);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.22);
+    }
+
+    /* Channel Mixer */
+    .mixer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .channel-row {
+      background: var(--bg-card-inner);
+      border: 1px solid rgba(148, 163, 184, 0.13);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.2s ease;
+    }
+
+    .channel-row.hot {
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .channel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .channel-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .channel-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .ch-rain .channel-icon { background: rgba(56, 189, 248, 0.16); color: var(--cyan); }
+    .ch-brown .channel-icon { background: rgba(167, 139, 250, 0.16); color: var(--violet); }
+    .ch-lofi .channel-icon { background: rgba(52, 211, 153, 0.16); color: var(--mint); }
+    .ch-fire .channel-icon { background: rgba(251, 146, 60, 0.16); color: var(--amber); }
+
+    .channel-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .channel-sub {
+      font-size: 11px;
+      color: var(--subtle);
+      margin-left: 4px;
+    }
+
+    .channel-val {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #e2e8f0;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    input[type="range"].mix-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].mix-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--slider-color, var(--cyan));
+      box-shadow: 0 0 12px var(--slider-color, var(--cyan));
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"].mix-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Right column: Pomodoro + Streak */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-card-inner);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .mode-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4) inset;
+    }
+
+    /* SVG Ring */
+    .timer-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 4px 0;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 188px;
+      height: 188px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.14);
+      stroke-width: 9;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    #timerDisplay {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .timer-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-top: 6px;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 40px;
+      border-radius: 12px;
+      border: 0;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #051120;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-primary.running {
+      background: linear-gradient(135deg, #fb923c, #f43f5e);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-secondary {
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-inner);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .btn-sprint {
+      border-color: rgba(52, 211, 153, 0.42);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .btn-sprint:hover {
+      border-color: var(--mint);
+      background: rgba(16, 185, 129, 0.22);
+    }
+
+    /* Streak Tracker */
+    .streak-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg-card-inner);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .stat-box.pulse {
+      border-color: var(--mint);
+      transform: scale(1.04);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.28);
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .stat-val.accent-mint { color: var(--mint); }
+    .stat-val.accent-amber { color: var(--amber); }
+    .stat-val.accent-cyan { color: var(--cyan); }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .streak-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      background: var(--bg-card-inner);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 10px 10px 8px;
+    }
+
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .day-bar-track {
+      width: 100%;
+      max-width: 24px;
+      height: 36px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.12);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .day-bar-fill {
+      width: 100%;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #34d399, #0ea5e9);
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .day-col.today .day-bar-track {
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.22);
+    }
+
+    .day-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.25);
+    }
+
+    .day-col.done .day-dot {
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+    }
+
+    .day-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--subtle);
+    }
+
+    .day-col.today .day-name {
+      color: #f8fafc;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(6, 14, 28, 0.94);
+      border: 1px solid var(--mint);
+      color: #a7f3d0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 99;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      max-width: 92vw;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo-btn {
+      appearance: none;
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .toast-undo-btn:hover {
+      background: rgba(34, 211, 238, 0.28);
+      color: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      input:not([type="range"]),
+      select {
+        font-size: 16px;
+      }
+    }
+
+    /* Mobile layout (390x844 etc.) */
+    @media (max-width: 820px) {
+      .studio-shell {
+        padding: 14px 12px 22px;
+        gap: 12px;
+      }
+
+      .studio-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .right-col {
+        gap: 12px;
+      }
+
+      .card {
+        padding: 14px;
+        gap: 12px;
+        border-radius: 16px;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+      }
+
+      .brand-text h1 {
+        font-size: 17px;
+      }
+
+      .brand-text p {
+        font-size: 11px;
+      }
+
+      .free-pill {
+        display: none;
+      }
+
+      .btn-master {
+        height: 36px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+
+      .viz-frame {
+        height: 82px;
+      }
+
+      .preset-row {
+        gap: 6px;
+      }
+
+      .preset-btn {
+        padding: 8px 5px;
+        font-size: 11px;
+        gap: 4px;
+      }
+
+      .channel-sub {
+        display: none;
+      }
+
+      .ring-wrap {
+        width: 146px;
+        height: 146px;
+      }
+
+      #timerDisplay {
+        font-size: 32px;
+      }
+    }
+
+    /* Compact Studio Console Mode (?compact=1) for 405x462 Short Capture Viewport:
+       Opt-in via .compact-mode so real landscape phones are never trapped! */
+    html.compact-mode,
+    body.compact-mode {
+      height: 462px;
+      overflow: hidden;
+    }
+
+    .compact-mode .studio-shell {
+      padding: 8px 9px;
+      gap: 7px;
+      height: 462px;
+    }
+
+    .compact-mode .studio-header {
+      gap: 6px;
+    }
+
+    .compact-mode .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .compact-mode .brand-mark svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .compact-mode .brand-text h1 {
+      font-size: 14px;
+    }
+
+    .compact-mode .brand-text p {
+      display: none;
+    }
+
+    .compact-mode .btn-master {
+      height: 30px;
+      padding: 0 11px;
+      font-size: 11px;
+      border-radius: 9px;
+      gap: 5px;
+    }
+
+    .compact-mode .studio-grid {
+      grid-template-columns: 1fr;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .compact-mode .card {
+      padding: 9px 10px;
+      gap: 7px;
+      border-radius: 14px;
+    }
+
+    .compact-mode .card-head {
+      display: none;
+    }
+
+    .compact-mode .viz-frame {
+      height: 58px;
+      border-radius: 10px;
+    }
+
+    .compact-mode .viz-overlay {
+      top: 5px;
+      left: 7px;
+      right: 7px;
+    }
+
+    .compact-mode .viz-tag,
+    .compact-mode .viz-preset-label {
+      font-size: 9px;
+      padding: 2px 7px;
+    }
+
+    .compact-mode .preset-row {
+      gap: 6px;
+    }
+
+    .compact-mode .preset-btn {
+      padding: 6px 5px;
+      font-size: 10.5px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+
+    .compact-mode .mixer-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .compact-mode .channel-row {
+      padding: 6px 8px;
+      gap: 5px;
+      border-radius: 10px;
+    }
+
+    .compact-mode .channel-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 10.5px;
+      border-radius: 5px;
+    }
+
+    .compact-mode .channel-name {
+      font-size: 11px;
+    }
+
+    .compact-mode .channel-val {
+      font-size: 10.5px;
+      min-width: 28px;
+    }
+
+    .compact-mode input[type="range"].mix-slider {
+      height: 6px;
+    }
+
+    .compact-mode input[type="range"].mix-slider::-webkit-slider-thumb {
+      width: 14px;
+      height: 14px;
+      border-width: 2.5px;
+    }
+
+    .compact-mode .right-col {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 7px;
+    }
+
+    .compact-mode .mode-tabs {
+      padding: 3px;
+      gap: 3px;
+      border-radius: 9px;
+    }
+
+    .compact-mode .mode-tab {
+      font-size: 9.5px;
+      padding: 4.5px 2px;
+      border-radius: 6px;
+    }
+
+    .compact-mode .timer-stage {
+      gap: 7px;
+      padding: 0;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .compact-mode .ring-wrap {
+      width: 96px;
+      height: 96px;
+    }
+
+    .compact-mode .ring-bg,
+    .compact-mode .ring-fg {
+      stroke-width: 10;
+    }
+
+    .compact-mode #timerDisplay {
+      font-size: 21px;
+    }
+
+    .compact-mode .timer-sub {
+      font-size: 8.5px;
+      margin-top: 3px;
+    }
+
+    .compact-mode .timer-controls {
+      gap: 4px;
+    }
+
+    .compact-mode .btn-primary {
+      height: 29px;
+      font-size: 10.5px;
+      border-radius: 8px;
+    }
+
+    .compact-mode .btn-secondary {
+      height: 29px;
+      padding: 0 7px;
+      font-size: 10px;
+      border-radius: 8px;
+    }
+
+    .compact-mode .streak-stats {
+      gap: 5px;
+    }
+
+    .compact-mode .stat-box {
+      padding: 6px 4px;
+      border-radius: 9px;
+    }
+
+    .compact-mode .stat-val {
+      font-size: 15px;
+    }
+
+    .compact-mode .stat-label {
+      font-size: 8px;
+    }
+
+    .compact-mode .streak-strip {
+      padding: 7px 6px 6px;
+      gap: 4px;
+      border-radius: 10px;
+      flex: 1;
+    }
+
+    .compact-mode .day-bar-track {
+      height: 52px;
+      border-radius: 5px;
+    }
+
+    .compact-mode .day-dot {
+      width: 5px;
+      height: 5px;
+    }
+
+    .compact-mode .day-name {
+      font-size: 8.5px;
+    }
+
+    .compact-mode .streak-card-title {
+      display: flex !important;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .streak-card-title {
+      display: none;
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Real Web Audio API 4-channel ambient synthesizer (rain, brown noise, lo-fi hum, fireplace crackle) with Pomodoro timer &amp; daily streak tracker. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/focus_sound_studio/" />
+<meta property="og:title" content="Free White Noise &amp; Pomodoro Timer — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Real Web Audio API 4-channel ambient synthesizer (rain, brown noise, lo-fi hum, fireplace crackle) with Pomodoro timer &amp; daily streak tracker. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/focus_sound_studio/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free White Noise &amp; Pomodoro Timer — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Real Web Audio API 4-channel ambient synthesizer (rain, brown noise, lo-fi hum, fireplace crackle) with Pomodoro timer &amp; daily streak tracker. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free White Noise & Pomodoro Timer","description":"Real Web Audio API 4-channel ambient synthesizer (rain, brown noise, lo-fi hum, fireplace crackle) with Pomodoro timer & daily streak tracker. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/focus_sound_studio/","applicationCategory":"BusinessApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <div class="studio-shell" id="studioApp" data-audio-active="false" data-audio-state="idle">
+    <header class="studio-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Free White Noise &amp; Pomodoro Timer</h1>
+          <p>Focus Sound Studio · Real-Time Web Audio Ambient Mixer</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="free-pill">
+          <span class="status-dot"></span>
+          100% Free · Zero Login
+        </span>
+        <button id="btnPlayAudio" data-testid="btn-play-audio" class="btn-master" type="button" aria-pressed="false">
+          <span id="playIcon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></span>
+          <span id="playLabel">Play Soundscape</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-grid">
+      <!-- LEFT: LIVE WEB AUDIO SOUNDSCAPE MIXER -->
+      <section class="card" aria-label="Ambient Soundscape Mixer">
+        <div class="card-head">
+          <span class="card-title">Live Web Audio Synthesizer</span>
+          <span class="engine-badge" id="audioEngineBadge">Web Audio Ready</span>
+        </div>
+
+        <div class="viz-frame">
+          <canvas id="visualizerCanvas" data-testid="visualizer-canvas"></canvas>
+          <div class="viz-overlay">
+            <span class="viz-tag" id="vizStatusTag">STANDBY · TAP PLAY</span>
+            <span class="viz-preset-label" id="activePresetLabel">Deep Code</span>
+          </div>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Soundscape Presets">
+          <button id="presetDeepCode" data-testid="preset-deep-code" data-preset="deepCode" class="preset-btn active" type="button">
+            <span>💻</span><span>Deep Code</span>
+          </button>
+          <button id="presetRainyCafe" data-testid="preset-rainy-cafe" data-preset="rainyCafe" class="preset-btn" type="button">
+            <span>☔</span><span>Rainy Cafe</span>
+          </button>
+          <button id="presetMidnightHearth" data-testid="preset-midnight-hearth" data-preset="midnightHearth" class="preset-btn" type="button">
+            <span>🔥</span><span>Midnight Hearth</span>
+          </button>
+        </div>
+
+        <div class="mixer-list">
+          <div class="channel-row ch-rain hot">
+            <div class="channel-top">
+              <div class="channel-meta">
+                <span class="channel-icon" aria-hidden="true">🌧</span>
+                <span class="channel-name">Rain</span>
+                <span class="channel-sub">Bandpass Shower</span>
+              </div>
+              <span class="channel-val" id="valRain">55%</span>
+            </div>
+            <input id="sliderRain" data-testid="slider-rain" class="mix-slider" type="range" min="0" max="100" value="55" style="--slider-color:#38bdf8" aria-label="Rain volume" />
+          </div>
+
+          <div class="channel-row ch-brown hot">
+            <div class="channel-top">
+              <div class="channel-meta">
+                <span class="channel-icon" aria-hidden="true">🌊</span>
+                <span class="channel-name">Brown Noise</span>
+                <span class="channel-sub">Warm Lowpass</span>
+              </div>
+              <span class="channel-val" id="valBrown">45%</span>
+            </div>
+            <input id="sliderBrown" data-testid="slider-brown" class="mix-slider" type="range" min="0" max="100" value="45" style="--slider-color:#a78bfa" aria-label="Brown Noise volume" />
+          </div>
+
+          <div class="channel-row ch-lofi hot">
+            <div class="channel-top">
+              <div class="channel-meta">
+                <span class="channel-icon" aria-hidden="true">🎹</span>
+                <span class="channel-name">Lo-Fi Hum</span>
+                <span class="channel-sub">Warm Synth Pad</span>
+              </div>
+              <span class="channel-val" id="valLofi">30%</span>
+            </div>
+            <input id="sliderLofi" data-testid="slider-lofi" class="mix-slider" type="range" min="0" max="100" value="30" style="--slider-color:#34d399" aria-label="Lo-Fi Hum volume" />
+          </div>
+
+          <div class="channel-row ch-fire">
+            <div class="channel-top">
+              <div class="channel-meta">
+                <span class="channel-icon" aria-hidden="true">🔥</span>
+                <span class="channel-name">Fireplace</span>
+                <span class="channel-sub">Hearth Crackle</span>
+              </div>
+              <span class="channel-val" id="valFire">15%</span>
+            </div>
+            <input id="sliderFire" data-testid="slider-fire" class="mix-slider" type="range" min="0" max="100" value="15" style="--slider-color:#fb923c" aria-label="Fireplace Crackle volume" />
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: POMODORO TIMER + DAILY STREAK -->
+      <div class="right-col">
+        <section class="card" aria-label="Pomodoro Focus Timer">
+          <div class="card-head">
+            <span class="card-title">Pomodoro Timer</span>
+            <span class="engine-badge" id="timerStateBadge">Ready</span>
+          </div>
+
+          <div class="mode-tabs" role="tablist">
+            <button id="tabFocus" data-testid="tab-focus" class="mode-tab active" data-mode="focus" type="button">Focus 25m</button>
+            <button id="tabShort" data-testid="tab-short" class="mode-tab" data-mode="short" type="button">Short 5m</button>
+            <button id="tabLong" data-testid="tab-long" class="mode-tab" data-mode="long" type="button">Long 15m</button>
+          </div>
+
+          <div class="timer-stage">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 180 180" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="55%" stop-color="#818cf8" />
+                    <stop offset="100%" stop-color="#34d399" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="90" cy="90" r="78"></circle>
+                <circle class="ring-fg" id="ringProgress" cx="90" cy="90" r="78"></circle>
+              </svg>
+              <div class="ring-center">
+                <div id="timerDisplay" data-testid="timer-display">25:00</div>
+                <div class="timer-sub" id="timerModeLabel">Deep Focus</div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button id="btnTimerToggle" data-testid="btn-timer-toggle" class="btn-primary" type="button">Start Focus</button>
+              <button id="btnTimerReset" data-testid="btn-timer-reset" class="btn-secondary" type="button" title="Reset Timer">Reset</button>
+              <button id="btnLogSession" data-testid="btn-log-session" class="btn-secondary btn-sprint" type="button" title="Log Completed Sprint">+ Sprint</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Daily Focus Streak">
+          <div class="card-head">
+            <span class="card-title">Daily Focus Streak</span>
+            <span class="engine-badge" style="color:#6ee7b7;background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);">Local Saved</span>
+          </div>
+          <div class="streak-card-title">
+            <span>Streak</span>
+            <span style="color:#34d399">7-Day</span>
+          </div>
+
+          <div class="streak-stats">
+            <div class="stat-box" id="boxSessions">
+              <div class="stat-val accent-cyan" id="statSessions" data-testid="stat-sessions">0</div>
+              <div class="stat-label">Sprints</div>
+            </div>
+            <div class="stat-box" id="boxMinutes">
+              <div class="stat-val accent-mint" id="statMinutes" data-testid="stat-minutes">0m</div>
+              <div class="stat-label">Focus</div>
+            </div>
+            <div class="stat-box" id="boxStreak">
+              <div class="stat-val accent-amber" id="statStreak" data-testid="stat-streak">0d</div>
+              <div class="stat-label">Streak</div>
+            </div>
+          </div>
+
+          <div class="streak-strip" id="streakStrip" data-testid="streak-strip" aria-label="7-day focus activity"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "focus_sound_studio_v1";
+      const BASE_TITLE = document.title;
+      const RING_RADIUS = 78;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+      const PLAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>';
+      const PAUSE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
+
+      if (new URLSearchParams(window.location.search).get("compact") === "1") {
+        document.documentElement.classList.add("compact-mode");
+        document.body.classList.add("compact-mode");
+      }
+
+      const PRESETS = {
+        deepCode: {
+          label: "Deep Code",
+          rain: 55,
+          brown: 45,
+          lofi: 30,
+          fire: 15,
+        },
+        rainyCafe: {
+          label: "Rainy Cafe",
+          rain: 82,
+          brown: 28,
+          lofi: 58,
+          fire: 22,
+        },
+        midnightHearth: {
+          label: "Midnight Hearth",
+          rain: 20,
+          brown: 52,
+          lofi: 66,
+          fire: 88,
+        },
+      };
+
+      const MODES = {
+        focus: { label: "Deep Focus", seconds: 25 * 60, minutes: 25 },
+        short: { label: "Short Break", seconds: 5 * 60, minutes: 5 },
+        long: { label: "Long Break", seconds: 15 * 60, minutes: 15 },
+      };
+
+      // DOM refs
+      const studioApp = document.getElementById("studioApp");
+      const btnPlayAudio = document.getElementById("btnPlayAudio");
+      const playIcon = document.getElementById("playIcon");
+      const playLabel = document.getElementById("playLabel");
+      const audioEngineBadge = document.getElementById("audioEngineBadge");
+      const vizStatusTag = document.getElementById("vizStatusTag");
+      const activePresetLabel = document.getElementById("activePresetLabel");
+      const canvas = document.getElementById("visualizerCanvas");
+      const ctx2d = canvas.getContext("2d");
+
+      const sliders = {
+        rain: document.getElementById("sliderRain"),
+        brown: document.getElementById("sliderBrown"),
+        lofi: document.getElementById("sliderLofi"),
+        fire: document.getElementById("sliderFire"),
+      };
+      const valEls = {
+        rain: document.getElementById("valRain"),
+        brown: document.getElementById("valBrown"),
+        lofi: document.getElementById("valLofi"),
+        fire: document.getElementById("valFire"),
+      };
+
+      const presetButtons = Array.from(document.querySelectorAll(".preset-btn"));
+      const modeTabs = Array.from(document.querySelectorAll(".mode-tab"));
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerModeLabel = document.getElementById("timerModeLabel");
+      const timerStateBadge = document.getElementById("timerStateBadge");
+      const ringProgress = document.getElementById("ringProgress");
+      const btnTimerToggle = document.getElementById("btnTimerToggle");
+      const btnTimerReset = document.getElementById("btnTimerReset");
+      const btnLogSession = document.getElementById("btnLogSession");
+
+      const statSessions = document.getElementById("statSessions");
+      const statMinutes = document.getElementById("statMinutes");
+      const statStreak = document.getElementById("statStreak");
+      const streakStrip = document.getElementById("streakStrip");
+      const toastBanner = document.getElementById("toastBanner");
+
+      ringProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+      ringProgress.style.strokeDashoffset = "0";
+
+      // State
+      const state = {
+        isPlaying: false,
+        activePreset: "deepCode",
+        levels: { rain: 55, brown: 45, lofi: 30, fire: 15 },
+        mode: "focus",
+        remainingS: MODES.focus.seconds,
+        timerRunning: false,
+        timerHandle: null,
+        endAt: null,
+        suspendTimer: null,
+        audioCtx: null,
+        analyser: null,
+        masterGain: null,
+        channelGains: {},
+        freqData: null,
+        tracker: null,
+      };
+
+      let toastTimer = null;
+      function showToast(msg, onUndo) {
+        toastBanner.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        toastBanner.appendChild(span);
+        if (typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.textContent = "Undo";
+          btn.addEventListener("click", () => {
+            clearTimeout(toastTimer);
+            toastBanner.classList.remove("show");
+            onUndo();
+          });
+          toastBanner.appendChild(btn);
+        }
+        toastBanner.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBanner.classList.remove("show"), typeof onUndo === "function" ? 6000 : 2200);
+      }
+
+      function todayKey(offsetDays = 0) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function loadTracker() {
+        const fallback = { daily: {} };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && parsed.daily && typeof parsed.daily === "object") {
+            return parsed;
+          }
+          return fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveTracker() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tracker));
+        } catch {
+          // Ignore storage quota errors in restricted frames
+        }
+      }
+
+      function computeStreak(daily) {
+        let streak = 0;
+        for (let offset = 0; offset >= -365; offset--) {
+          const k = todayKey(offset);
+          const entry = daily[k];
+          if (entry && entry.sessions > 0) {
+            streak++;
+          } else {
+            if (offset === 0) continue; // Allow streak from yesterday if today not started yet
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function renderTracker(pulse = false) {
+        const tKey = todayKey(0);
+        const todayEntry = state.tracker.daily[tKey] || { sessions: 0, minutes: 0 };
+        const streak = computeStreak(state.tracker.daily);
+
+        statSessions.textContent = String(todayEntry.sessions);
+        statMinutes.textContent = `${todayEntry.minutes}m`;
+        statStreak.textContent = `${streak}d`;
+
+        if (pulse) {
+          ["boxSessions", "boxMinutes", "boxStreak"].forEach((id) => {
+            const el = document.getElementById(id);
+            el.classList.remove("pulse");
+            void el.offsetWidth;
+            el.classList.add("pulse");
+            setTimeout(() => el.classList.remove("pulse"), 750);
+          });
+        }
+
+        const dayNames = ["S", "M", "T", "W", "T", "F", "S"];
+        streakStrip.innerHTML = "";
+        for (let offset = -6; offset <= 0; offset++) {
+          const d = new Date();
+          d.setDate(d.getDate() + offset);
+          const k = todayKey(offset);
+          const rec = state.tracker.daily[k] || { sessions: 0, minutes: 0 };
+          const pct = Math.min(100, rec.sessions === 0 ? 0 : 28 + rec.sessions * 24);
+          const col = document.createElement("div");
+          col.className = "day-col" + (offset === 0 ? " today" : "") + (rec.sessions > 0 ? " done" : "");
+          col.innerHTML = `
+            <div class="day-bar-track">
+              <div class="day-bar-fill" style="height:${pct}%"></div>
+            </div>
+            <div class="day-dot"></div>
+            <div class="day-name">${offset === 0 ? "Now" : dayNames[d.getDay()]}</div>
+          `;
+          streakStrip.appendChild(col);
+        }
+        syncDiagnosticState();
+      }
+
+      function recordCompletedSprint(minutes = 25) {
+        const tKey = todayKey(0);
+        if (!state.tracker.daily[tKey]) {
+          state.tracker.daily[tKey] = { sessions: 0, minutes: 0 };
+        }
+        state.tracker.daily[tKey].sessions += 1;
+        state.tracker.daily[tKey].minutes += minutes;
+        saveTracker();
+        renderTracker(true);
+        playCompletionChime();
+        showToast(`Sprint logged! +${minutes}m focus streak`);
+      }
+
+      // ============================================================
+      // REAL WEB AUDIO API MULTI-LAYER SOUNDSCAPE SYNTHESIZER
+      // ============================================================
+      function createSeamlessNoiseBuffer(audioCtx, seconds, mode) {
+        const sampleRate = audioCtx.sampleRate;
+        const length = Math.floor(sampleRate * seconds);
+        const fade = Math.min(Math.floor(sampleRate * 0.25), Math.floor(length / 4));
+        const warmup = 2048;
+        const total = warmup + length + fade;
+        const buffer = audioCtx.createBuffer(2, length, sampleRate);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const temp = new Float32Array(total);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          let lastBrown = 0;
+
+          for (let i = 0; i < total; i++) {
+            const white = Math.random() * 2 - 1;
+            if (mode === "rain") {
+              // Pink-ish rain texture with soft droplet bursts
+              b0 = 0.99886 * b0 + white * 0.0555179;
+              b1 = 0.99332 * b1 + white * 0.0750759;
+              b2 = 0.96900 * b2 + white * 0.1538520;
+              b3 = 0.86650 * b3 + white * 0.3104856;
+              b4 = 0.55000 * b4 + white * 0.5329522;
+              b5 = -0.7616 * b5 - white * 0.0168980;
+              const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+              b6 = white * 0.115926;
+              const drop = Math.random() < 0.0018 ? (Math.random() * 2 - 1) * 0.42 : 0;
+              temp[i] = Math.max(-0.95, Math.min(0.95, pink + drop));
+            } else if (mode === "brown") {
+              lastBrown = (lastBrown + 0.02 * white) / 1.02;
+              temp[i] = Math.max(-0.95, Math.min(0.95, lastBrown * 3.2));
+            } else if (mode === "crackle") {
+              // Sparse crisp fireplace crackles & snaps
+              if (Math.random() < 0.00055) {
+                const amp = (0.45 + Math.random() * 0.55) * (Math.random() < 0.5 ? 1 : -1);
+                const decayLen = 28 + Math.floor(Math.random() * 90);
+                for (let k = 0; k < decayLen && i + k < total; k++) {
+                  const env = Math.exp(-k / (decayLen * 0.25));
+                  temp[i + k] += amp * env * (Math.random() * 0.7 + 0.3);
+                }
+              }
+              temp[i] = Math.max(-0.95, Math.min(0.95, temp[i] + white * 0.012));
+            }
+          }
+
+          // Overlap-add equal-power crossfade at the loop seam (eliminates clicks & RMS dip)
+          const data = buffer.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            data[i] = temp[warmup + i];
+          }
+          for (let i = 0; i < fade; i++) {
+            const angle = (i / fade) * (Math.PI * 0.5);
+            const fadeIn = Math.sin(angle);
+            const fadeOut = Math.cos(angle);
+            const mixed = temp[warmup + i] * fadeIn + temp[warmup + length + i] * fadeOut;
+            data[i] = Math.max(-0.95, Math.min(0.95, mixed));
+          }
+        }
+        return buffer;
+      }
+
+      function ensureAudioGraph() {
+        if (state.audioCtx) return state.audioCtx;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) throw new Error("Web Audio API not supported");
+
+        const ac = new AudioCtx();
+        const masterGain = ac.createGain();
+        masterGain.gain.value = 0.0001;
+
+        const analyser = ac.createAnalyser();
+        analyser.fftSize = 128;
+        analyser.smoothingTimeConstant = 0.76;
+
+        const compressor = ac.createDynamicsCompressor();
+        compressor.threshold.value = -16;
+        compressor.ratio.value = 3;
+
+        masterGain.connect(analyser);
+        analyser.connect(compressor);
+        compressor.connect(ac.destination);
+
+        // 1. RAIN CHANNEL (pink noise + bandpass + gentle LFO shimmer)
+        const rainGain = ac.createGain();
+        const rainSrc = ac.createBufferSource();
+        rainSrc.buffer = createSeamlessNoiseBuffer(ac, 8.0, "rain");
+        rainSrc.loop = true;
+        const rainFilter = ac.createBiquadFilter();
+        rainFilter.type = "bandpass";
+        rainFilter.frequency.value = 1150;
+        rainFilter.Q.value = 0.55;
+        const rainLfo = ac.createOscillator();
+        const rainLfoGain = ac.createGain();
+        rainLfo.frequency.value = 0.17;
+        rainLfoGain.gain.value = 240;
+        rainLfo.connect(rainLfoGain);
+        rainLfoGain.connect(rainFilter.frequency);
+        rainSrc.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(masterGain);
+        rainSrc.start();
+        rainLfo.start();
+
+        // 2. BROWN NOISE CHANNEL (integrated brownian noise + warm lowpass)
+        const brownGain = ac.createGain();
+        const brownSrc = ac.createBufferSource();
+        brownSrc.buffer = createSeamlessNoiseBuffer(ac, 8.3, "brown");
+        brownSrc.loop = true;
+        const brownFilter = ac.createBiquadFilter();
+        brownFilter.type = "lowpass";
+        brownFilter.frequency.value = 360;
+        brownFilter.Q.value = 0.7;
+        brownSrc.connect(brownFilter);
+        brownFilter.connect(brownGain);
+        brownGain.connect(masterGain);
+        brownSrc.start();
+
+        // 3. LO-FI HUM CHANNEL (warm detuned electric piano / Gmaj9 drone pad)
+        const lofiGain = ac.createGain();
+        const lofiFilter = ac.createBiquadFilter();
+        lofiFilter.type = "lowpass";
+        lofiFilter.frequency.value = 540;
+        lofiFilter.Q.value = 1.1;
+        const padNotes = [
+          { freq: 98.0, type: "sine", detune: -3, gain: 0.28 },
+          { freq: 146.83, type: "triangle", detune: 4, gain: 0.16 },
+          { freq: 196.0, type: "sine", detune: -5, gain: 0.18 },
+          { freq: 246.94, type: "triangle", detune: 6, gain: 0.11 },
+        ];
+        padNotes.forEach((n) => {
+          const osc = ac.createOscillator();
+          const og = ac.createGain();
+          osc.type = n.type;
+          osc.frequency.value = n.freq;
+          osc.detune.value = n.detune;
+          og.gain.value = n.gain;
+          osc.connect(og);
+          og.connect(lofiFilter);
+          osc.start();
+        });
+        const lofiLfo = ac.createOscillator();
+        const lofiLfoGain = ac.createGain();
+        lofiLfo.frequency.value = 0.12;
+        lofiLfoGain.gain.value = 120;
+        lofiLfo.connect(lofiLfoGain);
+        lofiLfoGain.connect(lofiFilter.frequency);
+        lofiFilter.connect(lofiGain);
+        lofiGain.connect(masterGain);
+        lofiLfo.start();
+
+        // 4. FIREPLACE CRACKLE CHANNEL (low hearth rumble + stochastic crackle pops)
+        const fireGain = ac.createGain();
+        const rumbleSrc = ac.createBufferSource();
+        rumbleSrc.buffer = createSeamlessNoiseBuffer(ac, 8.1, "brown");
+        rumbleSrc.loop = true;
+        const rumbleFilter = ac.createBiquadFilter();
+        rumbleFilter.type = "lowpass";
+        rumbleFilter.frequency.value = 155;
+        const rumbleGain = ac.createGain();
+        rumbleGain.gain.value = 0.55;
+        rumbleSrc.connect(rumbleFilter);
+        rumbleFilter.connect(rumbleGain);
+        rumbleGain.connect(fireGain);
+
+        const crackleSrc = ac.createBufferSource();
+        crackleSrc.buffer = createSeamlessNoiseBuffer(ac, 8.7, "crackle");
+        crackleSrc.loop = true;
+        const crackleHp = ac.createBiquadFilter();
+        crackleHp.type = "highpass";
+        crackleHp.frequency.value = 1650;
+        const crackleGain = ac.createGain();
+        crackleGain.gain.value = 0.95;
+        crackleSrc.connect(crackleHp);
+        crackleHp.connect(crackleGain);
+        crackleGain.connect(fireGain);
+        fireGain.connect(masterGain);
+        rumbleSrc.start();
+        crackleSrc.start();
+
+        state.audioCtx = ac;
+        state.masterGain = masterGain;
+        state.analyser = analyser;
+        state.freqData = new Uint8Array(analyser.frequencyBinCount);
+        state.channelGains = {
+          rain: rainGain,
+          brown: brownGain,
+          lofi: lofiGain,
+          fire: fireGain,
+        };
+
+        applyAllChannelGains();
+        return ac;
+      }
+
+      function applyChannelGain(key) {
+        const g = state.channelGains[key];
+        if (!g || !state.audioCtx) return;
+        const norm = Math.max(0, Math.min(1, state.levels[key] / 100));
+        // Musical quadratic curve for smooth loudness control
+        const scale = key === "lofi" ? 0.36 : key === "brown" ? 0.45 : key === "fire" ? 0.58 : 0.52;
+        const target = norm * norm * scale;
+        g.gain.setTargetAtTime(target, state.audioCtx.currentTime, 0.04);
+      }
+
+      function applyAllChannelGains() {
+        ["rain", "brown", "lofi", "fire"].forEach(applyChannelGain);
+      }
+
+      function playCompletionChime() {
+        try {
+          const ac = state.audioCtx || ensureAudioGraph();
+          if (ac.state === "suspended") {
+            ac.resume().catch(() => {});
+          }
+          const now = ac.currentTime;
+          const freqs = [523.25, 659.25, 783.99];
+          freqs.forEach((f, idx) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + idx * 0.11);
+            g.gain.setValueAtTime(0.0001, now + idx * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.65);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.7);
+          });
+        } catch {
+          // Audio chime optional if audio device restricted
+        }
+      }
+
+      function unlockAudioForChime() {
+        try {
+          const ac = ensureAudioGraph();
+          if (ac.state === "suspended") {
+            ac.resume().then(() => {
+              if (!state.isPlaying) {
+                clearTimeout(state.suspendTimer);
+                state.suspendTimer = setTimeout(() => {
+                  if (!state.isPlaying && state.audioCtx && state.audioCtx.state === "running") {
+                    state.audioCtx.suspend().then(() => updateAudioUi()).catch(() => {});
+                  }
+                }, 120);
+              }
+            }).catch(() => {});
+          }
+        } catch {
+          // Audio unlock optional if audio device restricted
+        }
+      }
+
+      async function setPlaying(nextPlaying) {
+        clearTimeout(state.suspendTimer);
+        if (nextPlaying) {
+          const ac = ensureAudioGraph();
+          if (ac.state === "suspended") {
+            await ac.resume();
+          }
+          state.isPlaying = true;
+          state.masterGain.gain.setTargetAtTime(0.85, ac.currentTime, 0.06);
+        } else {
+          state.isPlaying = false;
+          if (state.masterGain && state.audioCtx) {
+            state.masterGain.gain.setTargetAtTime(0.0001, state.audioCtx.currentTime, 0.05);
+            state.suspendTimer = setTimeout(() => {
+              if (!state.isPlaying && state.audioCtx && state.audioCtx.state === "running") {
+                state.audioCtx.suspend().then(() => updateAudioUi()).catch(() => {});
+              }
+            }, 240);
+          }
+        }
+        updateAudioUi();
+      }
+
+      function updateAudioUi() {
+        btnPlayAudio.classList.toggle("playing", state.isPlaying);
+        btnPlayAudio.setAttribute("aria-pressed", String(state.isPlaying));
+        playIcon.innerHTML = state.isPlaying ? PAUSE_SVG : PLAY_SVG;
+        playLabel.textContent = state.isPlaying ? "Sound Live" : "Play Soundscape";
+        audioEngineBadge.textContent = state.isPlaying
+          ? `Live · ${state.audioCtx ? Math.round(state.audioCtx.sampleRate / 1000) + "kHz" : "Web Audio"}`
+          : "Web Audio Ready";
+        vizStatusTag.textContent = state.isPlaying ? "LIVE SYNTH · 4 CHANNELS" : "STANDBY · TAP PLAY";
+        studioApp.dataset.audioActive = String(state.isPlaying);
+        studioApp.dataset.audioState = state.audioCtx ? state.audioCtx.state : "idle";
+        syncDiagnosticState();
+      }
+
+      function updateSliderUi(key, value) {
+        const v = Math.max(0, Math.min(100, Math.round(Number(value))));
+        state.levels[key] = v;
+        sliders[key].value = String(v);
+        valEls[key].textContent = `${v}%`;
+        const color = getComputedStyle(sliders[key]).getPropertyValue("--slider-color").trim() || "#38bdf8";
+        sliders[key].style.background = `linear-gradient(90deg, ${color} 0%, ${color} ${v}%, rgba(148,163,184,0.2) ${v}%, rgba(148,163,184,0.2) 100%)`;
+        sliders[key].closest(".channel-row")?.classList.toggle("hot", v >= 20);
+        applyChannelGain(key);
+        syncDiagnosticState();
+      }
+
+      function applyPreset(presetKey, autoPlay = false) {
+        const p = PRESETS[presetKey];
+        if (!p) return;
+        state.activePreset = presetKey;
+        activePresetLabel.textContent = p.label;
+        presetButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.preset === presetKey);
+        });
+        updateSliderUi("rain", p.rain);
+        updateSliderUi("brown", p.brown);
+        updateSliderUi("lofi", p.lofi);
+        updateSliderUi("fire", p.fire);
+        if (autoPlay && !state.isPlaying) {
+          setPlaying(true).catch(() => {});
+        }
+        showToast(`Preset: ${p.label}`);
+      }
+
+      // ============================================================
+      // POMODORO TIMER
+      // ============================================================
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function updateTimerUi() {
+        const modeCfg = MODES[state.mode];
+        const formatted = formatTime(state.remainingS);
+        timerDisplay.textContent = formatted;
+        timerModeLabel.textContent = modeCfg.label;
+        const frac = Math.max(0, Math.min(1, state.remainingS / modeCfg.seconds));
+        ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - frac));
+        btnTimerToggle.classList.toggle("running", state.timerRunning);
+        btnTimerToggle.textContent = state.timerRunning ? "Pause" : state.remainingS < modeCfg.seconds ? "Resume" : "Start Focus";
+        timerStateBadge.textContent = state.timerRunning ? "Running" : "Ready";
+        document.title = state.timerRunning
+          ? `${formatted} · ${modeCfg.label} — Focus Sound Studio`
+          : BASE_TITLE;
+        syncDiagnosticState();
+      }
+
+      function stopTimer() {
+        if (state.timerRunning && state.endAt) {
+          state.remainingS = Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000));
+        }
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+        state.endAt = null;
+        state.timerRunning = false;
+        updateTimerUi();
+      }
+
+      function tickTimer() {
+        if (!state.timerRunning || !state.endAt) return;
+        const nextRemaining = Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000));
+        if (nextRemaining !== state.remainingS) {
+          state.remainingS = nextRemaining;
+          if (state.remainingS > 0) {
+            updateTimerUi();
+          }
+        }
+        if (nextRemaining <= 0) {
+          state.remainingS = 0;
+          state.endAt = null;
+          stopTimer();
+          const mins = MODES[state.mode].minutes;
+          if (state.mode === "focus") {
+            recordCompletedSprint(mins);
+          } else {
+            playCompletionChime();
+            showToast(`${MODES[state.mode].label} complete!`);
+          }
+          state.remainingS = MODES[state.mode].seconds;
+          updateTimerUi();
+        }
+      }
+
+      function startTimer() {
+        if (state.timerRunning) return;
+        unlockAudioForChime();
+        state.timerRunning = true;
+        state.endAt = Date.now() + state.remainingS * 1000;
+        updateTimerUi();
+        state.timerHandle = setInterval(tickTimer, 250);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && state.timerRunning) {
+          tickTimer();
+        }
+      });
+
+      function setMode(modeKey) {
+        if (!MODES[modeKey]) return;
+        stopTimer();
+        state.mode = modeKey;
+        state.remainingS = MODES[modeKey].seconds;
+        modeTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.mode === modeKey));
+        updateTimerUi();
+      }
+
+      // ============================================================
+      // LIVE CANVAS AUDIO VISUALIZER
+      // ============================================================
+      const BAR_COUNT = 28;
+      const smoothBars = new Float32Array(BAR_COUNT);
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(120, Math.round(rect.width * dpr));
+        const h = Math.max(36, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+
+      function drawVisualizer(ts) {
+        resizeCanvas();
+        const w = canvas.width;
+        const h = canvas.height;
+        const t = ts * 0.001;
+
+        ctx2d.clearRect(0, 0, w, h);
+
+        // Subtle horizontal baseline grid
+        ctx2d.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, h * 0.55);
+        ctx2d.lineTo(w, h * 0.55);
+        ctx2d.stroke();
+
+        let fftActive = false;
+        if (state.isPlaying && state.analyser && state.freqData) {
+          state.analyser.getByteFrequencyData(state.freqData);
+          for (let i = 0; i < state.freqData.length; i++) {
+            if (state.freqData[i] > 2) {
+              fftActive = true;
+              break;
+            }
+          }
+        }
+
+        const rLvl = state.levels.rain / 100;
+        const bLvl = state.levels.brown / 100;
+        const lLvl = state.levels.lofi / 100;
+        const fLvl = state.levels.fire / 100;
+
+        const padX = Math.max(10, w * 0.03);
+        const usableW = w - padX * 2;
+        const gap = Math.max(2, usableW * 0.012);
+        const barW = Math.max(3, (usableW - gap * (BAR_COUNT - 1)) / BAR_COUNT);
+
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const u = i / (BAR_COUNT - 1);
+          let target = 0.07 + 0.04 * Math.sin(t * 2.1 + i * 0.45);
+          let color = "#38bdf8";
+
+          if (u < 0.25) {
+            color = "#a78bfa"; // Brown Noise lows
+          } else if (u < 0.52) {
+            color = "#34d399"; // Lo-Fi Hum low-mids
+          } else if (u < 0.78) {
+            color = "#38bdf8"; // Rain upper-mids
+          } else {
+            color = "#fb923c"; // Fireplace highs
+          }
+
+          if (state.isPlaying) {
+            const bandWeight =
+              u < 0.25 ? bLvl :
+              u < 0.52 ? lLvl :
+              u < 0.78 ? rLvl :
+              fLvl;
+            const osc =
+              0.52 +
+              0.28 * Math.sin(t * (4.8 + (i % 5) * 0.9) + i * 0.75) +
+              0.2 * Math.cos(t * 8.4 - i * 1.15);
+            const crackleSpike = u >= 0.78 && fLvl > 0.2 && Math.sin(t * 17.3 + i * 3.7) > 0.72 ? 0.25 * fLvl : 0;
+            const synthEnergy = Math.min(0.95, 0.1 + bandWeight * 0.76 * osc + crackleSpike);
+            const fftVal = fftActive && state.freqData ? state.freqData[Math.min(state.freqData.length - 1, Math.floor(u * 38))] / 255 : 0;
+            target = Math.max(synthEnergy, fftVal * 0.92);
+          }
+
+          smoothBars[i] += (target - smoothBars[i]) * 0.22;
+          const barH = Math.max(4, smoothBars[i] * (h * 0.74));
+          const x = padX + i * (barW + gap);
+          const y = h - barH - 4;
+
+          ctx2d.fillStyle = color;
+          ctx2d.globalAlpha = state.isPlaying ? 0.9 : 0.35;
+          ctx2d.beginPath();
+          const rad = Math.min(barW * 0.45, 5);
+          ctx2d.roundRect(x, y, barW, barH, rad);
+          ctx2d.fill();
+        }
+
+        // Smooth ambient waveform ribbon overlay
+        ctx2d.globalAlpha = state.isPlaying ? 0.72 : 0.24;
+        ctx2d.strokeStyle = state.isPlaying ? "#e0f2fe" : "#94a3b8";
+        ctx2d.lineWidth = Math.max(1.5, w * 0.0028);
+        ctx2d.beginPath();
+        const energySum = (rLvl + bLvl + lLvl + fLvl) / 4;
+        const amp = state.isPlaying ? h * (0.08 + energySum * 0.18) : h * 0.035;
+        for (let px = 0; px <= w; px += 6) {
+          const nu = px / w;
+          const wy =
+            h * 0.52 +
+            Math.sin(nu * Math.PI * 5 + t * (state.isPlaying ? 4.4 : 1.4)) * amp * Math.sin(nu * Math.PI) +
+            Math.cos(nu * Math.PI * 9 - t * 3.1) * amp * 0.35;
+          if (px === 0) ctx2d.moveTo(px, wy);
+          else ctx2d.lineTo(px, wy);
+        }
+        ctx2d.stroke();
+        ctx2d.globalAlpha = 1;
+
+        requestAnimationFrame(drawVisualizer);
+      }
+
+      function syncDiagnosticState() {
+        const tKey = todayKey(0);
+        const todayEntry = (state.tracker && state.tracker.daily[tKey]) || { sessions: 0, minutes: 0 };
+        window.__focusStudioState = {
+          isPlaying: state.isPlaying,
+          audioContextState: state.audioCtx ? state.audioCtx.state : "idle",
+          activePreset: state.activePreset,
+          levels: { ...state.levels },
+          mode: state.mode,
+          remainingS: state.remainingS,
+          timerRunning: state.timerRunning,
+          sessionsToday: todayEntry.sessions,
+          minutesToday: todayEntry.minutes,
+          streakDays: state.tracker ? computeStreak(state.tracker.daily) : 0,
+        };
+      }
+
+      // Wire events
+      btnPlayAudio.addEventListener("click", () => {
+        setPlaying(!state.isPlaying).catch(() => {});
+      });
+
+      Object.entries(sliders).forEach(([key, input]) => {
+        input.addEventListener("input", (e) => {
+          updateSliderUi(key, e.target.value);
+          activePresetLabel.textContent = "Custom Mix";
+          presetButtons.forEach((b) => b.classList.remove("active"));
+        });
+      });
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyPreset(btn.dataset.preset, false);
+        });
+      });
+
+      modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => setMode(tab.dataset.mode));
+      });
+
+      btnTimerToggle.addEventListener("click", () => {
+        if (state.timerRunning) stopTimer();
+        else startTimer();
+      });
+
+      btnTimerReset.addEventListener("click", () => {
+        const prevRemaining = state.remainingS;
+        const wasRunning = state.timerRunning;
+        stopTimer();
+        state.remainingS = MODES[state.mode].seconds;
+        updateTimerUi();
+        showToast("Timer reset", () => {
+          state.remainingS = prevRemaining;
+          updateTimerUi();
+          if (wasRunning) startTimer();
+          showToast("Timer restored");
+        });
+      });
+
+      btnLogSession.addEventListener("click", () => {
+        recordCompletedSprint(MODES.focus.minutes);
+      });
+
+      // Boot
+      state.tracker = loadTracker();
+      Object.entries(state.levels).forEach(([k, v]) => updateSliderUi(k, v));
+      updateAudioUi();
+      updateTimerUi();
+      renderTracker(false);
+      requestAnimationFrame(drawVisualizer);
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/focus_sound_studio/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

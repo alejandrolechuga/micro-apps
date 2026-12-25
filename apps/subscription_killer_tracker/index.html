@@ -1,0 +1,2078 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Subscription Cost Tracker — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #152038;
+      --surface-3: #1b2946;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --burn: #fb7185;
+      --burn-strong: #f43f5e;
+      --burn-bg: rgba(244, 63, 94, 0.12);
+      --save: #34d399;
+      --save-strong: #10b981;
+      --save-bg: rgba(16, 185, 129, 0.14);
+      --accent: #38bdf8;
+      --amber: #f59e0b;
+      --violet: #a855f7;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 12% 0%, rgba(244, 63, 94, 0.11), transparent 42%),
+                  radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.1), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+      color: #ffffff;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--save);
+      background: var(--save-bg);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #031510;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      border-color: #6ee7b7;
+    }
+
+    .btn-burn {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.28);
+    }
+
+    .btn-burn:hover {
+      background: linear-gradient(135deg, #fb7185, #f43f5e);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 440px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(19, 28, 49, 0.94), rgba(13, 20, 36, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pill-counter {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero Burn KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-tile {
+      background: rgba(9, 14, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .kpi-tile.kpi-burn {
+      border-color: rgba(244, 63, 94, 0.34);
+      background: linear-gradient(155deg, rgba(244, 63, 94, 0.14), rgba(9, 14, 27, 0.84));
+    }
+
+    .kpi-tile.kpi-savings {
+      border-color: rgba(52, 211, 153, 0.28);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.1), rgba(9, 14, 27, 0.84));
+    }
+
+    .kpi-tile.kpi-savings.has-savings {
+      border-color: rgba(52, 211, 153, 0.72);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.24), rgba(9, 14, 27, 0.86));
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-burn .kpi-value {
+      color: #fda4af;
+    }
+
+    .kpi-savings .kpi-value {
+      color: #6ee7b7;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Category Breakdown SVG Chart */
+    .cat-bar-wrap {
+      width: 100%;
+      margin-bottom: 11px;
+    }
+
+    .cat-svg {
+      display: block;
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .cat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(9, 14, 27, 0.72);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill.empty {
+      opacity: 0.42;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-pct {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Add Subscription Form */
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .input, .select {
+      width: 100%;
+      min-width: 0;
+      height: 38px;
+      background: rgba(7, 11, 20, 0.88);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .input::placeholder {
+      color: var(--dim);
+    }
+
+    .form-error {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--burn);
+      min-height: 16px;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* Roster Controls */
+    .filter-tabs {
+      display: inline-flex;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .filter-tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-tab.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    /* Subscription Roster */
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 14, 27, 0.74);
+      border: 1px solid var(--border);
+      transition: border-color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+      min-width: 0;
+    }
+
+    .sub-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    .sub-row.killed {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+
+    .sub-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sub-cat-bar {
+      width: 4px;
+      height: 34px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .sub-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .sub-info:hover .sub-name {
+      color: var(--accent);
+    }
+
+    .sub-edit-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-edit-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr);
+      gap: 6px;
+    }
+
+    .sub-edit-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .edit-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .edit-btn:hover {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .sub-title-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .sub-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-row.killed .sub-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .sub-cat-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .saved-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sub-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sub-cost-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-cost-mo {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .sub-row.killed .sub-cost-mo {
+      color: var(--save);
+      text-decoration: line-through;
+    }
+
+    .sub-cost-yr {
+      font-size: 11px;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+
+    /* Kill Switch Pill Button */
+    .kill-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .kill-btn:hover {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(251, 113, 133, 0.72);
+    }
+
+    .kill-btn.is-killed {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.24);
+      color: #6ee7b7;
+    }
+
+    .kill-switch-track {
+      width: 24px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.45);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .kill-btn.is-killed .kill-switch-track {
+      background: #10b981;
+    }
+
+    .kill-switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.15s ease;
+    }
+
+    .kill-btn.is-killed .kill-switch-knob {
+      transform: translateX(10px);
+    }
+
+    .del-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--dim);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    /* Audit Summary Preview */
+    .audit-preview {
+      margin-top: 12px;
+      background: rgba(7, 11, 20, 0.82);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .audit-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .audit-preview-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--save);
+    }
+
+    .audit-preview pre {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.48;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(6, 20, 16, 0.96);
+      border: 1.5px solid #34d399;
+      color: #ecfdf5;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo-btn {
+      appearance: none;
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .toast-undo-btn:hover {
+      background: rgba(34, 211, 238, 0.28);
+      color: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      input,
+      select,
+      .input,
+      .select {
+        font-size: 16px;
+      }
+    }
+
+    /* Tablet & Mobile Responsive (390x844 & 405x462 iframe) */
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .app-shell {
+        padding: 12px 12px 28px;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-shell {
+        padding: 9px 10px 22px;
+        gap: 8px;
+      }
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+      }
+      .brand-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+      .brand-title {
+        font-size: 15px;
+      }
+      .brand-badge {
+        font-size: 9px;
+        padding: 1px 6px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .btn {
+        font-size: 11px;
+        padding: 6px 9px;
+      }
+      .card {
+        padding: 10px 11px;
+        border-radius: 13px;
+      }
+      .card-header {
+        margin-bottom: 7px;
+      }
+      .card-title {
+        font-size: 10px;
+      }
+      .kpi-grid {
+        gap: 6px;
+      }
+      .kpi-tile {
+        padding: 8px 9px;
+        border-radius: 10px;
+        gap: 2px;
+      }
+      .kpi-label {
+        font-size: 9px;
+      }
+      .kpi-value {
+        font-size: 18px;
+      }
+      .kpi-sub {
+        font-size: 9px;
+      }
+      .cat-bar-wrap {
+        margin-bottom: 6px;
+      }
+      .cat-svg {
+        height: 12px;
+      }
+      .cat-legend {
+        gap: 4px;
+      }
+      .cat-pill {
+        padding: 2px 6px;
+        font-size: 9px;
+        gap: 4px;
+      }
+      .cat-dot {
+        width: 6px;
+        height: 6px;
+      }
+      .col-stack {
+        gap: 8px;
+      }
+      .add-form {
+        gap: 6px;
+      }
+      .form-row {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+        gap: 6px;
+      }
+      .form-row-3 {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px;
+      }
+      .form-row-3 .btn-burn {
+        grid-column: 1 / -1;
+        height: 38px;
+      }
+      .field label {
+        font-size: 10px;
+      }
+      .input, .select {
+        height: 38px;
+        font-size: 16px;
+        padding: 0 8px;
+      }
+      .roster-list {
+        gap: 8px;
+      }
+      .sub-row {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+        gap: 8px;
+        border-radius: 10px;
+      }
+      .sub-cat-bar {
+        height: 30px;
+        width: 3px;
+      }
+      .sub-name {
+        font-size: 13px;
+        white-space: normal;
+      }
+      .sub-cat-tag {
+        font-size: 9.5px;
+      }
+      .saved-badge {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+      .sub-meta {
+        font-size: 11px;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      .sub-controls {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 7px;
+        border-top: 1px solid rgba(148, 163, 184, 0.12);
+      }
+      .sub-cost-col {
+        text-align: left;
+      }
+      .sub-cost-mo {
+        font-size: 13px;
+      }
+      .sub-cost-yr {
+        font-size: 10.5px;
+      }
+      .sub-edit-grid-2 {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .kill-btn {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 11px;
+        gap: 5px;
+      }
+      .kill-switch-track {
+        width: 22px;
+        height: 13px;
+      }
+      .kill-switch-knob {
+        width: 9px;
+        height: 9px;
+      }
+      .kill-btn.is-killed .kill-switch-knob {
+        transform: translateX(9px);
+      }
+      .edit-btn,
+      .del-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+      }
+      .audit-preview {
+        padding: 9px 10px;
+      }
+      .audit-preview pre {
+        font-size: 10px;
+      }
+      .toast {
+        font-size: 11.5px;
+        padding: 7px 13px;
+        top: 10px;
+        bottom: auto;
+        transform: translateX(-50%) translateY(-16px);
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    @media print {
+      @page {
+        size: auto;
+        margin: 14mm;
+      }
+      *, body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding-bottom: 0 !important;
+      }
+      .topbar-actions,
+      #add-sub-card,
+      .filter-tabs,
+      .kill-btn,
+      .edit-btn,
+      .del-btn,
+      #copy-audit-inline-btn,
+      .toast {
+        display: none !important;
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      .card, .kpi-tile, .sub-row, .audit-preview, .cat-pill {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .kpi-value, .sub-name, .sub-cost-mo, .brand-title, .audit-preview pre {
+        color: #0f172a !important;
+      }
+      .kpi-burn .kpi-value {
+        color: #be123c !important;
+      }
+      .kpi-savings .kpi-value, .saved-badge {
+        color: #047857 !important;
+      }
+      .kpi-label, .kpi-sub, .brand-sub, .card-title, .sub-meta, .sub-cost-yr, .cat-pct {
+        color: #475569 !important;
+      }
+      .pill-counter, .sub-cat-tag {
+        background: #f1f5f9 !important;
+        color: #334155 !important;
+      }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Expose hidden monthly, annual, and 5-year subscription burn with live category charts and interactive Kill-Switch savings simulation. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/subscription_killer_tracker/" />
+<meta property="og:title" content="Free Subscription Cost Tracker — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Expose hidden monthly, annual, and 5-year subscription burn with live category charts and interactive Kill-Switch savings simulation. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/subscription_killer_tracker/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Subscription Cost Tracker — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Expose hidden monthly, annual, and 5-year subscription burn with live category charts and interactive Kill-Switch savings simulation. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Subscription Cost Tracker","description":"Expose hidden monthly, annual, and 5-year subscription burn with live category charts and interactive Kill-Switch savings simulation. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/subscription_killer_tracker/","applicationCategory":"FinanceApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-2.5-1.2-4.6-2.8-6.2-.2 1.8-1.4 3-2.7 3.2C14.7 6.5 14 3.8 12 2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">
+            Free Subscription Cost Tracker
+            <span class="brand-badge">FREE OFFLINE</span>
+          </h1>
+          <div class="brand-sub">SubBurn · Expose recurring subscription burn &amp; unlock instant annual savings</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="copy-audit-btn" data-testid="copy-audit-btn" type="button" class="btn btn-primary">
+          Copy Audit
+        </button>
+        <button id="clear-all-btn" data-testid="clear-all-btn" type="button" class="btn btn-ghost">
+          Clear All
+        </button>
+        <button id="reset-sample-btn" data-testid="reset-sample-btn" type="button" class="btn btn-ghost">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <!-- LEFT COLUMN: Dashboard + Category Breakdown + Add Form -->
+      <section class="col-stack">
+        <div class="card" id="dashboard-card" data-testid="dashboard-card">
+          <div class="card-header">
+            <span class="card-title">Live Burn Dashboard</span>
+            <span class="pill-counter" id="active-count-pill" data-testid="active-count-pill">6 active · 0 killed</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-tile kpi-burn">
+              <div class="kpi-label"><span>Monthly Burn</span></div>
+              <div class="kpi-value" id="monthly-burn-val" data-testid="monthly-burn">$0.00</div>
+              <div class="kpi-sub" id="monthly-burn-sub" data-testid="monthly-burn-sub">Active recurring / mo</div>
+            </div>
+
+            <div class="kpi-tile kpi-burn">
+              <div class="kpi-label"><span>Annual Burn</span></div>
+              <div class="kpi-value" id="annual-burn-val" data-testid="annual-burn">$0.00</div>
+              <div class="kpi-sub" id="annual-burn-sub">12-month total drain</div>
+            </div>
+
+            <div class="kpi-tile">
+              <div class="kpi-label"><span>5-Year Burn</span></div>
+              <div class="kpi-value" id="five-year-burn-val" data-testid="five-year-burn">$0.00</div>
+              <div class="kpi-sub">60-month cumulative cost</div>
+            </div>
+
+            <div class="kpi-tile kpi-savings" id="savings-tile" data-testid="savings-tile">
+              <div class="kpi-label"><span>Annual Savings</span></div>
+              <div class="kpi-value" id="annual-savings-val" data-testid="annual-savings">$0.00</div>
+              <div class="kpi-sub" id="savings-sub" data-testid="savings-sub">Flip switches to unlock</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="category-card" data-testid="category-card">
+          <div class="card-header">
+            <span class="card-title">Category Breakdown</span>
+            <span class="pill-counter" id="top-category-pill" data-testid="top-category-pill">Top: Fitness</span>
+          </div>
+
+          <div class="cat-bar-wrap">
+            <svg
+              id="category-bar-svg"
+              data-testid="category-bar-svg"
+              class="cat-svg"
+              viewBox="0 0 1000 24"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Subscription spend by category"
+            ></svg>
+          </div>
+          <div class="cat-legend" id="category-legend" data-testid="category-legend"></div>
+        </div>
+
+        <div class="card" id="add-sub-card" data-testid="add-sub-card">
+          <div class="card-header">
+            <span class="card-title">Add Subscription</span>
+            <span class="pill-counter">Monthly · Yearly · Weekly</span>
+          </div>
+
+          <form id="add-sub-form" class="add-form" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="sub-name-input">Service Name</label>
+                <input
+                  id="sub-name-input"
+                  data-testid="sub-name-input"
+                  class="input"
+                  type="text"
+                  maxlength="40"
+                  placeholder="e.g. Cloud Backup"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field">
+                <label for="sub-amount-input">Amount ($)</label>
+                <input
+                  id="sub-amount-input"
+                  data-testid="sub-amount-input"
+                  class="input"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="14.99"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="field">
+                <label for="sub-cycle-select">Cycle</label>
+                <select id="sub-cycle-select" data-testid="sub-cycle-select" class="select">
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                  <option value="weekly">Weekly</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sub-category-select">Category</label>
+                <select id="sub-category-select" data-testid="sub-category-select" class="select">
+                  <option value="Streaming">Streaming</option>
+                  <option value="AI Tools">AI Tools</option>
+                  <option value="Cloud">Cloud</option>
+                  <option value="Fitness">Fitness</option>
+                  <option value="Productivity">Productivity</option>
+                </select>
+              </div>
+              <button id="add-sub-btn" data-testid="add-sub-btn" type="submit" class="btn btn-burn">
+                + Add Sub
+              </button>
+            </div>
+            <div id="form-error" class="form-error" role="alert"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Subscription Roster + Audit Preview -->
+      <section class="col-stack">
+        <div class="card" id="roster-card" data-testid="roster-card">
+          <div class="card-header">
+            <span class="card-title">Subscription Kill-Switch Roster</span>
+            <div class="filter-tabs" role="tablist" aria-label="Filter subscriptions">
+              <button type="button" class="filter-tab active" data-filter="all" data-testid="filter-all">All</button>
+              <button type="button" class="filter-tab" data-filter="active" data-testid="filter-active">Active</button>
+              <button type="button" class="filter-tab" data-filter="killed" data-testid="filter-killed">Killed</button>
+            </div>
+          </div>
+
+          <div id="roster-list" data-testid="roster-list" class="roster-list"></div>
+
+          <div class="audit-preview" id="audit-preview-wrap" data-testid="audit-preview-wrap">
+            <div class="audit-preview-head">
+              <span class="audit-preview-title">Audit Summary Ready to Share</span>
+              <button id="copy-audit-inline-btn" data-testid="copy-audit-inline-btn" type="button" class="btn btn-ghost" style="padding: 4px 9px; font-size: 11px;">
+                Copy Text
+              </button>
+            </div>
+            <pre id="audit-preview-text" data-testid="audit-preview-text"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="copy-toast" data-testid="copy-toast" class="toast" role="status" aria-live="polite">
+    ✓ Audit summary copied!
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "subburn_v1_state";
+
+      const CATEGORIES = [
+        { key: "Streaming", color: "#f43f5e" },
+        { key: "AI Tools", color: "#38bdf8" },
+        { key: "Cloud", color: "#a855f7" },
+        { key: "Fitness", color: "#f59e0b" },
+        { key: "Productivity", color: "#10b981" },
+      ];
+
+      const CAT_COLOR_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.color]));
+
+      const SAMPLE_SUBS = [
+        { id: "sub_gym", name: "Gym Membership", amount: 49.0, cycle: "monthly", category: "Fitness", killed: false },
+        { id: "sub_stream", name: "Streaming Max", amount: 22.99, cycle: "monthly", category: "Streaming", killed: false },
+        { id: "sub_ai", name: "AI Pro Plan", amount: 20.0, cycle: "monthly", category: "AI Tools", killed: false },
+        { id: "sub_design", name: "Design Suite", amount: 144.0, cycle: "yearly", category: "Productivity", killed: false },
+        { id: "sub_music", name: "Music Plus", amount: 11.99, cycle: "monthly", category: "Streaming", killed: false },
+        { id: "sub_cloud", name: "Cloud Storage", amount: 9.99, cycle: "monthly", category: "Cloud", killed: false },
+      ];
+
+      let state = {
+        subs: [],
+        filter: "all",
+      };
+
+      let editingId = null;
+      let toastTimer = null;
+
+      function slugify(text) {
+        return String(text || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+      }
+
+      function annualCost(sub) {
+        const amt = Number(sub.amount) || 0;
+        if (sub.cycle === "yearly") return amt;
+        if (sub.cycle === "weekly") return amt * 52;
+        return amt * 12;
+      }
+
+      function monthlyCost(sub) {
+        return annualCost(sub) / 12;
+      }
+
+      function fmtMoney(val) {
+        const num = Number(val) || 0;
+        return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtCycleLabel(sub) {
+        const amt = fmtMoney(sub.amount);
+        if (sub.cycle === "yearly") return amt + "/yr";
+        if (sub.cycle === "weekly") return amt + "/wk";
+        return amt + "/mo";
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function cloneSampleSubs() {
+        return SAMPLE_SUBS.map((s) => ({ ...s }));
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.subs)) {
+              state.subs = parsed.subs.filter(
+                (s) => s && typeof s.name === "string" && Number.isFinite(Number(s.amount)) && Number(s.amount) > 0,
+              );
+              state.filter = ["all", "active", "killed"].includes(parsed.filter) ? parsed.filter : "all";
+              return;
+            }
+          }
+        } catch (_) {
+          // Ignore storage read errors in restricted frames
+        }
+        state.subs = cloneSampleSubs();
+        state.filter = "all";
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {
+          // Ignore storage write errors
+        }
+      }
+
+      function computeTotals() {
+        let activeAnnual = 0;
+        let killedAnnual = 0;
+        let activeCount = 0;
+        let killedCount = 0;
+
+        const byCategory = {};
+        for (const cat of CATEGORIES) {
+          byCategory[cat.key] = 0;
+        }
+
+        for (const sub of state.subs) {
+          const yr = annualCost(sub);
+          if (sub.killed) {
+            killedAnnual += yr;
+            killedCount += 1;
+          } else {
+            activeAnnual += yr;
+            activeCount += 1;
+            const catKey = CAT_COLOR_MAP[sub.category] ? sub.category : "Productivity";
+            byCategory[catKey] = (byCategory[catKey] || 0) + yr;
+          }
+        }
+
+        const activeMonthly = activeAnnual / 12;
+        const fiveYear = activeAnnual * 5;
+        const killedMonthly = killedAnnual / 12;
+
+        return {
+          activeMonthly,
+          activeAnnual,
+          fiveYear,
+          killedAnnual,
+          killedMonthly,
+          activeCount,
+          killedCount,
+          byCategory,
+        };
+      }
+
+      function buildAuditSummaryText(totals) {
+        const lines = [
+          "SubBurn Recurring Audit",
+          `Active Burn: ${fmtMoney(totals.activeMonthly)}/mo | ${fmtMoney(totals.activeAnnual)}/yr | 5-Yr: ${fmtMoney(totals.fiveYear)}`,
+          `Annual Savings Unlocked: ${fmtMoney(totals.killedAnnual)}/yr (${totals.killedCount} marked to cancel)`,
+        ];
+
+        const killedSubs = state.subs.filter((s) => s.killed);
+        if (killedSubs.length > 0) {
+          lines.push("Cancel List: " + killedSubs.map((s) => `${s.name} (save ${fmtMoney(annualCost(s))}/yr)`).join(", "));
+        }
+
+        const activeSubs = state.subs.filter((s) => !s.killed);
+        if (activeSubs.length > 0) {
+          lines.push("Keeping: " + activeSubs.map((s) => `${s.name} ${fmtMoney(monthlyCost(s))}/mo`).join(", "));
+        }
+        return lines.join("\n");
+      }
+
+      function showToast(msg, onUndo) {
+        const el = document.getElementById("copy-toast");
+        if (!el) return;
+        el.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        el.appendChild(span);
+        if (typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.textContent = "Undo";
+          btn.addEventListener("click", () => {
+            if (toastTimer) clearTimeout(toastTimer);
+            el.classList.remove("show");
+            onUndo();
+          });
+          el.appendChild(btn);
+        }
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("show");
+        }, typeof onUndo === "function" ? 6000 : 2600);
+      }
+
+      async function copyAuditSummary() {
+        const totals = computeTotals();
+        const text = buildAuditSummaryText(totals);
+        let copied = false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (_) {
+          copied = false;
+        }
+        if (!copied) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.top = "-9999px";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            copied = Boolean(document.execCommand("copy"));
+            document.body.removeChild(ta);
+          } catch (_) {
+            copied = false;
+          }
+        }
+        showToast(copied ? "✓ Audit summary copied!" : "Audit ready — select & copy below");
+      }
+
+      function computeLargestRemainderPcts(rows, totalYr) {
+        if (totalYr <= 0) return rows.map(() => 0);
+        const raw = rows.map((r) => (r.annual / totalYr) * 100);
+        const floors = raw.map((v) => Math.floor(v));
+        let rem = 100 - floors.reduce((a, b) => a + b, 0);
+        const order = raw
+          .map((v, i) => ({ i, frac: v - floors[i], annual: rows[i].annual }))
+          .filter((o) => o.annual > 0)
+          .sort((a, b) => b.frac - a.frac || a.i - b.i);
+        const out = floors.slice();
+        for (let k = 0; k < rem && k < order.length; k++) {
+          out[order[k].i] += 1;
+        }
+        return out;
+      }
+
+      function renderCategoryChart(totals) {
+        const svg = document.getElementById("category-bar-svg");
+        const legend = document.getElementById("category-legend");
+        const topPill = document.getElementById("top-category-pill");
+
+        const totalYr = totals.activeAnnual;
+        const rows = CATEGORIES.map((c) => ({
+          key: c.key,
+          color: c.color,
+          annual: totals.byCategory[c.key] || 0,
+          monthly: (totals.byCategory[c.key] || 0) / 12,
+        })).sort((a, b) => b.annual - a.annual);
+
+        const pcts = computeLargestRemainderPcts(rows, totalYr);
+        rows.forEach((r, idx) => {
+          r.pctInt = pcts[idx] || 0;
+        });
+
+        const top = rows[0];
+        if (top && top.annual > 0) {
+          topPill.textContent = `Top: ${top.key} (${top.pctInt}%)`;
+        } else {
+          topPill.textContent = "Zero active burn";
+        }
+
+        let x = 0;
+        const rects = [];
+        for (const r of rows) {
+          if (r.annual <= 0 || totalYr <= 0) continue;
+          const w = Math.max(0, (r.annual / totalYr) * 1000);
+          if (w <= 0) continue;
+          rects.push(
+            `<rect x="${x.toFixed(2)}" y="0" width="${w.toFixed(2)}" height="24" fill="${r.color}" data-category="${escapeHtml(r.key)}"><title>${escapeHtml(r.key)}: ${fmtMoney(r.monthly)}/mo (${r.pctInt}%)</title></rect>`,
+          );
+          x += w;
+        }
+
+        if (rects.length === 0) {
+          svg.innerHTML = `<rect x="0" y="0" width="1000" height="24" fill="rgba(52, 211, 153, 0.28)"></rect>`;
+        } else {
+          svg.innerHTML = rects.join("");
+        }
+
+        legend.innerHTML = rows
+          .map(
+            (r) => `
+              <span class="cat-pill ${r.annual <= 0 ? "empty" : ""}" data-testid="cat-pill-${slugify(r.key)}">
+                <span class="cat-dot" style="background:${r.color}"></span>
+                <span>${escapeHtml(r.key)}</span>
+                <span>${fmtMoney(r.monthly)}/mo</span>
+                <span class="cat-pct">${r.pctInt}%</span>
+              </span>
+            `,
+          )
+          .join("");
+      }
+
+      function renderRoster() {
+        const list = document.getElementById("roster-list");
+        const visible = state.subs.filter((s) => {
+          if (state.filter === "active") return !s.killed;
+          if (state.filter === "killed") return s.killed;
+          return true;
+        });
+
+        if (visible.length === 0) {
+          list.innerHTML = `<div class="empty-state">No subscriptions in this view. Add one or switch filter.</div>`;
+          return;
+        }
+
+        list.innerHTML = visible
+          .map((sub) => {
+            const slug = slugify(sub.name);
+            const mo = monthlyCost(sub);
+            const yr = annualCost(sub);
+            const color = CAT_COLOR_MAP[sub.category] || "#10b981";
+            const savedHtml = sub.killed
+              ? `<span class="saved-badge" data-testid="saved-badge" data-sub-slug="${slug}">Saved ${fmtMoney(yr)}/yr</span>`
+              : "";
+
+            if (editingId === sub.id) {
+              const catOptions = CATEGORIES.map(
+                (c) => `<option value="${escapeHtml(c.key)}" ${sub.category === c.key ? "selected" : ""}>${escapeHtml(c.key)}</option>`,
+              ).join("");
+              return `
+                <div class="sub-row ${sub.killed ? "killed" : ""}" data-testid="sub-row" data-sub-id="${escapeHtml(sub.id)}" data-sub-slug="${slug}">
+                  <form class="sub-edit-form" data-edit-id="${escapeHtml(sub.id)}">
+                    <div class="sub-edit-grid">
+                      <input type="text" class="input" name="editName" maxlength="40" value="${escapeHtml(sub.name)}" aria-label="Edit service name" />
+                      <input type="number" class="input" name="editAmount" step="0.01" min="0.01" value="${Number(sub.amount).toFixed(2)}" aria-label="Edit amount" />
+                    </div>
+                    <div class="sub-edit-grid-2">
+                      <select class="select" name="editCycle" aria-label="Edit cycle">
+                        <option value="monthly" ${sub.cycle === "monthly" ? "selected" : ""}>Monthly</option>
+                        <option value="yearly" ${sub.cycle === "yearly" ? "selected" : ""}>Yearly</option>
+                        <option value="weekly" ${sub.cycle === "weekly" ? "selected" : ""}>Weekly</option>
+                      </select>
+                      <select class="select" name="editCategory" aria-label="Edit category">${catOptions}</select>
+                      <button type="submit" class="btn btn-primary" style="height:36px;padding:0 12px;">Save</button>
+                      <button type="button" class="btn btn-ghost" data-action="cancel-edit" data-id="${escapeHtml(sub.id)}" style="height:36px;padding:0 10px;">Cancel</button>
+                    </div>
+                  </form>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="sub-row ${sub.killed ? "killed" : ""}" data-testid="sub-row" data-sub-id="${escapeHtml(sub.id)}" data-sub-slug="${slug}">
+                <div class="sub-main">
+                  <span class="sub-cat-bar" style="background:${color}"></span>
+                  <div class="sub-info" data-action="edit" data-id="${escapeHtml(sub.id)}" title="Click to edit subscription">
+                    <div class="sub-title-line">
+                      <span class="sub-name" data-testid="sub-name">${escapeHtml(sub.name)}</span>
+                      <span class="sub-cat-tag">${escapeHtml(sub.category)}</span>
+                      ${savedHtml}
+                    </div>
+                    <div class="sub-meta">Billed ${fmtCycleLabel(sub)} · ${fmtMoney(yr)}/yr</div>
+                  </div>
+                </div>
+                <div class="sub-controls">
+                  <div class="sub-cost-col">
+                    <div class="sub-cost-mo">${fmtMoney(mo)}/mo</div>
+                    <div class="sub-cost-yr">${fmtMoney(yr * 5)} / 5y</div>
+                  </div>
+                  <div style="display:inline-flex;align-items:center;gap:6px;">
+                    <button
+                      type="button"
+                      class="kill-btn ${sub.killed ? "is-killed" : ""}"
+                      data-action="toggle-kill"
+                      data-id="${escapeHtml(sub.id)}"
+                      data-testid="kill-switch"
+                      data-sub-slug="${slug}"
+                      aria-pressed="${sub.killed ? "true" : "false"}"
+                      title="${sub.killed ? "Restore subscription" : "Kill subscription to unlock savings"}"
+                    >
+                      <span class="kill-switch-track"><span class="kill-switch-knob"></span></span>
+                      <span>${sub.killed ? "Killed" : "Kill"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="edit-btn"
+                      data-action="edit"
+                      data-id="${escapeHtml(sub.id)}"
+                      data-testid="edit-sub-btn"
+                      data-sub-slug="${slug}"
+                      aria-label="Edit ${escapeHtml(sub.name)}"
+                      title="Edit subscription"
+                    >&#9998;</button>
+                    <button
+                      type="button"
+                      class="del-btn"
+                      data-action="delete"
+                      data-id="${escapeHtml(sub.id)}"
+                      data-testid="delete-sub-btn"
+                      data-sub-slug="${slug}"
+                      aria-label="Delete ${escapeHtml(sub.name)}"
+                      title="Remove permanently"
+                    >&times;</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function render() {
+        const totals = computeTotals();
+
+        document.getElementById("monthly-burn-val").textContent = fmtMoney(totals.activeMonthly);
+        document.getElementById("annual-burn-val").textContent = fmtMoney(totals.activeAnnual);
+        document.getElementById("five-year-burn-val").textContent = fmtMoney(totals.fiveYear);
+        document.getElementById("annual-savings-val").textContent = fmtMoney(totals.killedAnnual);
+
+        document.getElementById("active-count-pill").textContent =
+          `${totals.activeCount} active · ${totals.killedCount} killed`;
+
+        const savingsTile = document.getElementById("savings-tile");
+        const savingsSub = document.getElementById("savings-sub");
+        if (totals.killedAnnual > 0) {
+          savingsTile.classList.add("has-savings");
+          savingsSub.textContent = `+${fmtMoney(totals.killedMonthly)}/mo back in pocket`;
+        } else {
+          savingsTile.classList.remove("has-savings");
+          savingsSub.textContent = "Flip switches to unlock";
+        }
+
+        for (const tab of document.querySelectorAll(".filter-tab")) {
+          tab.classList.toggle("active", tab.getAttribute("data-filter") === state.filter);
+        }
+
+        renderCategoryChart(totals);
+        renderRoster();
+
+        document.getElementById("audit-preview-text").textContent = buildAuditSummaryText(totals);
+      }
+
+      function bindEvents() {
+        const form = document.getElementById("add-sub-form");
+        const nameInput = document.getElementById("sub-name-input");
+        const amountInput = document.getElementById("sub-amount-input");
+        const cycleSelect = document.getElementById("sub-cycle-select");
+        const catSelect = document.getElementById("sub-category-select");
+        const formError = document.getElementById("form-error");
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = nameInput.value.trim();
+          const amount = parseFloat(amountInput.value);
+          if (!name) {
+            formError.textContent = "Enter a subscription name.";
+            formError.classList.add("visible");
+            nameInput.focus();
+            return;
+          }
+          if (!Number.isFinite(amount) || amount <= 0) {
+            formError.textContent = "Enter a valid dollar amount greater than 0.";
+            formError.classList.add("visible");
+            amountInput.focus();
+            return;
+          }
+          formError.classList.remove("visible");
+
+          const newSub = {
+            id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name,
+            amount: Math.round(amount * 100) / 100,
+            cycle: cycleSelect.value || "monthly",
+            category: catSelect.value || "Productivity",
+            killed: false,
+          };
+
+          state.subs.unshift(newSub);
+          if (state.filter === "killed") {
+            state.filter = "all";
+          }
+          saveState();
+          render();
+
+          nameInput.value = "";
+          amountInput.value = "";
+          showToast(`+ Added ${newSub.name}`);
+        });
+
+        const rosterEl = document.getElementById("roster-list");
+
+        rosterEl.addEventListener("click", (e) => {
+          const target = e.target.closest("[data-action]");
+          if (!target) return;
+          const action = target.getAttribute("data-action");
+          const id = target.getAttribute("data-id");
+          if (action === "toggle-kill") {
+            const sub = state.subs.find((s) => s.id === id);
+            if (!sub) return;
+            sub.killed = !sub.killed;
+            saveState();
+            render();
+            if (sub.killed) {
+              showToast(`Saved ${fmtMoney(annualCost(sub))}/yr killing ${sub.name}!`);
+            } else {
+              showToast(`Restored ${sub.name}`);
+            }
+          } else if (action === "edit") {
+            editingId = id;
+            render();
+            const inp = rosterEl.querySelector('input[name="editName"]');
+            if (inp) {
+              inp.focus();
+              inp.select();
+            }
+          } else if (action === "cancel-edit") {
+            editingId = null;
+            render();
+          } else if (action === "delete") {
+            const idx = state.subs.findIndex((s) => s.id === id);
+            if (idx === -1) return;
+            const snapshot = JSON.parse(JSON.stringify(state));
+            const [removed] = state.subs.splice(idx, 1);
+            if (editingId === id) editingId = null;
+            saveState();
+            render();
+            showToast(`Removed ${removed.name}`, () => {
+              state = snapshot;
+              saveState();
+              render();
+              showToast("Subscription restored");
+            });
+          }
+        });
+
+        rosterEl.addEventListener("submit", (e) => {
+          const editForm = e.target.closest(".sub-edit-form");
+          if (!editForm) return;
+          e.preventDefault();
+          const id = editForm.getAttribute("data-edit-id");
+          const sub = state.subs.find((s) => s.id === id);
+          if (!sub) return;
+          const nextName = editForm.elements.editName.value.trim();
+          const nextAmt = parseFloat(editForm.elements.editAmount.value);
+          if (!nextName || !Number.isFinite(nextAmt) || nextAmt <= 0) {
+            showToast("Enter a valid name and price (> $0)");
+            return;
+          }
+          sub.name = nextName;
+          sub.amount = Math.round(nextAmt * 100) / 100;
+          sub.cycle = editForm.elements.editCycle.value || sub.cycle;
+          sub.category = editForm.elements.editCategory.value || sub.category;
+          editingId = null;
+          saveState();
+          render();
+          showToast(`Updated ${sub.name}`);
+        });
+
+        rosterEl.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && editingId) {
+            editingId = null;
+            render();
+          }
+        });
+
+        for (const tab of document.querySelectorAll(".filter-tab")) {
+          tab.addEventListener("click", () => {
+            state.filter = tab.getAttribute("data-filter") || "all";
+            saveState();
+            render();
+          });
+        }
+
+        document.getElementById("copy-audit-btn").addEventListener("click", () => {
+          void copyAuditSummary();
+        });
+        document.getElementById("copy-audit-inline-btn").addEventListener("click", () => {
+          void copyAuditSummary();
+        });
+
+        const restoreSnapshot = (snapshot) => {
+          state = snapshot;
+          editingId = null;
+          saveState();
+          render();
+          showToast("Previous subscriptions restored");
+        };
+
+        document.getElementById("clear-all-btn").addEventListener("click", () => {
+          const snapshot = JSON.parse(JSON.stringify(state));
+          state.subs = [];
+          state.filter = "all";
+          editingId = null;
+          saveState();
+          render();
+          showToast("All subscriptions cleared", () => restoreSnapshot(snapshot));
+        });
+
+        document.getElementById("reset-sample-btn").addEventListener("click", () => {
+          const snapshot = JSON.parse(JSON.stringify(state));
+          state.subs = cloneSampleSubs();
+          state.filter = "all";
+          editingId = null;
+          saveState();
+          render();
+          showToast("✓ Sample subscriptions restored", () => restoreSnapshot(snapshot));
+        });
+      }
+
+      loadState();
+      bindEvents();
+      render();
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/subscription_killer_tracker/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

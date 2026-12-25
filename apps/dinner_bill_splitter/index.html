@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Group Dinner Bill &amp; Tip Splitter — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #f9f8f5;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0f766e;
+      --accent-bright: #10b981;
+      --accent-soft: #ecfdf5;
+      --coral: #f43f5e;
+      --amber: #f59e0b;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.4;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 12px 44px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--ink);
+      color: #f8fafc;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .free-pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    @media (max-width: 520px) {
+      .free-pill {
+        display: none;
+      }
+    }
+
+    .btn-reset {
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-reset:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Grid */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    @media (min-width: 900px) {
+      .app-shell {
+        padding: 24px 24px 56px;
+      }
+      .app-header {
+        padding: 14px 20px;
+        margin-bottom: 18px;
+      }
+      .brand-title {
+        font-size: 19px;
+      }
+      .brand-sub {
+        font-size: 12px;
+      }
+      .layout-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .sticky-col {
+        position: sticky;
+        top: 18px;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Diners Roster */
+    .diners-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .diner-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 2px 0 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .diner-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .diner-remove {
+      border: none;
+      background: transparent;
+      color: var(--ink-subtle);
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .diner-remove:hover:not(:disabled) {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .diner-remove:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .input {
+      flex: 1;
+      min-width: 0;
+      height: 35px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--accent-bright);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .input-price {
+      flex: 0 0 88px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      height: 35px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(135deg, #047857, #0f766e);
+    }
+
+    /* Add Dish Form */
+    .add-dish-box {
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 9px;
+      margin-bottom: 10px;
+    }
+
+    .assign-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .assign-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      margin-right: 2px;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .chip-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .chip-toggle .mini-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .chip-toggle.active {
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    }
+
+    .chip-toggle.everyone-chip.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* Dishes List */
+    .dishes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dish-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .dish-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .dish-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dish-info {
+      min-width: 0;
+    }
+
+    .dish-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 1px 4px;
+      margin-left: -4px;
+      transition: background 0.15s ease;
+    }
+
+    .dish-name:hover {
+      background: #f1f5f9;
+      text-decoration: underline dashed var(--border-strong);
+      text-underline-offset: 2px;
+    }
+
+    .dish-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      margin-top: 1px;
+    }
+
+    .dish-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dish-price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 3px 6px;
+      transition: background 0.15s ease;
+    }
+
+    .dish-price:hover {
+      background: #f1f5f9;
+      text-decoration: underline dashed var(--border-strong);
+      text-underline-offset: 2px;
+    }
+
+    .dish-inline-input {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1.5px solid var(--accent-bright);
+      border-radius: 7px;
+      padding: 3px 7px;
+      outline: none;
+      max-width: 100%;
+    }
+
+    .dish-inline-price {
+      width: 78px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-icon-del {
+      border: none;
+      background: #f1f5f9;
+      color: var(--ink-subtle);
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon-del:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* Tax & Tip Controls */
+    .control-block {
+      padding: 8px 0;
+    }
+
+    .control-block + .control-block {
+      border-top: 1px solid var(--border);
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .control-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .control-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+    }
+
+    .control-readout {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pct-input {
+      width: 58px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: right;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pct-pill-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .money-muted {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #059669;
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      height: 29px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .preset-btn.active {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+    }
+
+    /* Live Breakdown Cards */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .person-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+    }
+
+    .person-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .person-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .person-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .person-items-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .person-math {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .person-owes-wrap {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .person-owes-k {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+
+    .person-owes-v {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Grand Total Bar */
+    .grand-bar {
+      background: var(--ink);
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .grand-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grand-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding-top: 7px;
+    }
+
+    .grand-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reconciled-pill {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #052e16;
+      background: #34d399;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .grand-total-num {
+      font-size: 21px;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Copy Summary + Preview */
+    .summary-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .btn-copy-main {
+      flex: 1;
+      height: 40px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-copy-main:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-copy-main:active {
+      transform: scale(0.97);
+    }
+
+    .btn-toggle-preview {
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .summary-preview-wrap {
+      margin-top: 9px;
+      display: none;
+    }
+
+    .summary-preview-wrap.open {
+      display: block;
+    }
+
+    .summary-preview-box {
+      width: 100%;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      font-size: 11px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid #334155;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo-btn {
+      appearance: none;
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .toast-undo-btn:hover {
+      background: rgba(34, 211, 238, 0.28);
+      color: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      input:not([type="range"]),
+      select,
+      .input,
+      .pct-input,
+      .dish-inline-input {
+        font-size: 16px;
+      }
+    }
+
+    .empty-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-subtle);
+      padding: 14px 8px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Mobile-first group dinner receipt splitter with shared/solo dish toggles, proportional tax + tip sliders, penny reconciliation, and 1-tap chat summary. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/dinner_bill_splitter/" />
+<meta property="og:title" content="Free Group Dinner Bill &amp; Tip Splitter — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Mobile-first group dinner receipt splitter with shared/solo dish toggles, proportional tax + tip sliders, penny reconciliation, and 1-tap chat summary. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/dinner_bill_splitter/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Group Dinner Bill &amp; Tip Splitter — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Mobile-first group dinner receipt splitter with shared/solo dish toggles, proportional tax + tip sliders, penny reconciliation, and 1-tap chat summary. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Group Dinner Bill & Tip Splitter","description":"Mobile-first group dinner receipt splitter with shared/solo dish toggles, proportional tax + tip sliders, penny reconciliation, and 1-tap chat summary. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/dinner_bill_splitter/","applicationCategory":"FinanceApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--light" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🧾</div>
+        <div class="brand-text">
+          <h1 class="brand-title">Free Group Dinner Bill &amp; Tip Splitter</h1>
+          <div class="brand-sub">Shared &amp; solo dishes · Fair tax + tip</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="free-pill">100% Free</span>
+        <button type="button" id="clear-table-btn" data-testid="clear-table-btn" class="btn-reset">Clear Table</button>
+        <button type="button" id="reset-sample-btn" data-testid="reset-sample-btn" class="btn-reset">Reset Sample</button>
+      </div>
+    </header>
+
+    <main class="layout-grid">
+      <!-- LEFT COLUMN: DINERS + RECEIPT ITEMS -->
+      <div class="col-stack">
+        <section class="card" id="diners-section" data-testid="diners-section">
+          <div class="card-head">
+            <h2 class="card-title">1. Diners at the Table</h2>
+            <span class="card-badge" id="diners-count" data-testid="diners-count">3 friends</span>
+          </div>
+          <div class="diners-list" id="diners-list" data-testid="diners-list"></div>
+          <form class="inline-form" id="add-friend-form" autocomplete="off">
+            <input
+              type="text"
+              id="friend-name-input"
+              data-testid="friend-name-input"
+              class="input"
+              placeholder="Add friend (e.g. Alex)"
+              maxlength="24"
+              aria-label="Friend name"
+            />
+            <button type="submit" id="add-friend-btn" data-testid="add-friend-btn" class="btn-primary">+ Add</button>
+          </form>
+        </section>
+
+        <section class="card" id="receipt-section" data-testid="receipt-section">
+          <div class="card-head">
+            <h2 class="card-title">2. Receipt Items</h2>
+            <span class="card-badge" id="dishes-count" data-testid="dishes-count">3 dishes</span>
+          </div>
+
+          <form class="add-dish-box" id="add-dish-form" autocomplete="off">
+            <div class="inline-form">
+              <input
+                type="text"
+                id="dish-name-input"
+                data-testid="dish-name-input"
+                class="input"
+                placeholder="Dish (e.g. Nachos)"
+                maxlength="36"
+                aria-label="Dish name"
+              />
+              <input
+                type="number"
+                id="dish-price-input"
+                data-testid="dish-price-input"
+                class="input input-price"
+                placeholder="$ Price"
+                step="0.01"
+                min="0.01"
+                max="9999"
+                aria-label="Dish price"
+              />
+              <button type="submit" id="add-dish-btn" data-testid="add-dish-btn" class="btn-primary btn-accent">+ Add</button>
+            </div>
+            <div class="assign-row" id="new-dish-assign-row" data-testid="new-dish-assign-row"></div>
+          </form>
+
+          <div class="dishes-list" id="dishes-list" data-testid="dishes-list"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: TAX & TIP + LIVE SPLIT BREAKDOWN + COPY SUMMARY -->
+      <div class="col-stack sticky-col">
+        <section class="card" id="tax-tip-section" data-testid="tax-tip-section">
+          <div class="card-head">
+            <h2 class="card-title">3. Tax &amp; Tip (Proportional)</h2>
+            <span class="card-badge">Fair Split</span>
+          </div>
+
+          <div class="control-block">
+            <div class="control-header">
+              <div>
+                <div class="control-label">Sales Tax %</div>
+                <div class="control-sub">Scaled to each person's food subtotal</div>
+              </div>
+              <div class="control-readout">
+                <span class="money-muted" id="tax-dollars" data-testid="tax-dollars">$0.00</span>
+                <input
+                  type="number"
+                  id="tax-input"
+                  data-testid="tax-input"
+                  class="pct-input"
+                  min="0"
+                  max="20"
+                  step="0.25"
+                  value="8.5"
+                  aria-label="Sales tax percentage"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="tax-slider"
+              data-testid="tax-slider"
+              min="0"
+              max="20"
+              step="0.25"
+              value="8.5"
+              aria-label="Sales tax slider"
+            />
+          </div>
+
+          <div class="control-block">
+            <div class="control-header">
+              <div>
+                <div class="control-label">Tip %</div>
+                <div class="control-sub">Calculated on pre-tax subtotal</div>
+              </div>
+              <div class="control-readout">
+                <span class="money-muted" id="tip-dollars" data-testid="tip-dollars">$0.00</span>
+                <span class="pct-pill-val" id="tip-value" data-testid="tip-value">18%</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="tip-slider"
+              data-testid="tip-slider"
+              min="0"
+              max="30"
+              step="1"
+              value="18"
+              aria-label="Tip percentage slider"
+            />
+            <div class="preset-row" id="tip-presets">
+              <button type="button" class="preset-btn" data-tip="15" data-testid="tip-preset-15">15%</button>
+              <button type="button" class="preset-btn" data-tip="18" data-testid="tip-preset-18">18%</button>
+              <button type="button" class="preset-btn" data-tip="20" data-testid="tip-preset-20">20%</button>
+              <button type="button" class="preset-btn" data-tip="25" data-testid="tip-preset-25">25%</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="breakdown-section" data-testid="breakdown-section">
+          <div class="card-head">
+            <h2 class="card-title">4. Who Owes What</h2>
+            <span class="card-badge" id="reconcile-status" data-testid="reconcile-status">Exact Match</span>
+          </div>
+
+          <div class="breakdown-list" id="breakdown-list" data-testid="breakdown-list"></div>
+
+          <div class="grand-bar" id="grand-total-bar" data-testid="grand-total-bar">
+            <div class="grand-stats">
+              <span>Food: <strong id="subtotal-value" data-testid="subtotal-value">$0.00</strong></span>
+              <span>Tax: <strong id="grand-tax-value">$0.00</strong></span>
+              <span>Tip: <strong id="grand-tip-value">$0.00</strong></span>
+            </div>
+            <div class="grand-main">
+              <div class="grand-label">
+                Grand Total
+                <span class="reconciled-pill">✓ Balanced</span>
+              </div>
+              <div class="grand-total-num" id="grand-total-value" data-testid="grand-total-value">$0.00</div>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" id="copy-summary-btn" data-testid="copy-summary-btn" class="btn-copy-main">
+              📋 Copy Summary
+            </button>
+            <button type="button" id="toggle-preview-btn" data-testid="toggle-preview-btn" class="btn-toggle-preview">
+              Preview
+            </button>
+          </div>
+
+          <div class="summary-preview-wrap" id="summary-preview-wrap" data-testid="summary-preview-wrap">
+            <pre class="summary-preview-box" id="summary-preview-text" data-testid="summary-preview-text"></pre>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="copy-toast" data-testid="copy-toast" role="status" aria-live="polite">
+    ✓ Copied to clipboard!
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "dinner_bill_splitter_v1";
+      const PALETTE = [
+        "#f43f5e", // coral
+        "#6366f1", // indigo
+        "#10b981", // emerald
+        "#f59e0b", // amber
+        "#8b5cf6", // violet
+        "#06b6d4", // cyan
+        "#ec4899", // pink
+        "#14b8a6"  // teal
+      ];
+
+      function createSampleState() {
+        return {
+          diners: [
+            { id: "d1", name: "Maya", color: PALETTE[0] },
+            { id: "d2", name: "Leo", color: PALETTE[1] },
+            { id: "d3", name: "Sam", color: PALETTE[2] }
+          ],
+          dishes: [
+            { id: "item1", name: "Truffle Fries", priceCents: 1800, assignedIds: ["d1", "d2", "d3"] },
+            { id: "item2", name: "Spicy Ramen", priceCents: 2100, assignedIds: ["d1"] },
+            { id: "item3", name: "Wood-Fired Pizza", priceCents: 2600, assignedIds: ["d2", "d3"] }
+          ],
+          taxPct: 8.5,
+          tipPct: 18,
+          nextId: 10
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSampleState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.diners) || parsed.diners.length === 0 || !Array.isArray(parsed.dishes)) {
+            return createSampleState();
+          }
+          return {
+            diners: parsed.diners,
+            dishes: parsed.dishes,
+            taxPct: typeof parsed.taxPct === "number" ? clamp(parsed.taxPct, 0, 20) : 8.5,
+            tipPct: typeof parsed.tipPct === "number" ? clamp(parsed.tipPct, 0, 30) : 18,
+            nextId: typeof parsed.nextId === "number" ? parsed.nextId : 10
+          };
+        } catch (e) {
+          return createSampleState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota or sandbox restrictions
+        }
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function fmtMoney(cents) {
+        return "$" + (cents / 100).toFixed(2);
+      }
+
+      function fmtPct(pct) {
+        const n = Number(pct);
+        return (n % 1 === 0 ? String(n) : n.toFixed(2).replace(/\.?0+$/, "")) + "%";
+      }
+
+      function getInitials(name) {
+        const parts = name.trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return "?";
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+
+      function slugify(name) {
+        return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      /**
+       * Largest-remainder integer-cent distribution so individual amounts
+       * ALWAYS sum to the exact target integer total (zero penny drift).
+       */
+      function distributeCents(rawValues, targetTotalCents) {
+        if (rawValues.length === 0) return [];
+        const floors = rawValues.map((v) => Math.floor(v + 1e-9));
+        let remainder = targetTotalCents - floors.reduce((a, b) => a + b, 0);
+        const order = rawValues
+          .map((v, idx) => ({ idx, frac: v - floors[idx] }))
+          .sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+
+        const out = floors.slice();
+        let cursor = 0;
+        while (remainder > 0 && order.length > 0) {
+          out[order[cursor % order.length].idx] += 1;
+          remainder -= 1;
+          cursor += 1;
+        }
+        while (remainder < 0 && order.length > 0) {
+          const rev = order[order.length - 1 - (cursor % order.length)];
+          if (out[rev.idx] > 0) {
+            out[rev.idx] -= 1;
+            remainder += 1;
+          }
+          cursor += 1;
+          if (cursor > order.length * 4) break;
+        }
+        return out;
+      }
+
+      function computeBill() {
+        const validDinerIds = new Set(state.diners.map((d) => d.id));
+        const rawSubById = {};
+        const dishCountById = {};
+        state.diners.forEach((d) => {
+          rawSubById[d.id] = 0;
+          dishCountById[d.id] = 0;
+        });
+
+        let subtotalCents = 0;
+        state.dishes.forEach((dish) => {
+          const assigned = dish.assignedIds.filter((id) => validDinerIds.has(id));
+          const activeIds = assigned.length > 0 ? assigned : state.diners.map((d) => d.id);
+          subtotalCents += dish.priceCents;
+          const share = dish.priceCents / activeIds.length;
+          activeIds.forEach((id) => {
+            rawSubById[id] += share;
+            dishCountById[id] += 1;
+          });
+        });
+
+        const taxCents = Math.round(subtotalCents * (state.taxPct / 100));
+        const tipCents = Math.round(subtotalCents * (state.tipPct / 100));
+        const taxTipTotalCents = taxCents + tipCents;
+        const grandTotalCents = subtotalCents + taxTipTotalCents;
+
+        const rawSubs = state.diners.map((d) => rawSubById[d.id]);
+        const subCentsList = distributeCents(rawSubs, subtotalCents);
+
+        const rawTaxTips = state.diners.map((d) => {
+          if (subtotalCents <= 0) return 0;
+          return taxTipTotalCents * (rawSubById[d.id] / subtotalCents);
+        });
+        const taxTipCentsList = distributeCents(rawTaxTips, taxTipTotalCents);
+
+        const people = state.diners.map((d, idx) => {
+          const subCents = subCentsList[idx] || 0;
+          const taxTipCents = taxTipCentsList[idx] || 0;
+          return {
+            diner: d,
+            itemCount: dishCountById[d.id] || 0,
+            subCents,
+            taxTipCents,
+            totalCents: subCents + taxTipCents
+          };
+        });
+
+        return {
+          subtotalCents,
+          taxCents,
+          tipCents,
+          grandTotalCents,
+          people
+        };
+      }
+
+      function buildSummaryText(bill) {
+        const lines = [
+          "🍽️ Dinner Bill Split",
+          `Food: ${fmtMoney(bill.subtotalCents)} · Tax (${fmtPct(state.taxPct)}): ${fmtMoney(bill.taxCents)} · Tip (${fmtPct(state.tipPct)}): ${fmtMoney(bill.tipCents)}`,
+          `Grand Total: ${fmtMoney(bill.grandTotalCents)}`,
+          ""
+        ];
+        bill.people.forEach((p) => {
+          lines.push(`• ${p.diner.name}: ${fmtMoney(p.totalCents)} (Food ${fmtMoney(p.subCents)} + Tax/Tip ${fmtMoney(p.taxTipCents)})`);
+        });
+        return lines.join("\n");
+      }
+
+      let state = loadState();
+      // New dish form assignment state: null means "Everyone"
+      let newDishAssignedIds = null;
+      let previewOpen = false;
+      let toastTimer = null;
+
+      // DOM elements
+      const dinersListEl = document.getElementById("diners-list");
+      const dinersCountEl = document.getElementById("diners-count");
+      const addFriendForm = document.getElementById("add-friend-form");
+      const friendNameInput = document.getElementById("friend-name-input");
+
+      const dishesListEl = document.getElementById("dishes-list");
+      const dishesCountEl = document.getElementById("dishes-count");
+      const addDishForm = document.getElementById("add-dish-form");
+      const dishNameInput = document.getElementById("dish-name-input");
+      const dishPriceInput = document.getElementById("dish-price-input");
+      const newDishAssignRow = document.getElementById("new-dish-assign-row");
+
+      const taxInput = document.getElementById("tax-input");
+      const taxSlider = document.getElementById("tax-slider");
+      const taxDollarsEl = document.getElementById("tax-dollars");
+
+      const tipSlider = document.getElementById("tip-slider");
+      const tipValueEl = document.getElementById("tip-value");
+      const tipDollarsEl = document.getElementById("tip-dollars");
+      const tipPresetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+
+      const breakdownListEl = document.getElementById("breakdown-list");
+      const subtotalValueEl = document.getElementById("subtotal-value");
+      const grandTaxValueEl = document.getElementById("grand-tax-value");
+      const grandTipValueEl = document.getElementById("grand-tip-value");
+      const grandTotalValueEl = document.getElementById("grand-total-value");
+
+      const copySummaryBtn = document.getElementById("copy-summary-btn");
+      const togglePreviewBtn = document.getElementById("toggle-preview-btn");
+      const summaryPreviewWrap = document.getElementById("summary-preview-wrap");
+      const summaryPreviewText = document.getElementById("summary-preview-text");
+      const copyToastEl = document.getElementById("copy-toast");
+      const clearTableBtn = document.getElementById("clear-table-btn");
+      const resetSampleBtn = document.getElementById("reset-sample-btn");
+
+      function showToast(msg, onUndo) {
+        copyToastEl.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        copyToastEl.appendChild(span);
+        if (typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.textContent = "Undo";
+          btn.addEventListener("click", () => {
+            if (toastTimer) clearTimeout(toastTimer);
+            copyToastEl.classList.remove("show");
+            onUndo();
+          });
+          copyToastEl.appendChild(btn);
+        }
+        copyToastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          copyToastEl.classList.remove("show");
+        }, typeof onUndo === "function" ? 6000 : 2200);
+      }
+
+      function renderDiners() {
+        dinersCountEl.textContent = state.diners.length + (state.diners.length === 1 ? " friend" : " friends");
+        dinersListEl.innerHTML = "";
+
+        state.diners.forEach((diner) => {
+          const chip = document.createElement("div");
+          chip.className = "diner-chip";
+          chip.dataset.testid = "diner-chip";
+          chip.dataset.friendName = diner.name;
+
+          const av = document.createElement("span");
+          av.className = "diner-avatar";
+          av.style.background = diner.color;
+          av.textContent = getInitials(diner.name);
+
+          const label = document.createElement("span");
+          label.textContent = diner.name;
+
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "diner-remove";
+          rm.textContent = "×";
+          rm.title = "Remove " + diner.name;
+          rm.dataset.testid = "remove-friend-" + slugify(diner.name);
+          rm.disabled = state.diners.length <= 1;
+          rm.addEventListener("click", () => removeDiner(diner.id));
+
+          chip.append(av, label, rm);
+          dinersListEl.appendChild(chip);
+        });
+      }
+
+      function renderNewDishAssignRow() {
+        newDishAssignRow.innerHTML = "";
+        const lbl = document.createElement("span");
+        lbl.className = "assign-label";
+        lbl.textContent = "Split:";
+        newDishAssignRow.appendChild(lbl);
+
+        const isEveryone = newDishAssignedIds === null || newDishAssignedIds.length === state.diners.length;
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.id = "new-dish-everyone-btn";
+        allBtn.dataset.testid = "new-dish-everyone-btn";
+        allBtn.className = "chip-toggle everyone-chip" + (isEveryone ? " active" : "");
+        allBtn.textContent = "Everyone";
+        allBtn.addEventListener("click", () => {
+          newDishAssignedIds = null;
+          renderNewDishAssignRow();
+        });
+        newDishAssignRow.appendChild(allBtn);
+
+        state.diners.forEach((diner) => {
+          const active = !isEveryone && newDishAssignedIds.includes(diner.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-toggle" + (active ? " active" : "");
+          btn.dataset.testid = "new-dish-friend-" + slugify(diner.name);
+          btn.dataset.friendName = diner.name;
+          if (active) {
+            btn.style.background = diner.color;
+          }
+          const dot = document.createElement("span");
+          dot.className = "mini-dot";
+          dot.style.background = active ? "#ffffff" : diner.color;
+          btn.append(dot, document.createTextNode(diner.name));
+
+          btn.addEventListener("click", () => {
+            if (newDishAssignedIds === null) {
+              // 1-tap solo selection when switching from Everyone
+              newDishAssignedIds = [diner.id];
+            } else if (newDishAssignedIds.includes(diner.id)) {
+              if (newDishAssignedIds.length > 1) {
+                newDishAssignedIds = newDishAssignedIds.filter((id) => id !== diner.id);
+              }
+            } else {
+              newDishAssignedIds = newDishAssignedIds.concat(diner.id);
+              if (newDishAssignedIds.length === state.diners.length) {
+                newDishAssignedIds = null;
+              }
+            }
+            renderNewDishAssignRow();
+          });
+          newDishAssignRow.appendChild(btn);
+        });
+      }
+
+      function renderDishes() {
+        dishesCountEl.textContent = state.dishes.length + (state.dishes.length === 1 ? " dish" : " dishes");
+        dishesListEl.innerHTML = "";
+
+        if (state.dishes.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-note";
+          empty.textContent = "No dishes yet — add your first appetizer or entree above.";
+          dishesListEl.appendChild(empty);
+          return;
+        }
+
+        const dinerById = new Map(state.diners.map((d) => [d.id, d]));
+
+        state.dishes.forEach((dish) => {
+          const validIds = dish.assignedIds.filter((id) => dinerById.has(id));
+          const isAll = validIds.length === state.diners.length;
+          const card = document.createElement("div");
+          card.className = "dish-item";
+          card.dataset.testid = "dish-item";
+          card.dataset.dishName = dish.name;
+          card.dataset.dishSlug = slugify(dish.name);
+
+          const top = document.createElement("div");
+          top.className = "dish-top";
+
+          const info = document.createElement("div");
+          info.className = "dish-info";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "dish-name";
+          nameEl.textContent = dish.name;
+          nameEl.title = "Click to edit dish name";
+          nameEl.setAttribute("role", "button");
+          nameEl.setAttribute("tabindex", "0");
+          const startEditName = () => {
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.className = "dish-inline-input";
+            inp.value = dish.name;
+            inp.maxLength = 36;
+            inp.setAttribute("aria-label", "Edit dish name");
+            let done = false;
+            const commit = (cancel) => {
+              if (done) return;
+              done = true;
+              if (!cancel) {
+                const next = inp.value.trim();
+                if (next) {
+                  dish.name = next;
+                  saveState();
+                } else {
+                  showToast("Dish name cannot be empty");
+                }
+              }
+              renderAll();
+            };
+            inp.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") { ev.preventDefault(); commit(false); }
+              else if (ev.key === "Escape") { ev.preventDefault(); commit(true); }
+            });
+            inp.addEventListener("blur", () => commit(false));
+            nameEl.replaceWith(inp);
+            inp.focus();
+            inp.select();
+          };
+          nameEl.addEventListener("click", startEditName);
+          nameEl.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); startEditName(); }
+          });
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "dish-meta";
+          metaEl.dataset.testid = "dish-meta";
+          if (validIds.length === 1) {
+            const solo = dinerById.get(validIds[0]);
+            metaEl.textContent = `Solo · ${solo ? solo.name : "1 person"} (${fmtMoney(dish.priceCents)})`;
+          } else {
+            const eachCents = Math.round(dish.priceCents / Math.max(1, validIds.length));
+            metaEl.textContent = `Split ${validIds.length} ways (${fmtMoney(eachCents)} ea)`;
+          }
+
+          info.append(nameEl, metaEl);
+
+          const right = document.createElement("div");
+          right.className = "dish-right";
+
+          const priceEl = document.createElement("div");
+          priceEl.className = "dish-price";
+          priceEl.textContent = fmtMoney(dish.priceCents);
+          priceEl.title = "Click to edit price";
+          priceEl.setAttribute("role", "button");
+          priceEl.setAttribute("tabindex", "0");
+          const startEditPrice = () => {
+            const inp = document.createElement("input");
+            inp.type = "number";
+            inp.step = "0.01";
+            inp.min = "0.01";
+            inp.max = "9999";
+            inp.className = "dish-inline-input dish-inline-price";
+            inp.value = (dish.priceCents / 100).toFixed(2);
+            inp.setAttribute("aria-label", "Edit dish price");
+            let done = false;
+            const commit = (cancel) => {
+              if (done) return;
+              done = true;
+              if (!cancel) {
+                const nextVal = parseFloat(inp.value);
+                if (Number.isFinite(nextVal) && nextVal > 0) {
+                  dish.priceCents = Math.round(nextVal * 100);
+                  saveState();
+                } else {
+                  showToast("Enter a valid price (> $0)");
+                }
+              }
+              renderAll();
+            };
+            inp.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") { ev.preventDefault(); commit(false); }
+              else if (ev.key === "Escape") { ev.preventDefault(); commit(true); }
+            });
+            inp.addEventListener("blur", () => commit(false));
+            priceEl.replaceWith(inp);
+            inp.focus();
+            inp.select();
+          };
+          priceEl.addEventListener("click", startEditPrice);
+          priceEl.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); startEditPrice(); }
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-icon-del";
+          delBtn.textContent = "×";
+          delBtn.title = "Remove " + dish.name;
+          delBtn.dataset.testid = "remove-dish-" + slugify(dish.name);
+          delBtn.addEventListener("click", () => removeDish(dish.id));
+
+          right.append(priceEl, delBtn);
+          top.append(info, right);
+
+          // Assignment chips row
+          const assignRow = document.createElement("div");
+          assignRow.className = "assign-row";
+
+          const allBtn = document.createElement("button");
+          allBtn.type = "button";
+          allBtn.className = "chip-toggle everyone-chip" + (isAll ? " active" : "");
+          allBtn.dataset.testid = "dish-everyone-btn";
+          allBtn.setAttribute("aria-pressed", String(isAll));
+          allBtn.textContent = "Everyone";
+          allBtn.addEventListener("click", () => {
+            dish.assignedIds = state.diners.map((d) => d.id);
+            saveState();
+            renderAll();
+          });
+          assignRow.appendChild(allBtn);
+
+          state.diners.forEach((diner) => {
+            const selected = validIds.includes(diner.id);
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "chip-toggle" + (selected ? " active" : "");
+            chip.dataset.testid = "dish-friend-chip";
+            chip.dataset.dishSlug = slugify(dish.name);
+            chip.dataset.friendName = diner.name;
+            chip.setAttribute("aria-pressed", String(selected));
+            if (selected) {
+              chip.style.background = diner.color;
+            }
+            const dot = document.createElement("span");
+            dot.className = "mini-dot";
+            dot.style.background = selected ? "#ffffff" : diner.color;
+            chip.append(dot, document.createTextNode(diner.name));
+
+            chip.addEventListener("click", () => {
+              const curr = dish.assignedIds.filter((id) => dinerById.has(id));
+              if (curr.includes(diner.id)) {
+                if (curr.length > 1) {
+                  dish.assignedIds = curr.filter((id) => id !== diner.id);
+                }
+              } else {
+                dish.assignedIds = curr.concat(diner.id);
+              }
+              saveState();
+              renderAll();
+            });
+            assignRow.appendChild(chip);
+          });
+
+          card.append(top, assignRow);
+          dishesListEl.appendChild(card);
+        });
+      }
+
+      function renderControlsAndBreakdown() {
+        const bill = computeBill();
+
+        taxInput.value = String(state.taxPct);
+        taxSlider.value = String(state.taxPct);
+        taxDollarsEl.textContent = fmtMoney(bill.taxCents);
+
+        tipSlider.value = String(state.tipPct);
+        tipValueEl.textContent = fmtPct(state.tipPct);
+        tipDollarsEl.textContent = fmtMoney(bill.tipCents);
+
+        tipPresetBtns.forEach((btn) => {
+          const val = Number(btn.dataset.tip);
+          btn.classList.toggle("active", Math.abs(state.tipPct - val) < 0.01);
+        });
+
+        breakdownListEl.innerHTML = "";
+        bill.people.forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "person-card";
+          row.style.borderLeftColor = p.diner.color;
+          row.dataset.testid = "person-card";
+          row.dataset.friendName = p.diner.name;
+
+          const left = document.createElement("div");
+          left.className = "person-left";
+
+          const av = document.createElement("span");
+          av.className = "diner-avatar";
+          av.style.background = p.diner.color;
+          av.textContent = getInitials(p.diner.name);
+
+          const textWrap = document.createElement("div");
+          const nameRow = document.createElement("div");
+          nameRow.className = "person-name-row";
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "person-name";
+          nameEl.textContent = p.diner.name;
+
+          const itemsTag = document.createElement("span");
+          itemsTag.className = "person-items-tag";
+          itemsTag.textContent = p.itemCount + (p.itemCount === 1 ? " item" : " items");
+
+          nameRow.append(nameEl, itemsTag);
+
+          const mathEl = document.createElement("div");
+          mathEl.className = "person-math";
+          mathEl.textContent = `Food ${fmtMoney(p.subCents)} · Tax+Tip ${fmtMoney(p.taxTipCents)}`;
+
+          textWrap.append(nameRow, mathEl);
+          left.append(av, textWrap);
+
+          const owesWrap = document.createElement("div");
+          owesWrap.className = "person-owes-wrap";
+
+          const owesK = document.createElement("div");
+          owesK.className = "person-owes-k";
+          owesK.textContent = "Owes";
+
+          const owesV = document.createElement("div");
+          owesV.className = "person-owes-v";
+          owesV.dataset.testid = "person-total";
+          owesV.dataset.friendName = p.diner.name;
+          owesV.textContent = fmtMoney(p.totalCents);
+
+          owesWrap.append(owesK, owesV);
+          row.append(left, owesWrap);
+          breakdownListEl.appendChild(row);
+        });
+
+        subtotalValueEl.textContent = fmtMoney(bill.subtotalCents);
+        grandTaxValueEl.textContent = fmtMoney(bill.taxCents);
+        grandTipValueEl.textContent = fmtMoney(bill.tipCents);
+        grandTotalValueEl.textContent = fmtMoney(bill.grandTotalCents);
+
+        summaryPreviewText.textContent = buildSummaryText(bill);
+        summaryPreviewWrap.classList.toggle("open", previewOpen);
+        togglePreviewBtn.textContent = previewOpen ? "Hide" : "Preview";
+      }
+
+      function renderAll() {
+        renderDiners();
+        renderNewDishAssignRow();
+        renderDishes();
+        renderControlsAndBreakdown();
+      }
+
+      function addDiner(rawName) {
+        const name = rawName.trim();
+        if (!name) return;
+        const exists = state.diners.some((d) => d.name.toLowerCase() === name.toLowerCase());
+        if (exists) {
+          showToast("Already at the table!");
+          return;
+        }
+        const id = "d" + (++state.nextId);
+        const color = PALETTE[state.diners.length % PALETTE.length];
+        state.diners.push({ id, name, color });
+        saveState();
+        renderAll();
+      }
+
+      function removeDiner(dinerId) {
+        if (state.diners.length <= 1) return;
+        state.diners = state.diners.filter((d) => d.id !== dinerId);
+        state.dishes.forEach((dish) => {
+          dish.assignedIds = dish.assignedIds.filter((id) => id !== dinerId);
+          if (dish.assignedIds.length === 0) {
+            dish.assignedIds = state.diners.map((d) => d.id);
+          }
+        });
+        if (Array.isArray(newDishAssignedIds)) {
+          newDishAssignedIds = newDishAssignedIds.filter((id) => id !== dinerId);
+          if (newDishAssignedIds.length === 0) newDishAssignedIds = null;
+        }
+        saveState();
+        renderAll();
+      }
+
+      function addDish(rawName, rawPrice) {
+        const name = rawName.trim();
+        const priceNum = parseFloat(rawPrice);
+        if (!name) {
+          showToast("Enter a dish name");
+          dishNameInput.focus();
+          return false;
+        }
+        if (!Number.isFinite(priceNum) || priceNum <= 0) {
+          showToast("Enter a valid dish price");
+          dishPriceInput.focus();
+          return false;
+        }
+        const priceCents = Math.round(priceNum * 100);
+        const assignedIds =
+          newDishAssignedIds && newDishAssignedIds.length > 0
+            ? newDishAssignedIds.slice()
+            : state.diners.map((d) => d.id);
+        state.dishes.push({
+          id: "item" + (++state.nextId),
+          name,
+          priceCents,
+          assignedIds
+        });
+        newDishAssignedIds = null;
+        saveState();
+        renderAll();
+        return true;
+      }
+
+      function removeDish(dishId) {
+        state.dishes = state.dishes.filter((d) => d.id !== dishId);
+        saveState();
+        renderAll();
+      }
+
+      async function copySummaryToClipboard() {
+        const bill = computeBill();
+        const text = buildSummaryText(bill);
+        summaryPreviewText.textContent = text;
+        previewOpen = true;
+        summaryPreviewWrap.classList.add("open");
+        togglePreviewBtn.textContent = "Hide";
+
+        let copied = false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (e) {
+          copied = false;
+        }
+
+        if (!copied) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.top = "-9999px";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            copied = Boolean(document.execCommand("copy"));
+            document.body.removeChild(ta);
+          } catch (e) {
+            copied = false;
+          }
+        }
+
+        showToast(copied ? "✓ Copied to clipboard!" : "Summary ready — select & copy above");
+      }
+
+      // Event bindings
+      addFriendForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addDiner(friendNameInput.value);
+        friendNameInput.value = "";
+      });
+
+      addDishForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (addDish(dishNameInput.value, dishPriceInput.value)) {
+          dishNameInput.value = "";
+          dishPriceInput.value = "";
+        }
+      });
+
+      taxSlider.addEventListener("input", () => {
+        state.taxPct = clamp(parseFloat(taxSlider.value) || 0, 0, 20);
+        saveState();
+        renderControlsAndBreakdown();
+      });
+
+      taxInput.addEventListener("input", () => {
+        const v = parseFloat(taxInput.value);
+        if (Number.isFinite(v)) {
+          state.taxPct = clamp(v, 0, 20);
+          saveState();
+          renderControlsAndBreakdown();
+        }
+      });
+
+      tipSlider.addEventListener("input", () => {
+        state.tipPct = clamp(parseFloat(tipSlider.value) || 0, 0, 30);
+        saveState();
+        renderControlsAndBreakdown();
+      });
+
+      tipPresetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tipPct = clamp(Number(btn.dataset.tip) || 0, 0, 30);
+          saveState();
+          renderControlsAndBreakdown();
+        });
+      });
+
+      copySummaryBtn.addEventListener("click", () => {
+        copySummaryToClipboard();
+      });
+
+      togglePreviewBtn.addEventListener("click", () => {
+        previewOpen = !previewOpen;
+        summaryPreviewWrap.classList.toggle("open", previewOpen);
+        togglePreviewBtn.textContent = previewOpen ? "Hide" : "Preview";
+      });
+
+      function restoreSnapshot(snapshot) {
+        state = snapshot;
+        newDishAssignedIds = null;
+        saveState();
+        renderAll();
+        showToast("Previous table restored");
+      }
+
+      clearTableBtn.addEventListener("click", () => {
+        const snapshot = JSON.parse(JSON.stringify(state));
+        state = {
+          diners: [{ id: "d1", name: "Me", color: PALETTE[0] }],
+          dishes: [],
+          taxPct: state.taxPct,
+          tipPct: state.tipPct,
+          nextId: state.nextId + 1
+        };
+        newDishAssignedIds = null;
+        previewOpen = false;
+        saveState();
+        renderAll();
+        showToast("Table cleared", () => restoreSnapshot(snapshot));
+      });
+
+      resetSampleBtn.addEventListener("click", () => {
+        const snapshot = JSON.parse(JSON.stringify(state));
+        state = createSampleState();
+        newDishAssignedIds = null;
+        previewOpen = false;
+        saveState();
+        renderAll();
+        showToast("Reset to sample dinner", () => restoreSnapshot(snapshot));
+      });
+
+      renderAll();
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--light" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/dinner_bill_splitter/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

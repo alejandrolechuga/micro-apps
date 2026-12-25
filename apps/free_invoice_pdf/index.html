@@ -1,0 +1,1948 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free PDF Invoice Generator — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-bright: #10b981;
+      --emerald-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.4;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    /* Top App Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--indigo), #06b6d4);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald);
+      letter-spacing: 0.01em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .save-pill.saving {
+      transform: scale(1.04);
+      background: #d1fae5;
+    }
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: #94a3b8;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), var(--indigo-dark));
+      border-color: var(--indigo-dark);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4338ca, #3730a3);
+      border-color: #3730a3;
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
+      border-color: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+    }
+    .btn-emerald:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+    }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 9px;
+    }
+    .btn-ghost:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .editor-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Live Hero Total Strip */
+    .total-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #064e3b 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .total-banner-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .total-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+    }
+    .total-amount {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .total-amount.flash {
+      transform: scale(1.06);
+      color: #6ee7b7;
+    }
+    .total-meta-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-stat strong {
+      color: #ffffff;
+    }
+
+    .controls-bar {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 8px;
+    }
+    .ctrl-box {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ctrl-box label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+    }
+    .ctrl-box select,
+    .ctrl-box input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.65);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    .ctrl-box select:focus,
+    .ctrl-box input:focus {
+      border-color: #34d399;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
+    }
+
+    /* Card Containers */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .count-chip {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Form Fields */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .field.full {
+      grid-column: 1 / -1;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .input,
+    .textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus,
+    .textarea:focus {
+      border-color: var(--indigo);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    .textarea {
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    /* Line Items */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .item-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 62px 84px auto;
+      gap: 8px;
+      align-items: end;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .item-row.highlight {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+    .item-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .item-col label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+    }
+    .item-col input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 8px;
+      outline: none;
+    }
+    .item-col input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.16);
+    }
+    .item-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .item-end {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      justify-content: flex-end;
+      padding-bottom: 4px;
+    }
+    .item-total {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      min-width: 66px;
+      text-align: right;
+    }
+    .btn-remove-item {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid #fecdd3;
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-remove-item:hover {
+      background: #ffe4e6;
+    }
+    .btn-remove-item:active {
+      transform: scale(0.92);
+    }
+
+    .items-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .totals-breakdown {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .tb-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .tb-row.grand {
+      margin-top: 4px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .tb-row.grand span:last-child {
+      color: var(--emerald);
+    }
+
+    /* Live Desktop Preview Column */
+    .preview-col {
+      position: sticky;
+      top: 70px;
+      min-width: 0;
+    }
+    .preview-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .preview-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+    }
+
+    /* Crisp Print-Ready Invoice Paper Sheet */
+    .invoice-sheet {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 26px 28px;
+      color: #0f172a;
+      position: relative;
+      overflow: hidden;
+    }
+    .invoice-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--indigo), #06b6d4, var(--emerald-bright));
+    }
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid #f1f5f9;
+      margin-bottom: 16px;
+    }
+    .inv-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #0f172a;
+    }
+    .inv-number {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--indigo);
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .inv-dates {
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .inv-dates strong {
+      color: var(--text);
+    }
+    .inv-parties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .party-box {
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .party-k {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+    .party-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .party-email {
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+    .inv-table th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      padding: 8px 6px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+    .inv-table th.num,
+    .inv-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .inv-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text);
+      font-weight: 600;
+      vertical-align: top;
+    }
+    .inv-summary {
+      margin-left: auto;
+      width: 240px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .inv-sum-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .inv-sum-row.total {
+      margin-top: 4px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .inv-sum-row.total span:last-child {
+      color: #6ee7b7;
+    }
+    .inv-notes {
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .inv-notes strong {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-soft);
+      margin-bottom: 3px;
+    }
+
+    /* PDF Preview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 680px;
+      max-height: 94vh;
+      background: #f8fafc;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .modal-bar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .zero-wm {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Non-blocking Top-Center Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 16px;
+      bottom: auto;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 120;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+    }
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-undo-btn {
+      appearance: none;
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .toast-undo-btn:hover {
+      background: rgba(34, 211, 238, 0.28);
+      color: #ffffff;
+    }
+
+    /* Hidden dedicated print container */
+    #printOnlyRoot {
+      display: none;
+    }
+
+    @media (min-width: 769px) {
+      #mobileResetBtn,
+      #mobileClearBtn {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hide-sm {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      input,
+      select,
+      textarea,
+      .input,
+      .textarea,
+      .ctrl-box select,
+      .ctrl-box input,
+      .item-col input {
+        font-size: 16px;
+      }
+    }
+
+    /* Responsive Mobile & 405x462 Stage Layout */
+    @media (max-width: 960px) {
+      .topbar {
+        padding: 8px 10px;
+      }
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+      .brand-text h1 {
+        font-size: 13px;
+      }
+      .brand-sub {
+        font-size: 10px;
+      }
+      .topbar-actions {
+        gap: 5px;
+      }
+      .save-pill {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+      .btn {
+        font-size: 11px;
+        padding: 6px 9px;
+        min-height: 30px;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 10px 10px 30px;
+        gap: 12px;
+      }
+      .preview-col {
+        position: static;
+      }
+      .total-banner {
+        padding: 12px;
+        gap: 10px;
+      }
+      .total-amount {
+        font-size: 26px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .field-grid,
+      .field-grid-3 {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .item-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        padding: 9px;
+      }
+      .item-col.desc-col {
+        grid-column: 1 / -1;
+      }
+      .item-end {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+        padding-top: 4px;
+        padding-bottom: 0;
+        border-top: 1px dashed var(--border);
+      }
+      .invoice-sheet {
+        padding: 14px 12px;
+      }
+      .inv-title {
+        font-size: 17px;
+      }
+      .inv-head {
+        padding-bottom: 9px;
+        margin-bottom: 9px;
+      }
+      .inv-dates {
+        font-size: 10.5px;
+        line-height: 1.35;
+      }
+      .inv-parties {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+      .party-box {
+        padding: 7px 8px;
+      }
+      .party-name {
+        font-size: 12px;
+      }
+      .party-email {
+        font-size: 10px;
+      }
+      .inv-table {
+        font-size: 10.5px;
+        margin-bottom: 9px;
+      }
+      .inv-table th {
+        font-size: 9px;
+        padding: 5px 4px;
+      }
+      .inv-table td {
+        padding: 5px 4px;
+      }
+      .inv-summary {
+        width: 100%;
+        gap: 3px;
+        margin-bottom: 8px;
+      }
+      .inv-sum-row {
+        font-size: 11px;
+      }
+      .inv-sum-row.total {
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+      .inv-notes {
+        padding-top: 7px;
+        font-size: 10.5px;
+      }
+      .modal-backdrop {
+        padding: 6px;
+      }
+      .modal-body {
+        padding: 8px;
+      }
+      .modal-bar {
+        padding: 7px 10px;
+      }
+    }
+
+    /* Clean Full-Page Print / Save as PDF Stylesheet */
+    @media print {
+      @page {
+        size: auto;
+        margin: 14mm;
+      }
+      *,
+      body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding-bottom: 0 !important;
+      }
+      .topbar,
+      .workspace,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+      #printOnlyRoot {
+        display: block !important;
+      }
+      #printOnlyRoot .invoice-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+      #printOnlyRoot .invoice-sheet::before {
+        display: none !important;
+      }
+      #printOnlyRoot .inv-sum-row.total {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 2px solid #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #printOnlyRoot .inv-sum-row.total span:last-child {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Zero-watermark freelance PDF invoice builder with dynamic line items, 6 currencies, live tax/discount math, and local auto-save. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/free_invoice_pdf/" />
+<meta property="og:title" content="Free PDF Invoice Generator — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Zero-watermark freelance PDF invoice builder with dynamic line items, 6 currencies, live tax/discount math, and local auto-save. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/free_invoice_pdf/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free PDF Invoice Generator — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Zero-watermark freelance PDF invoice builder with dynamic line items, 6 currencies, live tax/discount math, and local auto-save. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free PDF Invoice Generator","description":"Zero-watermark freelance PDF invoice builder with dynamic line items, 6 currencies, live tax/discount math, and local auto-save. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/free_invoice_pdf/","applicationCategory":"FinanceApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--light" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">$</div>
+        <div class="brand-text">
+          <h1>Free PDF Invoice Generator</h1>
+          <div class="brand-sub">Zero paywall · Zero watermark · 100% offline</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="save-pill" id="saveStatus" data-testid="save-status">
+          <span class="save-dot"></span>
+          <span id="saveStatusText">Saved locally</span>
+        </span>
+        <button type="button" class="btn btn-ghost hide-sm" id="resetSampleBtn" data-testid="reset-sample">Reset Sample</button>
+        <button type="button" class="btn btn-ghost hide-sm" id="clearBtn" data-testid="clear-all">Clear</button>
+        <button type="button" class="btn btn-primary" id="previewPdfBtn" data-testid="preview-pdf">Preview PDF</button>
+        <button type="button" class="btn btn-emerald hide-sm" id="printPdfBtn" data-testid="print-pdf">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Interactive Editor -->
+    <section class="editor-col" aria-label="Invoice Editor">
+      <!-- Prominent Live Grand Total & Currency/Tax/Discount Strip -->
+      <div class="total-banner" id="summaryBanner">
+        <div class="total-banner-top">
+          <div>
+            <div class="total-label">Invoice Grand Total</div>
+            <div class="total-amount" id="grandTotalVal" data-testid="grand-total">$3,016.44</div>
+          </div>
+          <div class="total-meta-pills">
+            <span class="mini-stat">Sub <strong id="bannerSub">$2,940.00</strong></span>
+            <span class="mini-stat">Tax <strong id="bannerTax">$223.44</strong></span>
+          </div>
+        </div>
+        <div class="controls-bar">
+          <div class="ctrl-box">
+            <label for="currencySelect">Currency</label>
+            <select id="currencySelect" data-testid="currency-select">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="CAD">CAD (C$)</option>
+              <option value="MXN">MXN (MX$)</option>
+              <option value="JPY">JPY (¥)</option>
+            </select>
+          </div>
+          <div class="ctrl-box">
+            <label for="discountRate">Discount %</label>
+            <input id="discountRate" data-testid="discount-rate" type="number" min="0" max="100" step="0.5" value="5" />
+          </div>
+          <div class="ctrl-box">
+            <label for="taxRate">Tax %</label>
+            <input id="taxRate" data-testid="tax-rate" type="number" min="0" max="100" step="0.5" value="8" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Items Card -->
+      <div class="card" id="lineItemsCard">
+        <div class="card-head">
+          <div class="card-title">
+            Line Items
+            <span class="count-chip" id="itemCountBadge">2 items</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="addItemBtn" data-testid="add-item">+ Add Item</button>
+        </div>
+
+        <div class="items-list" id="itemsList" data-testid="items-list"></div>
+
+        <div class="totals-breakdown">
+          <div class="tb-row">
+            <span>Subtotal</span>
+            <span id="subtotalVal" data-testid="subtotal">$2,940.00</span>
+          </div>
+          <div class="tb-row">
+            <span id="discountLabel">Discount (5%)</span>
+            <span id="discountVal" data-testid="discount-amount">-$147.00</span>
+          </div>
+          <div class="tb-row">
+            <span id="taxLabel">Tax (8%)</span>
+            <span id="taxVal" data-testid="tax-amount">$223.44</span>
+          </div>
+          <div class="tb-row grand">
+            <span>Total Due</span>
+            <span id="breakdownGrandVal">$3,016.44</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Business & Client Details Card -->
+      <div class="card" id="detailsCard">
+        <div class="card-head">
+          <div class="card-title">Business &amp; Client Details</div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-ghost" id="mobileResetBtn" style="font-size:11px;padding:4px 8px;">Reset</button>
+            <button type="button" class="btn btn-ghost" id="mobileClearBtn" style="font-size:11px;padding:4px 8px;">Clear</button>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="fromName">From (Your Name / Studio)</label>
+            <input class="input" id="fromName" data-testid="from-name" type="text" placeholder="Your Studio Name" />
+          </div>
+          <div class="field">
+            <label for="fromEmail">From Email</label>
+            <input class="input" id="fromEmail" data-testid="from-email" type="email" placeholder="you@studio.co" />
+          </div>
+          <div class="field">
+            <label for="clientName">Bill To (Client)</label>
+            <input class="input" id="clientName" data-testid="client-name" type="text" placeholder="Client Company" />
+          </div>
+          <div class="field">
+            <label for="clientEmail">Client Email</label>
+            <input class="input" id="clientEmail" data-testid="client-email" type="email" placeholder="billing@client.io" />
+          </div>
+        </div>
+
+        <div class="field-grid-3" style="margin-top:10px;">
+          <div class="field">
+            <label for="invoiceNumber">Invoice #</label>
+            <input class="input" id="invoiceNumber" data-testid="invoice-number" type="text" />
+          </div>
+          <div class="field">
+            <label for="issueDate">Issue Date</label>
+            <input class="input" id="issueDate" data-testid="issue-date" type="date" />
+          </div>
+          <div class="field">
+            <label for="dueDate">Due Date</label>
+            <input class="input" id="dueDate" data-testid="due-date" type="date" />
+          </div>
+        </div>
+
+        <div class="field full" style="margin-top:10px;">
+          <label for="paymentNotes">Payment Notes &amp; Terms</label>
+          <textarea class="textarea" id="paymentNotes" data-testid="payment-notes" rows="2"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Print-Ready Preview Sheet -->
+    <section class="preview-col" aria-label="Live Invoice Preview">
+      <div class="preview-chrome">
+        <span class="preview-badge">Live PDF Preview · No Watermark</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn" id="downloadHtmlBtn" data-testid="download-html">Download HTML</button>
+          <button type="button" class="btn btn-emerald" id="previewPrintBtn">Print / Save PDF</button>
+        </div>
+      </div>
+      <div class="invoice-sheet" id="livePreviewSheet" data-testid="live-preview"></div>
+    </section>
+  </main>
+
+  <!-- Crisp In-App PDF Preview Modal -->
+  <div class="modal-backdrop" id="pdfModal" data-testid="pdf-modal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-dialog">
+      <div class="modal-bar">
+        <div class="modal-title" id="modalHeading">
+          PDF Ready
+          <span class="zero-wm">0 Watermarks</span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-emerald" id="modalPrintBtn" data-testid="modal-print">Print / Save PDF</button>
+          <button type="button" class="btn" id="modalDownloadBtn" data-testid="modal-download">Save HTML</button>
+          <button type="button" class="btn" id="closeModalBtn" data-testid="close-modal">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="invoice-sheet" id="modalPreviewSheet" data-testid="modal-preview-sheet"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Target -->
+  <div id="printOnlyRoot"></div>
+
+  <!-- Visual Confirmation Toast -->
+  <div class="toast" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "free_invoice_pdf_v1";
+
+      const CURRENCIES = {
+        USD: { symbol: "$", decimals: 2, locale: "en-US" },
+        EUR: { symbol: "€", decimals: 2, locale: "en-US" },
+        GBP: { symbol: "£", decimals: 2, locale: "en-US" },
+        CAD: { symbol: "C$", decimals: 2, locale: "en-US" },
+        MXN: { symbol: "MX$", decimals: 2, locale: "en-US" },
+        JPY: { symbol: "¥", decimals: 0, locale: "en-US" }
+      };
+
+      function getSampleState() {
+        return {
+          fromName: "Maya Lin Studio",
+          fromEmail: "maya@lincreative.co",
+          clientName: "Northstar Labs Inc.",
+          clientEmail: "ap@northstarlabs.io",
+          invoiceNumber: "INV-2026-042",
+          issueDate: "2026-12-21",
+          dueDate: "2027-01-04",
+          paymentNotes: "Pay via ACH or wire within 14 days. Thank you for partnering with Maya Lin Studio!",
+          currency: "USD",
+          discountRate: 5,
+          taxRate: 8,
+          items: [
+            { id: "item-1", desc: "Brand Identity & Design System", qty: 1, rate: 1800 },
+            { id: "item-2", desc: "Landing Page Frontend Build", qty: 12, rate: 95 }
+          ]
+        };
+      }
+
+      function getEmptyState() {
+        const today = new Date().toISOString().slice(0, 10);
+        return {
+          fromName: "",
+          fromEmail: "",
+          clientName: "",
+          clientEmail: "",
+          invoiceNumber: "INV-001",
+          issueDate: today,
+          dueDate: today,
+          paymentNotes: "",
+          currency: "USD",
+          discountRate: 0,
+          taxRate: 0,
+          items: [{ id: "item-1", desc: "", qty: 1, rate: 0 }]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getSampleState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.items)) return getSampleState();
+          return Object.assign(getSampleState(), parsed);
+        } catch (_err) {
+          return getSampleState();
+        }
+      }
+
+      let state = loadState();
+      let saveTimer = null;
+      let toastTimer = null;
+
+      function formatMoney(amount, currencyCode) {
+        const cfg = CURRENCIES[currencyCode] || CURRENCIES.USD;
+        const safe = Number.isFinite(amount) ? amount : 0;
+        const sign = safe < 0 ? "-" : "";
+        const abs = Math.abs(safe);
+        const formatted = abs.toLocaleString(cfg.locale, {
+          minimumFractionDigits: cfg.decimals,
+          maximumFractionDigits: cfg.decimals
+        });
+        return sign + cfg.symbol + formatted;
+      }
+
+      function roundCur(n, currencyCode) {
+        const cfg = CURRENCIES[currencyCode || state.currency] || CURRENCIES.USD;
+        const factor = Math.pow(10, cfg.decimals);
+        return Math.round((n + Number.EPSILON) * factor) / factor;
+      }
+
+      function clampNonNeg(n) {
+        return Number.isFinite(n) ? Math.max(0, n) : 0;
+      }
+
+      function clampPct(n) {
+        return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
+      }
+
+      function computeTotals() {
+        const cur = state.currency;
+        const subtotal = roundCur(
+          state.items.reduce((acc, it) => {
+            const q = clampNonNeg(Number(it.qty));
+            const r = clampNonNeg(Number(it.rate));
+            return acc + roundCur(q * r, cur);
+          }, 0),
+          cur
+        );
+        const dPct = clampPct(Number(state.discountRate));
+        const tPct = clampPct(Number(state.taxRate));
+        const discountAmount = roundCur(subtotal * (dPct / 100), cur);
+        const taxable = Math.max(0, roundCur(subtotal - discountAmount, cur));
+        const taxAmount = roundCur(taxable * (tPct / 100), cur);
+        const grandTotal = roundCur(taxable + taxAmount, cur);
+        return { subtotal, dPct, discountAmount, tPct, taxAmount, grandTotal };
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg, onUndo) {
+        const el = document.getElementById("toastBanner");
+        el.innerHTML = "";
+        const txt = document.createElement("span");
+        txt.textContent = msg;
+        el.appendChild(txt);
+        if (typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.textContent = "Undo";
+          btn.addEventListener("click", () => {
+            clearTimeout(toastTimer);
+            el.classList.remove("show");
+            onUndo();
+          });
+          el.appendChild(btn);
+        }
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), typeof onUndo === "function" ? 6000 : 2600);
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Ignore storage quota issues in restricted modes
+        }
+        const pill = document.getElementById("saveStatus");
+        const txt = document.getElementById("saveStatusText");
+        pill.classList.add("saving");
+        txt.textContent = "Saved locally";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => pill.classList.remove("saving"), 420);
+      }
+
+      function flashGrandTotal() {
+        const el = document.getElementById("grandTotalVal");
+        el.classList.remove("flash");
+        void el.offsetWidth;
+        el.classList.add("flash");
+        setTimeout(() => el.classList.remove("flash"), 360);
+      }
+
+      function buildInvoiceSheetHtml(totals) {
+        const cur = state.currency;
+        const rowsHtml = state.items
+          .map((it) => {
+            const q = clampNonNeg(Number(it.qty));
+            const r = clampNonNeg(Number(it.rate));
+            const lineTotal = roundCur(q * r, cur);
+            return `
+              <tr>
+                <td>${escapeHtml(it.desc || "Untitled service")}</td>
+                <td class="num">${q}</td>
+                <td class="num">${formatMoney(r, cur)}</td>
+                <td class="num"><strong>${formatMoney(lineTotal, cur)}</strong></td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="inv-head">
+            <div>
+              <div class="inv-title">INVOICE</div>
+              <div class="inv-number">${escapeHtml(state.invoiceNumber || "INV-001")}</div>
+            </div>
+            <div class="inv-dates">
+              <div>Issued: <strong>${escapeHtml(state.issueDate || "—")}</strong></div>
+              <div>Due: <strong>${escapeHtml(state.dueDate || "—")}</strong></div>
+              <div>Currency: <strong>${escapeHtml(cur)}</strong></div>
+            </div>
+          </div>
+
+          <div class="inv-parties">
+            <div class="party-box">
+              <div class="party-k">From</div>
+              <div class="party-name">${escapeHtml(state.fromName || "Your Name / Studio")}</div>
+              <div class="party-email">${escapeHtml(state.fromEmail || "")}</div>
+            </div>
+            <div class="party-box">
+              <div class="party-k">Bill To</div>
+              <div class="party-name">${escapeHtml(state.clientName || "Client Name")}</div>
+              <div class="party-email">${escapeHtml(state.clientEmail || "")}</div>
+            </div>
+          </div>
+
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th class="num">Qty</th>
+                <th class="num">Rate</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || '<tr><td colspan="4" style="color:#64748b;text-align:center;">No line items yet</td></tr>'}
+            </tbody>
+          </table>
+
+          <div class="inv-summary">
+            <div class="inv-sum-row">
+              <span>Subtotal</span>
+              <span>${formatMoney(totals.subtotal, cur)}</span>
+            </div>
+            ${
+              totals.dPct > 0
+                ? `<div class="inv-sum-row"><span>Discount (${totals.dPct}%)</span><span>-${formatMoney(totals.discountAmount, cur)}</span></div>`
+                : ""
+            }
+            ${
+              totals.tPct > 0
+                ? `<div class="inv-sum-row"><span>Tax (${totals.tPct}%)</span><span>${formatMoney(totals.taxAmount, cur)}</span></div>`
+                : ""
+            }
+            <div class="inv-sum-row total">
+              <span>Total Due</span>
+              <span>${formatMoney(totals.grandTotal, cur)}</span>
+            </div>
+          </div>
+
+          ${
+            state.paymentNotes
+              ? `<div class="inv-notes"><strong>Payment Notes</strong>${escapeHtml(state.paymentNotes)}</div>`
+              : ""
+          }
+        `;
+      }
+
+      function renderTotalsAndPreviews(shouldFlash) {
+        const totals = computeTotals();
+        const cur = state.currency;
+
+        document.getElementById("grandTotalVal").textContent = formatMoney(totals.grandTotal, cur);
+        document.getElementById("bannerSub").textContent = formatMoney(totals.subtotal, cur);
+        document.getElementById("bannerTax").textContent = formatMoney(totals.taxAmount, cur);
+
+        document.getElementById("subtotalVal").textContent = formatMoney(totals.subtotal, cur);
+        document.getElementById("discountLabel").textContent = `Discount (${totals.dPct}%)`;
+        document.getElementById("discountVal").textContent =
+          totals.discountAmount > 0 ? "-" + formatMoney(totals.discountAmount, cur) : formatMoney(0, cur);
+        document.getElementById("taxLabel").textContent = `Tax (${totals.tPct}%)`;
+        document.getElementById("taxVal").textContent = formatMoney(totals.taxAmount, cur);
+        document.getElementById("breakdownGrandVal").textContent = formatMoney(totals.grandTotal, cur);
+
+        document.getElementById("itemCountBadge").textContent =
+          state.items.length === 1 ? "1 item" : `${state.items.length} items`;
+
+        const sheetHtml = buildInvoiceSheetHtml(totals);
+        document.getElementById("livePreviewSheet").innerHTML = sheetHtml;
+        document.getElementById("modalPreviewSheet").innerHTML = sheetHtml;
+        document.getElementById("printOnlyRoot").innerHTML = `<div class="invoice-sheet">${sheetHtml}</div>`;
+
+        if (shouldFlash) flashGrandTotal();
+      }
+
+      function renderLineItems(highlightIndex) {
+        const list = document.getElementById("itemsList");
+        list.innerHTML = "";
+        state.items.forEach((item, idx) => {
+          const lineTotal = roundCur(clampNonNeg(Number(item.qty)) * clampNonNeg(Number(item.rate)), state.currency);
+          const row = document.createElement("div");
+          row.className = "item-row" + (highlightIndex === idx ? " highlight" : "");
+          row.dataset.index = String(idx);
+          row.dataset.testid = `item-row-${idx}`;
+          row.innerHTML = `
+            <div class="item-col desc-col">
+              <label for="itemDesc_${idx}">Description</label>
+              <input id="itemDesc_${idx}" data-testid="item-desc-${idx}" class="item-desc" type="text" placeholder="Service or deliverable" value="${escapeHtml(item.desc)}" />
+            </div>
+            <div class="item-col">
+              <label for="itemQty_${idx}">Qty</label>
+              <input id="itemQty_${idx}" data-testid="item-qty-${idx}" class="item-qty item-num" type="number" min="0" step="0.5" value="${item.qty}" />
+            </div>
+            <div class="item-col">
+              <label for="itemRate_${idx}">Rate</label>
+              <input id="itemRate_${idx}" data-testid="item-rate-${idx}" class="item-rate item-num" type="number" min="0" step="1" value="${item.rate}" />
+            </div>
+            <div class="item-end">
+              <span class="item-total" id="itemTotal_${idx}" data-testid="item-total-${idx}">${formatMoney(lineTotal, state.currency)}</span>
+              <button type="button" class="btn-remove-item" data-testid="remove-item-${idx}" title="Remove item" aria-label="Remove item ${idx + 1}">×</button>
+            </div>
+          `;
+
+          const descEl = row.querySelector(".item-desc");
+          const qtyEl = row.querySelector(".item-qty");
+          const rateEl = row.querySelector(".item-rate");
+          const totalEl = row.querySelector(".item-total");
+          const removeBtn = row.querySelector(".btn-remove-item");
+
+          const onItemEdit = () => {
+            state.items[idx].desc = descEl.value;
+            const rawQty = parseFloat(qtyEl.value);
+            const rawRate = parseFloat(rateEl.value);
+            const clampedQty = clampNonNeg(rawQty);
+            const clampedRate = clampNonNeg(rawRate);
+            if (Number.isFinite(rawQty) && rawQty < 0) qtyEl.value = "0";
+            if (Number.isFinite(rawRate) && rawRate < 0) rateEl.value = "0";
+            state.items[idx].qty = clampedQty;
+            state.items[idx].rate = clampedRate;
+            const lt = roundCur(clampedQty * clampedRate, state.currency);
+            totalEl.textContent = formatMoney(lt, state.currency);
+            persistState();
+            renderTotalsAndPreviews(true);
+          };
+
+          descEl.addEventListener("input", onItemEdit);
+          qtyEl.addEventListener("input", onItemEdit);
+          rateEl.addEventListener("input", onItemEdit);
+
+          removeBtn.addEventListener("click", () => {
+            if (state.items.length === 1) {
+              state.items[0] = { id: "item-1", desc: "", qty: 1, rate: 0 };
+            } else {
+              state.items.splice(idx, 1);
+            }
+            persistState();
+            renderLineItems(-1);
+            renderTotalsAndPreviews(true);
+            showToast("Line item removed");
+          });
+
+          list.appendChild(row);
+        });
+      }
+
+      function syncInputsFromState() {
+        document.getElementById("fromName").value = state.fromName;
+        document.getElementById("fromEmail").value = state.fromEmail;
+        document.getElementById("clientName").value = state.clientName;
+        document.getElementById("clientEmail").value = state.clientEmail;
+        document.getElementById("invoiceNumber").value = state.invoiceNumber;
+        document.getElementById("issueDate").value = state.issueDate;
+        document.getElementById("dueDate").value = state.dueDate;
+        document.getElementById("paymentNotes").value = state.paymentNotes;
+        document.getElementById("currencySelect").value = state.currency;
+        document.getElementById("discountRate").value = String(state.discountRate);
+        document.getElementById("taxRate").value = String(state.taxRate);
+      }
+
+      function bindField(id, key, isNumber) {
+        const el = document.getElementById(id);
+        const handler = () => {
+          if (isNumber) {
+            const raw = parseFloat(el.value);
+            const clamped = key === "discountRate" || key === "taxRate" ? clampPct(raw) : clampNonNeg(raw);
+            if (Number.isFinite(raw) && raw !== clamped) {
+              el.value = String(clamped);
+            }
+            state[key] = clamped;
+          } else {
+            state[key] = el.value;
+          }
+          persistState();
+          if (key === "currency") {
+            renderLineItems(-1);
+          }
+          renderTotalsAndPreviews(true);
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+      }
+
+      function openPdfModal() {
+        renderTotalsAndPreviews(false);
+        document.getElementById("pdfModal").classList.add("open");
+      }
+
+      function closePdfModal() {
+        document.getElementById("pdfModal").classList.remove("open");
+      }
+
+      function downloadStandaloneHtml() {
+        const totals = computeTotals();
+        const sheetHtml = buildInvoiceSheetHtml(totals);
+        const docHtml = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>${escapeHtml(state.invoiceNumber || "Invoice")}</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; color: #0f172a; max-width: 760px; margin: 32px auto; padding: 0 20px; }
+  .inv-head { display: flex; justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px; }
+  .inv-title { font-size: 28px; font-weight: 900; }
+  .inv-number { color: #4f46e5; font-weight: 800; font-family: monospace; }
+  .inv-dates { text-align: right; font-size: 13px; color: #475569; line-height: 1.5; }
+  .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .party-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+  .party-k { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 800; margin-bottom: 4px; }
+  .party-name { font-size: 15px; font-weight: 800; color: #0f172a; word-break: break-word; }
+  .party-email { font-size: 13px; color: #475569; word-break: break-word; margin-top: 2px; }
+  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+  .inv-table th, .inv-table td { padding: 10px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  .inv-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .inv-summary { margin-left: auto; width: 260px; }
+  .inv-sum-row { display: flex; justify-content: space-between; padding: 4px 0; font-variant-numeric: tabular-nums; }
+  .inv-sum-row.total { background: #0f172a; color: #fff; padding: 10px 12px; border-radius: 8px; font-weight: 900; margin-top: 6px; }
+  .inv-sum-row.total span:last-child { color: #6ee7b7; }
+  .inv-notes { margin-top: 18px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #475569; white-space: pre-line; word-break: break-word; }
+  .inv-notes strong { display: block; font-size: 11px; text-transform: uppercase; color: #64748b; margin-bottom: 4px; }
+  @media print {
+    @page { size: auto; margin: 14mm; }
+    *, body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { margin: 0; padding: 0; max-width: none; background: #ffffff !important; }
+    .inv-sum-row.total { background: #f1f5f9 !important; color: #0f172a !important; border: 2px solid #0f172a !important; }
+    .inv-sum-row.total span:last-child { color: #0f172a !important; }
+  }
+</style></head><body>${sheetHtml}</body></html>`;
+        const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${(state.invoiceNumber || "invoice").replace(/[^a-zA-Z0-9_-]/g, "_")}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Downloaded clean HTML invoice");
+      }
+
+      function triggerPrint() {
+        renderTotalsAndPreviews(false);
+        showToast("Opening print / Save as PDF dialog...");
+        const origTitle = document.title;
+        const invoiceTitle = (state.invoiceNumber || "Invoice").trim() || "Invoice";
+        let restored = false;
+        const restoreTitle = () => {
+          if (restored) return;
+          restored = true;
+          document.title = origTitle;
+          window.removeEventListener("afterprint", restoreTitle);
+        };
+        window.addEventListener("afterprint", restoreTitle, { once: true });
+        document.title = invoiceTitle;
+        if (typeof window.print === "function") {
+          window.print();
+        }
+        setTimeout(restoreTitle, 1500);
+      }
+
+      // Wire events
+      bindField("fromName", "fromName", false);
+      bindField("fromEmail", "fromEmail", false);
+      bindField("clientName", "clientName", false);
+      bindField("clientEmail", "clientEmail", false);
+      bindField("invoiceNumber", "invoiceNumber", false);
+      bindField("issueDate", "issueDate", false);
+      bindField("dueDate", "dueDate", false);
+      bindField("paymentNotes", "paymentNotes", false);
+      bindField("currencySelect", "currency", false);
+      bindField("discountRate", "discountRate", true);
+      bindField("taxRate", "taxRate", true);
+
+      document.getElementById("addItemBtn").addEventListener("click", () => {
+        const newIdx = state.items.length;
+        state.items.push({
+          id: "item-" + Date.now(),
+          desc: "",
+          qty: 1,
+          rate: 0
+        });
+        persistState();
+        renderLineItems(newIdx);
+        renderTotalsAndPreviews(true);
+        const newInput = document.getElementById(`itemDesc_${newIdx}`);
+        if (newInput) newInput.focus();
+        showToast("Added new line item");
+      });
+
+      const restoreSnapshot = (snapshot) => {
+        state = snapshot;
+        persistState();
+        syncInputsFromState();
+        renderLineItems(-1);
+        renderTotalsAndPreviews(true);
+        showToast("Previous invoice restored");
+      };
+
+      const doReset = () => {
+        const snapshot = JSON.parse(JSON.stringify(state));
+        state = getSampleState();
+        persistState();
+        syncInputsFromState();
+        renderLineItems(-1);
+        renderTotalsAndPreviews(true);
+        showToast("Sample invoice restored", () => restoreSnapshot(snapshot));
+      };
+      const doClear = () => {
+        const snapshot = JSON.parse(JSON.stringify(state));
+        state = getEmptyState();
+        persistState();
+        syncInputsFromState();
+        renderLineItems(-1);
+        renderTotalsAndPreviews(true);
+        showToast("Invoice cleared", () => restoreSnapshot(snapshot));
+      };
+
+      document.getElementById("resetSampleBtn").addEventListener("click", doReset);
+      document.getElementById("mobileResetBtn").addEventListener("click", doReset);
+      document.getElementById("clearBtn").addEventListener("click", doClear);
+      document.getElementById("mobileClearBtn").addEventListener("click", doClear);
+
+      document.getElementById("previewPdfBtn").addEventListener("click", openPdfModal);
+      document.getElementById("closeModalBtn").addEventListener("click", closePdfModal);
+      document.getElementById("pdfModal").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closePdfModal();
+      });
+
+      document.getElementById("printPdfBtn").addEventListener("click", triggerPrint);
+      document.getElementById("previewPrintBtn").addEventListener("click", triggerPrint);
+      document.getElementById("modalPrintBtn").addEventListener("click", triggerPrint);
+
+      document.getElementById("downloadHtmlBtn").addEventListener("click", downloadStandaloneHtml);
+      document.getElementById("modalDownloadBtn").addEventListener("click", downloadStandaloneHtml);
+
+      // Initial render
+      syncInputsFromState();
+      renderLineItems(-1);
+      renderTotalsAndPreviews(false);
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--light" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/free_invoice_pdf/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

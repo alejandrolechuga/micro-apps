@@ -1,0 +1,2889 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Permanent QR Code Generator — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-radial-1: rgba(14, 165, 233, 0.16);
+      --bg-radial-2: rgba(16, 185, 129, 0.12);
+      --panel-bg: rgba(15, 23, 42, 0.86);
+      --panel-inner: rgba(9, 14, 28, 0.82);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.16);
+      --accent-2: #34d399;
+      --card-surface: #ffffff;
+      --card-tint: #f8fafc;
+      --card-ink: #0f172a;
+      --card-accent: #0ea5e9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, var(--bg-radial-1), transparent 44%),
+        radial-gradient(circle at 88% 20%, var(--bg-radial-2), transparent 46%),
+        var(--bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Toast — ALWAYS top: 8px so mobile & capture iframe never collide with bottom-left #actionChip */
+    .toast {
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid var(--accent-2);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 20px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+    .toast-undo-btn {
+      border: 1px solid rgba(52, 211, 153, 0.7);
+      background: rgba(16, 185, 129, 0.25);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .toast-undo-btn:hover {
+      background: rgba(16, 185, 129, 0.45);
+    }
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      flex-shrink: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 22px calc(36px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.16));
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(14, 165, 233, 0.18);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    }
+
+    .btn-reset {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-inner);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-reset:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
+    }
+
+    /* Main 2-column studio grid (Desktop) */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      min-width: 0;
+    }
+
+    /* Mode Switcher */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover {
+      color: #e2e8f0;
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(52, 211, 153, 0.16));
+      border-color: rgba(56, 189, 248, 0.52);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.2);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form grids */
+    .form-section {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .form-section.active {
+      display: flex;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(7, 11, 22, 0.88);
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 0 11px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .field input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Brand styling block */
+    .style-card {
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .palette-btn {
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 11px;
+      padding: 7px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .palette-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(248, 250, 252, 0.45);
+    }
+
+    .palette-btn.active {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+      background: rgba(30, 41, 59, 0.96);
+    }
+
+    .swatch-pair {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .swatch-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .palette-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .style-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-pickers {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .picker-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .picker-chip input[type="color"] {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .module-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(7, 11, 22, 0.9);
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .module-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .module-btn.active {
+      background: #38bdf8;
+      color: #06131f;
+    }
+
+    /* Export Actions */
+    .export-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.75fr 0.75fr;
+      gap: 8px;
+    }
+
+    .btn-export:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .alert-banner.show {
+      display: flex;
+    }
+    .alert-banner.error {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+    }
+    .alert-banner.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+    .btn-fix-contrast {
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      background: rgba(245, 158, 11, 0.28);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-fix-contrast:hover {
+      background: rgba(245, 158, 11, 0.45);
+    }
+    .byte-meter.error {
+      color: #fda4af;
+      font-weight: 800;
+    }
+
+    .btn-export {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      padding: 0 12px;
+    }
+
+    .btn-export:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #34d399);
+      color: #041c24;
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.28);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(148, 163, 184, 0.3);
+      color: #f8fafc;
+    }
+    .btn-secondary:hover {
+      border-color: #38bdf8;
+    }
+
+    /* Preview Column */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .studio-card-stage {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(56, 189, 248, 0.14), transparent 58%),
+        rgba(9, 14, 28, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* The Printable Studio Card */
+    .printable-card {
+      width: 100%;
+      max-width: 392px;
+      border-radius: 22px;
+      background: var(--card-tint);
+      color: var(--card-ink);
+      overflow: hidden;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .card-accent-bar {
+      height: 8px;
+      width: 100%;
+      background: var(--card-accent);
+      transition: background 0.22s ease;
+    }
+
+    .card-body {
+      padding: 20px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      text-align: center;
+    }
+
+    .card-top-meta {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--card-accent) 16%, transparent);
+      color: var(--card-ink);
+    }
+
+    .card-header-label {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--card-ink);
+      word-break: break-word;
+    }
+
+    .qr-frame {
+      background: var(--card-surface);
+      padding: 10px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 0 0 1.5px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 236px;
+      height: 236px;
+      flex-shrink: 0;
+    }
+
+    #qr-svg-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qr-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-details {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+
+    .detail-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.25;
+    }
+
+    .detail-key {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.62;
+      flex-shrink: 0;
+    }
+
+    .detail-val {
+      font-weight: 800;
+      color: var(--card-ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .card-footer-label {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.75;
+      color: var(--card-ink);
+    }
+
+    /* Spec & Payload Strip */
+    .spec-strip {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spec-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .qr-spec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: #bae6fd;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .byte-meter {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .byte-meter.warn {
+      color: #fbbf24;
+    }
+
+    .payload-box {
+      background: rgba(7, 11, 22, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #93c5fd;
+      word-break: break-all;
+      max-height: 78px;
+      overflow-y: auto;
+    }
+
+    /* ==============================================================
+       COMPACT MOBILE & CAPTURE IFRAME LAYOUT (390x844 & 405x462)
+       Keeps LIVE QR CARD + CONTROLS visible together with 0px overflow
+       ============================================================== */
+    @media (max-width: 859px) {
+      .app-shell {
+        padding: 10px 10px 16px;
+        gap: 8px;
+      }
+
+      .topbar {
+        gap: 6px;
+      }
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+      }
+      .brand-icon svg {
+        width: 17px;
+        height: 17px;
+      }
+      .brand-title {
+        font-size: 15px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .pill-badge {
+        padding: 4px 8px;
+        font-size: 9.5px;
+      }
+      .btn-reset {
+        height: 26px;
+        padding: 0 8px;
+        font-size: 10.5px;
+      }
+
+      /* Reorder so Live Card Preview sits at the TOP, right under Mode Tabs or above Controls */
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .preview-panel {
+        order: -1;
+        gap: 6px;
+      }
+
+      .studio-card-stage {
+        padding: 8px;
+        border-radius: 14px;
+        gap: 6px;
+      }
+
+      .printable-card {
+        max-width: 100%;
+        border-radius: 14px;
+      }
+
+      .card-accent-bar {
+        height: 5px;
+      }
+
+      /* Compact horizontal printable card on narrow screens so QR + details + controls ALL fit in 405x462! */
+      .card-body {
+        padding: 9px 10px;
+        display: grid;
+        grid-template-columns: 118px minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        column-gap: 10px;
+        row-gap: 4px;
+        align-items: center;
+        text-align: left;
+      }
+
+      .qr-frame {
+        grid-column: 1;
+        grid-row: 1 / 4;
+        width: 118px;
+        height: 118px;
+        padding: 4px;
+        border-radius: 11px;
+      }
+
+      .card-top-meta {
+        grid-column: 2;
+        grid-row: 1;
+        align-items: flex-start;
+        gap: 2px;
+      }
+
+      .card-mode-pill {
+        font-size: 8.5px;
+        padding: 2px 6px;
+      }
+
+      .card-header-label {
+        font-size: 13.5px;
+        line-height: 1.15;
+      }
+
+      .card-details {
+        grid-column: 2;
+        grid-row: 2;
+        padding: 5px 7px;
+        gap: 2px;
+        border-radius: 8px;
+      }
+
+      .detail-line {
+        font-size: 10.5px;
+        gap: 4px;
+      }
+      .detail-key {
+        font-size: 8.5px;
+      }
+
+      .card-footer-label {
+        grid-column: 2;
+        grid-row: 3;
+        font-size: 9.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .spec-badge-row {
+        gap: 4px;
+      }
+      .qr-spec-badge {
+        padding: 3px 8px;
+        font-size: 9.5px;
+        border-radius: 7px;
+      }
+      .byte-meter {
+        font-size: 9.5px;
+      }
+      .payload-box {
+        display: none;
+      }
+
+      /* Controls panel compact */
+      .panel {
+        padding: 10px;
+        border-radius: 14px;
+        gap: 8px;
+      }
+
+      .mode-tabs {
+        padding: 3px;
+        gap: 4px;
+        border-radius: 11px;
+      }
+      .mode-tab {
+        padding: 6px 4px;
+        font-size: 11.5px;
+        border-radius: 8px;
+        gap: 4px;
+      }
+
+      .section-title {
+        font-size: 9.5px;
+      }
+
+      .form-section {
+        gap: 6px;
+      }
+      .field-row {
+        gap: 6px;
+      }
+      .field {
+        gap: 2px;
+      }
+      .field label {
+        font-size: 10px;
+      }
+      .field input,
+      .field select {
+        height: 31px;
+        font-size: 12px;
+        padding: 0 8px;
+        border-radius: 8px;
+      }
+
+      .style-card {
+        padding: 8px;
+        border-radius: 11px;
+        gap: 7px;
+      }
+
+      .palette-row {
+        gap: 5px;
+      }
+      .palette-btn {
+        padding: 5px 3px;
+        border-radius: 8px;
+        gap: 3px;
+      }
+      .swatch-dot {
+        width: 12px;
+        height: 12px;
+      }
+      .palette-name {
+        font-size: 9px;
+      }
+
+      .style-controls-row {
+        gap: 6px;
+      }
+      .picker-chip {
+        padding: 3px 6px;
+        font-size: 10px;
+        gap: 4px;
+      }
+      .picker-chip input[type="color"] {
+        width: 16px;
+        height: 16px;
+      }
+      .module-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+
+      .export-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .btn-export {
+        height: 38px;
+        font-size: 11.5px;
+        padding: 0 8px;
+        border-radius: 9px;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+      .field input:not([type="color"]),
+      .field select {
+        font-size: 16px !important;
+        height: 38px;
+      }
+    }
+
+    /* Clean Print Stylesheet — Prints ONLY the Branded Studio Card */
+    @media print {
+      @page {
+        margin: 14mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .topbar,
+      .controls-panel,
+      .spec-strip,
+      .toast {
+        display: none !important;
+      }
+      .app-shell,
+      .workspace,
+      .preview-panel,
+      .studio-card-stage {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .printable-card {
+        margin: 0 auto !important;
+        max-width: 420px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .card-body {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        padding: 24px !important;
+        gap: 14px !important;
+      }
+      .qr-frame {
+        width: 240px !important;
+        height: 240px !important;
+        padding: 10px !important;
+      }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Pure offline ISO/IEC 18004 QR code encoder (Reed-Solomon ECC-M) for permanent Wi-Fi cards, contact vCards, and URLs with custom palettes and SVG/PNG export. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/qr_vcard_studio/" />
+<meta property="og:title" content="Free Permanent QR Code Generator — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Pure offline ISO/IEC 18004 QR code encoder (Reed-Solomon ECC-M) for permanent Wi-Fi cards, contact vCards, and URLs with custom palettes and SVG/PNG export. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/qr_vcard_studio/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Permanent QR Code Generator — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Pure offline ISO/IEC 18004 QR code encoder (Reed-Solomon ECC-M) for permanent Wi-Fi cards, contact vCards, and URLs with custom palettes and SVG/PNG export. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Permanent QR Code Generator","description":"Pure offline ISO/IEC 18004 QR code encoder (Reed-Solomon ECC-M) for permanent Wi-Fi cards, contact vCards, and URLs with custom palettes and SVG/PNG export. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/qr_vcard_studio/","applicationCategory":"DesignApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <div id="toast" data-testid="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text">Saved!</span>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="7" height="7" rx="1.6" stroke="#38bdf8" stroke-width="2.1"/>
+            <rect x="5.5" y="5.5" width="2" height="2" fill="#38bdf8"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.6" stroke="#34d399" stroke-width="2.1"/>
+            <rect x="16.5" y="5.5" width="2" height="2" fill="#34d399"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.6" stroke="#38bdf8" stroke-width="2.1"/>
+            <rect x="5.5" y="16.5" width="2" height="2" fill="#38bdf8"/>
+            <rect x="14" y="14" width="3" height="3" rx="0.6" fill="#f8fafc"/>
+            <rect x="18" y="18" width="3" height="3" rx="0.6" fill="#34d399"/>
+            <rect x="14" y="18.5" width="2.5" height="2.5" rx="0.5" fill="#94a3b8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Free Permanent QR Code Generator</h1>
+          <div class="brand-sub">QRCard Studio · Static Branded Wi-Fi, vCard &amp; URL QR · Zero Expiry</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="pill-badge"><span class="pill-dot"></span>Static · Never Expires</span>
+        <button type="button" id="btn-reset" class="btn-reset" data-testid="btn-reset">Reset</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT / CONTROLS COLUMN -->
+      <section class="panel controls-panel" aria-label="QR Card Controls">
+        <div class="mode-tabs" role="tablist" aria-label="QR Payload Mode">
+          <button type="button" class="mode-tab active" id="tab-wifi" data-mode="wifi" data-testid="mode-wifi" role="tab" aria-selected="true">
+            <span>📶</span><span>Wi-Fi Card</span>
+          </button>
+          <button type="button" class="mode-tab" id="tab-vcard" data-mode="vcard" data-testid="mode-vcard" role="tab" aria-selected="false">
+            <span>🪪</span><span>vCard</span>
+          </button>
+          <button type="button" class="mode-tab" id="tab-url" data-mode="url" data-testid="mode-url" role="tab" aria-selected="false">
+            <span>🔗</span><span>Direct URL</span>
+          </button>
+        </div>
+
+        <!-- MODE 1: WI-FI -->
+        <div class="form-section active" id="form-wifi" data-testid="form-wifi">
+          <div class="field-row">
+            <div class="field">
+              <label for="wifi-ssid">Network Name (SSID)</label>
+              <input id="wifi-ssid" data-testid="wifi-ssid" type="text" maxlength="64" placeholder="Guest_WiFi_5G" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="wifi-pass">Password</label>
+              <input id="wifi-pass" data-testid="wifi-pass" type="text" maxlength="64" placeholder="Enter password" autocomplete="off" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="wifi-sec">Security</label>
+            <select id="wifi-sec" data-testid="wifi-sec">
+              <option value="WPA">WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP (Legacy)</option>
+              <option value="nopass">Open (No Password)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MODE 2: VCARD -->
+        <div class="form-section" id="form-vcard" data-testid="form-vcard">
+          <div class="field-row">
+            <div class="field">
+              <label for="vc-name">Full Name</label>
+              <input id="vc-name" data-testid="vc-name" type="text" maxlength="48" placeholder="Maya Chen" />
+            </div>
+            <div class="field">
+              <label for="vc-role">Role / Company</label>
+              <input id="vc-role" data-testid="vc-role" type="text" maxlength="54" placeholder="Designer · Studio Arc" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="vc-phone">Phone</label>
+              <input id="vc-phone" data-testid="vc-phone" type="tel" maxlength="28" placeholder="+1 415 555 0194" />
+            </div>
+            <div class="field">
+              <label for="vc-email">Email</label>
+              <input id="vc-email" data-testid="vc-email" type="email" maxlength="56" placeholder="maya@studioarc.co" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="vc-url">Website</label>
+            <input id="vc-url" data-testid="vc-url" type="url" maxlength="72" placeholder="https://studioarc.co" />
+          </div>
+        </div>
+
+        <!-- MODE 3: URL -->
+        <div class="form-section" id="form-url" data-testid="form-url">
+          <div class="field-row">
+            <div class="field">
+              <label for="url-title">Link Card Title</label>
+              <input id="url-title" data-testid="url-title" type="text" maxlength="48" placeholder="Portfolio &amp; Free Tools" />
+            </div>
+            <div class="field">
+              <label for="url-link">Destination URL</label>
+              <input id="url-link" data-testid="url-link" type="url" maxlength="160" placeholder="https://example.com" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BRAND STYLING -->
+        <div class="style-card">
+          <div class="section-title">
+            <span>Brand Palette &amp; QR Modules</span>
+            <span id="active-palette-label" style="color:#38bdf8;">Midnight Ink</span>
+          </div>
+
+          <div class="palette-row" role="group" aria-label="Color Palettes">
+            <button type="button" class="palette-btn active" data-palette="midnight" data-testid="palette-midnight" title="Midnight Ink">
+              <span class="swatch-pair">
+                <span class="swatch-dot" style="background:#0f172a"></span>
+                <span class="swatch-dot" style="background:#0ea5e9"></span>
+              </span>
+              <span class="palette-name">Midnight</span>
+            </button>
+            <button type="button" class="palette-btn" data-palette="emerald" data-testid="palette-emerald" title="Forest Emerald">
+              <span class="swatch-pair">
+                <span class="swatch-dot" style="background:#064e3b"></span>
+                <span class="swatch-dot" style="background:#10b981"></span>
+              </span>
+              <span class="palette-name">Emerald</span>
+            </button>
+            <button type="button" class="palette-btn" data-palette="indigo" data-testid="palette-indigo" title="Royal Indigo">
+              <span class="swatch-pair">
+                <span class="swatch-dot" style="background:#1e1b4b"></span>
+                <span class="swatch-dot" style="background:#6366f1"></span>
+              </span>
+              <span class="palette-name">Indigo</span>
+            </button>
+            <button type="button" class="palette-btn" data-palette="coral" data-testid="palette-coral" title="Sunset Coral">
+              <span class="swatch-pair">
+                <span class="swatch-dot" style="background:#7c2d12"></span>
+                <span class="swatch-dot" style="background:#f97316"></span>
+              </span>
+              <span class="palette-name">Coral</span>
+            </button>
+            <button type="button" class="palette-btn" data-palette="gold" data-testid="palette-gold" title="Slate Gold">
+              <span class="swatch-pair">
+                <span class="swatch-dot" style="background:#1c1917"></span>
+                <span class="swatch-dot" style="background:#d97706"></span>
+              </span>
+              <span class="palette-name">Gold</span>
+            </button>
+          </div>
+
+          <div class="style-controls-row">
+            <div class="color-pickers">
+              <label class="picker-chip">
+                <input type="color" id="color-fg" data-testid="color-fg" value="#0f172a" />
+                <span>Ink</span>
+              </label>
+              <label class="picker-chip">
+                <input type="color" id="color-bg" data-testid="color-bg" value="#ffffff" />
+                <span>Paper</span>
+              </label>
+            </div>
+
+            <div class="module-toggle" role="group" aria-label="Module Style">
+              <button type="button" class="module-btn active" id="style-square" data-style="square" data-testid="style-square">Square</button>
+              <button type="button" class="module-btn" id="style-rounded" data-style="rounded" data-testid="style-rounded">Rounded</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="card-header">Card Header (this tab)</label>
+              <input id="card-header" data-testid="card-header" type="text" maxlength="44" placeholder="Auto title for active tab" />
+            </div>
+            <div class="field">
+              <label for="card-footer">Card Footer Label</label>
+              <input id="card-footer" data-testid="card-footer" type="text" maxlength="56" placeholder="Point camera to connect instantly" />
+            </div>
+          </div>
+        </div>
+
+        <div id="capacity-error-banner" data-testid="capacity-error-banner" class="alert-banner error" role="alert"></div>
+        <div id="contrast-warning-banner" data-testid="contrast-warning-banner" class="alert-banner warn" role="status"></div>
+
+        <!-- 1-TAP EXPORTS -->
+        <div class="export-row">
+          <button type="button" class="btn-export btn-primary" id="btn-download-png" data-testid="btn-download-png">
+            <span>⬇</span><span>Card PNG</span>
+          </button>
+          <button type="button" class="btn-export btn-secondary" id="btn-download-raw-png" data-testid="btn-download-raw-png">
+            <span>▣</span><span>Raw QR PNG</span>
+          </button>
+          <button type="button" class="btn-export btn-secondary" id="btn-download-svg" data-testid="btn-download-svg">
+            <span>◈</span><span>SVG</span>
+          </button>
+          <button type="button" class="btn-export btn-secondary" id="btn-print" data-testid="btn-print">
+            <span>🖨</span><span>Print</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT / LIVE PRINTABLE CARD PREVIEW COLUMN -->
+      <section class="preview-panel" aria-label="Live Printable Card Preview">
+        <div class="studio-card-stage">
+          <article class="printable-card" id="printable-card" data-testid="printable-card">
+            <div class="card-accent-bar" id="card-accent-bar"></div>
+            <div class="card-body">
+              <div class="card-top-meta">
+                <span class="card-mode-pill" id="preview-mode-pill" data-testid="preview-mode-pill">WI-FI ACCESS CARD</span>
+                <h2 class="card-header-label" id="preview-header" data-testid="preview-header">Guest Wi-Fi Access</h2>
+              </div>
+
+              <div class="qr-frame" id="qr-frame">
+                <div id="qr-svg-wrap" data-testid="qr-svg-wrap" aria-label="Live Scannable QR Code"></div>
+              </div>
+
+              <div class="card-details" id="preview-details" data-testid="preview-details"></div>
+
+              <div class="card-footer-label" id="preview-footer" data-testid="preview-footer">Point camera to connect instantly</div>
+            </div>
+          </article>
+
+          <div class="spec-strip">
+            <div class="spec-badge-row">
+              <span class="qr-spec-badge" id="qr-spec-badge" data-testid="qr-spec-badge">QR v3 · 29×29 · ECC-M · Never Expires</span>
+              <span class="byte-meter" id="byte-meter" data-testid="byte-meter">0 / 213 bytes</span>
+            </div>
+            <div class="payload-box" id="payload-preview" data-testid="payload-preview"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+         100% REAL PURE-JS ISO/IEC 18004 QR CODE ENCODER
+         Versions 1–10 · Byte Mode (0100) · Reed-Solomon ECC Level M
+         Includes: Finder Patterns, Separators, Alignment Patterns, Timing Patterns,
+         Dark Module, BCH(15,5) Format Info, BCH(18,6) Version Info (V7–V10),
+         GF(256) Reed-Solomon Interleaving, Zigzag Placement, and Optimal Masking.
+         ========================================================================= */
+
+      // GF(256) log / antilog tables with primitive polynomial 0x11D (x^8 + x^4 + x^3 + x^2 + 1)
+      const GF_EXP = new Uint8Array(512);
+      const GF_LOG = new Uint8Array(256);
+      (function initGF() {
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          GF_EXP[i] = x;
+          GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) {
+          GF_EXP[i] = GF_EXP[i - 255];
+        }
+      })();
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+      }
+
+      const rsGenCache = new Map();
+      function rsGeneratorPoly(degree) {
+        if (rsGenCache.has(degree)) return rsGenCache.get(degree);
+        let poly = new Uint8Array([1]);
+        for (let i = 0; i < degree; i++) {
+          const next = new Uint8Array(poly.length + 1);
+          const root = GF_EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], root);
+          }
+          poly = next;
+        }
+        rsGenCache.set(degree, poly);
+        return poly;
+      }
+
+      function rsComputeRemainder(data, ecCount) {
+        const gen = rsGeneratorPoly(ecCount);
+        const rem = new Uint8Array(ecCount);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          rem.copyWithin(0, 1);
+          rem[ecCount - 1] = 0;
+          if (factor !== 0) {
+            for (let j = 0; j < ecCount; j++) {
+              rem[j] ^= gfMul(gen[j + 1], factor);
+            }
+          }
+        }
+        return rem;
+      }
+
+      // ISO/IEC 18004 Table 9 — ECC Level M block parameters for Versions 1..10
+      // Each entry: { ver, totalData, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data, align }
+      const QR_VERSIONS_M = [
+        null,
+        { ver: 1,  totalData: 16,  ecPerBlock: 10, g1Blocks: 1, g1Data: 16, g2Blocks: 0, g2Data: 0,  align: [] },
+        { ver: 2,  totalData: 28,  ecPerBlock: 16, g1Blocks: 1, g1Data: 28, g2Blocks: 0, g2Data: 0,  align: [6, 18] },
+        { ver: 3,  totalData: 44,  ecPerBlock: 26, g1Blocks: 1, g1Data: 44, g2Blocks: 0, g2Data: 0,  align: [6, 22] },
+        { ver: 4,  totalData: 64,  ecPerBlock: 18, g1Blocks: 2, g1Data: 32, g2Blocks: 0, g2Data: 0,  align: [6, 26] },
+        { ver: 5,  totalData: 86,  ecPerBlock: 24, g1Blocks: 2, g1Data: 43, g2Blocks: 0, g2Data: 0,  align: [6, 30] },
+        { ver: 6,  totalData: 108, ecPerBlock: 16, g1Blocks: 4, g1Data: 27, g2Blocks: 0, g2Data: 0,  align: [6, 34] },
+        { ver: 7,  totalData: 124, ecPerBlock: 18, g1Blocks: 4, g1Data: 31, g2Blocks: 0, g2Data: 0,  align: [6, 22, 38] },
+        { ver: 8,  totalData: 154, ecPerBlock: 22, g1Blocks: 2, g1Data: 38, g2Blocks: 2, g2Data: 39, align: [6, 24, 42] },
+        { ver: 9,  totalData: 182, ecPerBlock: 22, g1Blocks: 3, g1Data: 36, g2Blocks: 2, g2Data: 37, align: [6, 26, 46] },
+        { ver: 10, totalData: 216, ecPerBlock: 26, g1Blocks: 4, g1Data: 43, g2Blocks: 1, g2Data: 44, align: [6, 28, 50] },
+      ];
+
+      const MAX_BYTES_V10_M = 213;
+      // ISO/IEC 18004 Table 9 — Version 10 ECC Level L fallback (up to 271 bytes)
+      const QR_V10_L = {
+        ver: 10,
+        ecc: "L",
+        totalData: 274,
+        ecPerBlock: 18,
+        g1Blocks: 2,
+        g1Data: 68,
+        g2Blocks: 2,
+        g2Data: 69,
+        align: [6, 28, 50],
+      };
+      const MAX_BYTES_V10_L = 271;
+
+      function chooseVersion(byteLen) {
+        for (let v = 1; v <= 10; v++) {
+          const spec = QR_VERSIONS_M[v];
+          const countBits = v <= 9 ? 8 : 16;
+          const capacityBits = spec.totalData * 8;
+          const neededBits = 4 + countBits + byteLen * 8;
+          if (neededBits <= capacityBits) return { ...spec, ecc: "M" };
+        }
+        // Automatic ECC-L fallback on Version 10 for longer vCards / URLs (214..271 bytes)
+        const neededL = 4 + 16 + byteLen * 8;
+        if (neededL <= QR_V10_L.totalData * 8) {
+          return QR_V10_L;
+        }
+        return null;
+      }
+
+      function buildCodewords(bytes, spec) {
+        const countBits = spec.ver <= 9 ? 8 : 16;
+        const capacityBits = spec.totalData * 8;
+        const bits = [];
+
+        function pushBits(val, len) {
+          for (let i = len - 1; i >= 0; i--) {
+            bits.push((val >>> i) & 1);
+          }
+        }
+
+        // Byte mode indicator (0100)
+        pushBits(0b0100, 4);
+        // Byte count indicator
+        pushBits(bytes.length, countBits);
+        // Payload bytes
+        for (let i = 0; i < bytes.length; i++) {
+          pushBits(bytes[i], 8);
+        }
+        // Terminator (up to 4 zero bits)
+        const termLen = Math.min(4, capacityBits - bits.length);
+        pushBits(0, termLen);
+        // Pad to byte boundary
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCodewords = new Uint8Array(spec.totalData);
+        let cwIdx = 0;
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataCodewords[cwIdx++] = b;
+        }
+        // Pad codewords 0xEC, 0x11 alternating
+        const padBytes = [0xec, 0x11];
+        let p = 0;
+        while (cwIdx < spec.totalData) {
+          dataCodewords[cwIdx++] = padBytes[p++ & 1];
+        }
+
+        // Split into Reed-Solomon blocks & compute EC codewords
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (let b = 0; b < spec.g1Blocks; b++) {
+          const block = dataCodewords.slice(offset, offset + spec.g1Data);
+          offset += spec.g1Data;
+          dataBlocks.push(block);
+          ecBlocks.push(rsComputeRemainder(block, spec.ecPerBlock));
+        }
+        for (let b = 0; b < spec.g2Blocks; b++) {
+          const block = dataCodewords.slice(offset, offset + spec.g2Data);
+          offset += spec.g2Data;
+          dataBlocks.push(block);
+          ecBlocks.push(rsComputeRemainder(block, spec.ecPerBlock));
+        }
+
+        // Interleave data codewords, then EC codewords
+        const finalCodewords = [];
+        const maxDataLen = Math.max(spec.g1Data, spec.g2Data);
+        for (let i = 0; i < maxDataLen; i++) {
+          for (let b = 0; b < dataBlocks.length; b++) {
+            if (i < dataBlocks[b].length) finalCodewords.push(dataBlocks[b][i]);
+          }
+        }
+        for (let i = 0; i < spec.ecPerBlock; i++) {
+          for (let b = 0; b < ecBlocks.length; b++) {
+            finalCodewords.push(ecBlocks[b][i]);
+          }
+        }
+        return new Uint8Array(finalCodewords);
+      }
+
+      // BCH(15,5) format bits for ECC Level (M=00, L=01) + mask (0..7) XOR 0x5412
+      function calcFormatBits(eccLevel, mask) {
+        const ecIndicator = eccLevel === "L" ? 1 : 0;
+        const data = (ecIndicator << 3) | (mask & 7);
+        let rem = data;
+        for (let i = 0; i < 10; i++) {
+          rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        }
+        return ((data << 10) | rem) ^ 0x5412;
+      }
+
+      // BCH(18,6) version information for Versions 7..10
+      function calcVersionBits(ver) {
+        let rem = ver;
+        for (let i = 0; i < 12; i++) {
+          rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+        }
+        return (ver << 12) | rem;
+      }
+
+      function maskPredicate(mask, r, c) {
+        switch (mask) {
+          case 0: return ((r + c) & 1) === 0;
+          case 1: return (r & 1) === 0;
+          case 2: return (c % 3) === 0;
+          case 3: return ((r + c) % 3) === 0;
+          case 4: return (((r >> 1) + Math.floor(c / 3)) & 1) === 0;
+          case 5: return (((r * c) & 1) + ((r * c) % 3)) === 0;
+          case 6: return ((((r * c) & 1) + ((r * c) % 3)) & 1) === 0;
+          case 7: return ((((r + c) & 1) + ((r * c) % 3)) & 1) === 0;
+          default: return false;
+        }
+      }
+
+      function computePenalty(grid, size) {
+        let penalty = 0;
+
+        // N1: 5+ consecutive same-color modules in row/col
+        for (let r = 0; r < size; r++) {
+          let runColor = grid[r][0];
+          let runLen = 1;
+          for (let c = 1; c < size; c++) {
+            if (grid[r][c] === runColor) {
+              runLen++;
+            } else {
+              if (runLen >= 5) penalty += 3 + (runLen - 5);
+              runColor = grid[r][c];
+              runLen = 1;
+            }
+          }
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+        }
+        for (let c = 0; c < size; c++) {
+          let runColor = grid[0][c];
+          let runLen = 1;
+          for (let r = 1; r < size; r++) {
+            if (grid[r][c] === runColor) {
+              runLen++;
+            } else {
+              if (runLen >= 5) penalty += 3 + (runLen - 5);
+              runColor = grid[r][c];
+              runLen = 1;
+            }
+          }
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+        }
+
+        // N2: 2x2 blocks of same color
+        for (let r = 0; r < size - 1; r++) {
+          for (let c = 0; c < size - 1; c++) {
+            const v = grid[r][c];
+            if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) {
+              penalty += 3;
+            }
+          }
+        }
+
+        // N3: Finder-like 1:1:3:1:1 patterns with 4-module light quiet prefix/suffix
+        const patA = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+        const patB = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c <= size - 11; c++) {
+            let mA = true, mB = true;
+            for (let k = 0; k < 11; k++) {
+              const v = grid[r][c + k];
+              if (v !== patA[k]) mA = false;
+              if (v !== patB[k]) mB = false;
+              if (!mA && !mB) break;
+            }
+            if (mA || mB) penalty += 40;
+          }
+        }
+        for (let c = 0; c < size; c++) {
+          for (let r = 0; r <= size - 11; r++) {
+            let mA = true, mB = true;
+            for (let k = 0; k < 11; k++) {
+              const v = grid[r + k][c];
+              if (v !== patA[k]) mA = false;
+              if (v !== patB[k]) mB = false;
+              if (!mA && !mB) break;
+            }
+            if (mA || mB) penalty += 40;
+          }
+        }
+
+        // N4: Dark module ratio balance
+        let dark = 0;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c]) dark++;
+          }
+        }
+        const total = size * size;
+        const pct = (dark * 100) / total;
+        const k = Math.floor(Math.abs(pct - 50) / 5);
+        penalty += k * 10;
+
+        return penalty;
+      }
+
+      function encodeQR(text) {
+        const encoder = new TextEncoder();
+        const rawBytes = encoder.encode(text || " ");
+        const byteLen = rawBytes.length;
+        const spec = chooseVersion(byteLen);
+        if (!spec) {
+          return {
+            version: 10,
+            ecc: "L",
+            size: 57,
+            mask: 0,
+            byteLen,
+            maxBytes: MAX_BYTES_V10_L,
+            overflow: true,
+            matrix: null,
+          };
+        }
+        const bytes = rawBytes;
+        const size = 17 + 4 * spec.ver;
+        const codewords = buildCodewords(bytes, spec);
+
+        // Base grid & function-module mask
+        const base = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        function setFunc(r, c, dark) {
+          if (r < 0 || r >= size || c < 0 || c >= size) return;
+          base[r][c] = dark ? 1 : 0;
+          isFunc[r][c] = 1;
+        }
+
+        // 1. Finder patterns (7x7) + 1-module white separators
+        function drawFinder(top, left) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = top + dr;
+              const c = left + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              let dark = false;
+              if (inBox) {
+                const dist = Math.max(Math.abs(dr - 3), Math.abs(dc - 3));
+                dark = dist !== 2;
+              }
+              setFunc(r, c, dark);
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // 2. Timing patterns (row 6 and col 6)
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, (i & 1) === 0);
+          setFunc(i, 6, (i & 1) === 0);
+        }
+
+        // 3. Alignment patterns (5x5)
+        const coords = spec.align;
+        for (let i = 0; i < coords.length; i++) {
+          for (let j = 0; j < coords.length; j++) {
+            const cr = coords[i];
+            const cc = coords[j];
+            // Skip corners overlapping the 3 finder patterns
+            if ((cr === 6 && cc === 6) ||
+                (cr === 6 && cc === size - 7) ||
+                (cr === size - 7 && cc === 6)) {
+              continue;
+            }
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dist = Math.max(Math.abs(dr), Math.abs(dc));
+                setFunc(cr + dr, cc + dc, dist !== 1);
+              }
+            }
+          }
+        }
+
+        // 4. Reserve Format Info areas + Dark Module
+        function writeFormatBits(grid, mask, markFunc) {
+          const bits = calcFormatBits(spec.ecc, mask);
+          const put = (r, c, val) => {
+            grid[r][c] = val;
+            if (markFunc) isFunc[r][c] = 1;
+          };
+          // Bit 14 (MSB) down to Bit 0 (LSB) per ISO/IEC 18004 Fig. 25
+          // Top-left copy
+          const tlCoords = [
+            [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+            [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+          ];
+          for (let i = 0; i < 15; i++) {
+            const bit = (bits >>> (14 - i)) & 1;
+            put(tlCoords[i][0], tlCoords[i][1], bit);
+          }
+          // Bottom-left vertical (bits 14..8)
+          for (let i = 0; i < 7; i++) {
+            const bit = (bits >>> (14 - i)) & 1;
+            put(size - 1 - i, 8, bit);
+          }
+          // Fixed Dark Module at (4*V + 9, 8) === (size - 8, 8)
+          put(size - 8, 8, 1);
+          // Top-right horizontal (bits 7..0)
+          for (let i = 0; i < 8; i++) {
+            const bit = (bits >>> (7 - i)) & 1;
+            put(8, size - 8 + i, bit);
+          }
+        }
+        writeFormatBits(base, 0, true);
+
+        // 5. Version Information blocks (Versions 7..10)
+        if (spec.ver >= 7) {
+          const vBits = calcVersionBits(spec.ver);
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >>> i) & 1;
+            const a = size - 11 + (i % 3);
+            const b = Math.floor(i / 3);
+            setFunc(b, a, bit === 1);
+            setFunc(a, b, bit === 1);
+          }
+        }
+
+        // 6. Place interleaved data + EC bits in standard 2-column upward/downward zigzag
+        let bitIdx = 0;
+        const totalBits = codewords.length * 8;
+        let upward = true;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5; // skip vertical timing column
+          for (let step = 0; step < size; step++) {
+            const r = upward ? size - 1 - step : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = right - dx;
+              if (isFunc[r][c]) continue;
+              let dark = 0;
+              if (bitIdx < totalBits) {
+                dark = (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+              }
+              base[r][c] = dark;
+              bitIdx++;
+            }
+          }
+          upward = !upward;
+        }
+
+        // 7. Evaluate all 8 ISO/IEC 18004 masks and pick the lowest-penalty matrix
+        let bestMask = 0;
+        let bestPenalty = Infinity;
+        let bestGrid = null;
+
+        for (let mask = 0; mask < 8; mask++) {
+          const candidate = Array.from({ length: size }, (_, r) => {
+            const row = new Uint8Array(size);
+            for (let c = 0; c < size; c++) {
+              let v = base[r][c];
+              if (!isFunc[r][c] && maskPredicate(mask, r, c)) v ^= 1;
+              row[c] = v;
+            }
+            return row;
+          });
+          writeFormatBits(candidate, mask, false);
+          const pen = computePenalty(candidate, size);
+          if (pen < bestPenalty) {
+            bestPenalty = pen;
+            bestMask = mask;
+            bestGrid = candidate;
+          }
+        }
+
+        return {
+          version: spec.ver,
+          ecc: spec.ecc,
+          size,
+          mask: bestMask,
+          byteLen: bytes.length,
+          maxBytes: spec.ecc === "L" ? MAX_BYTES_V10_L : MAX_BYTES_V10_M,
+          overflow: false,
+          matrix: bestGrid,
+        };
+      }
+
+      /* =========================================================================
+         APP STATE, PALETTES, PAYLOAD BUILDERS & RENDERING
+         ========================================================================= */
+
+      const STORAGE_KEY = "qrcard_studio_v1";
+
+      const PALETTES = {
+        midnight: {
+          id: "midnight",
+          name: "Midnight Ink",
+          fg: "#0f172a",
+          bg: "#ffffff",
+          accent: "#0ea5e9",
+          cardTint: "#f8fafc",
+        },
+        emerald: {
+          id: "emerald",
+          name: "Forest Emerald",
+          fg: "#064e3b",
+          bg: "#ffffff",
+          accent: "#10b981",
+          cardTint: "#ecfdf5",
+        },
+        indigo: {
+          id: "indigo",
+          name: "Royal Indigo",
+          fg: "#1e1b4b",
+          bg: "#ffffff",
+          accent: "#6366f1",
+          cardTint: "#eef2ff",
+        },
+        coral: {
+          id: "coral",
+          name: "Sunset Coral",
+          fg: "#7c2d12",
+          bg: "#ffffff",
+          accent: "#f97316",
+          cardTint: "#fff7ed",
+        },
+        gold: {
+          id: "gold",
+          name: "Slate Gold",
+          fg: "#1c1917",
+          bg: "#fffbeb",
+          accent: "#d97706",
+          cardTint: "#fef3c7",
+        },
+      };
+
+      const DEFAULT_STATE = {
+        mode: "wifi",
+        wifiSsid: "StudioGuest_5G",
+        wifiPass: "VibeCode2026!",
+        wifiSec: "WPA",
+        vcName: "Maya Chen",
+        vcRole: "Product Designer · Studio Arc",
+        vcPhone: "+1 415 555 0194",
+        vcEmail: "maya@studioarc.co",
+        vcUrl: "https://studioarc.co",
+        urlTitle: "Portfolio & Free Tools",
+        urlLink: "https://qrcard.studio/demo",
+        palette: "midnight",
+        fgColor: "#0f172a",
+        bgColor: "#ffffff",
+        moduleStyle: "square",
+        headersByMode: { wifi: "", vcard: "", url: "" },
+        footersByMode: { wifi: "", vcard: "", url: "" },
+      };
+
+      function cloneDefaultState() {
+        return {
+          ...DEFAULT_STATE,
+          headersByMode: { ...DEFAULT_STATE.headersByMode },
+          footersByMode: { ...DEFAULT_STATE.footersByMode },
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefaultState();
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...cloneDefaultState(),
+            ...parsed,
+            headersByMode: { ...DEFAULT_STATE.headersByMode, ...(parsed.headersByMode || {}) },
+            footersByMode: { ...DEFAULT_STATE.footersByMode, ...(parsed.footersByMode || {}) },
+          };
+          return merged;
+        } catch {
+          return cloneDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let currentQR = null;
+      let currentPayload = "";
+      let toastTimer = null;
+      let resetUndoSnapshot = null;
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      function showToast(msg, options = {}) {
+        const { duration = 2600, undoLabel = null, onUndo = null } = options;
+        const el = document.getElementById("toast");
+        const txt = document.getElementById("toast-text");
+        if (!el || !txt) return;
+        txt.textContent = msg;
+        const existingUndo = el.querySelector(".toast-undo-btn");
+        if (existingUndo) existingUndo.remove();
+        if (undoLabel && typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.setAttribute("data-testid", "toast-undo-btn");
+          btn.textContent = undoLabel;
+          btn.addEventListener("click", () => {
+            onUndo();
+            el.classList.remove("show");
+          });
+          el.appendChild(btn);
+        }
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+      }
+
+      function parseHexRgb(hex) {
+        const clean = String(hex || "#000000").replace("#", "").trim();
+        const full = clean.length === 3
+          ? clean.split("").map((ch) => ch + ch).join("")
+          : clean.padEnd(6, "0").slice(0, 6);
+        const n = parseInt(full, 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function relLuminance(hex) {
+        const { r, g, b } = parseHexRgb(hex);
+        const toLin = (c) => {
+          const s = c / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+      }
+
+      function contrastRatio(hex1, hex2) {
+        const l1 = relLuminance(hex1);
+        const l2 = relLuminance(hex2);
+        const lighter = Math.max(l1, l2);
+        const darker = Math.min(l1, l2);
+        return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      function getSafeCardTextInk(fgHex, pal) {
+        // Decouple card text ink from QR foreground so light QR ink + dark paper never produces white-on-white card text
+        return contrastRatio(fgHex, pal.cardTint) >= 4.5 ? fgHex : pal.fg;
+      }
+
+      function escapeWifi(str) {
+        return String(str || "").replace(/([\\;,:"])/g, "\\$1");
+      }
+
+      function escapeVCard(str) {
+        return String(str || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/\n/g, "\\n")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,");
+      }
+
+      function buildPayload(s) {
+        if (s.mode === "wifi") {
+          const sec = s.wifiSec || "WPA";
+          const ssid = escapeWifi(s.wifiSsid.trim() || "Guest_WiFi");
+          const pass = sec === "nopass" ? "" : escapeWifi(s.wifiPass);
+          return `WIFI:T:${sec};S:${ssid};P:${pass};;`;
+        }
+        if (s.mode === "vcard") {
+          const name = (s.vcName || "Maya Chen").trim();
+          const parts = name.split(/\s+/);
+          const first = parts[0] || "";
+          const last = parts.slice(1).join(" ");
+          const lines = [
+            "BEGIN:VCARD",
+            "VERSION:3.0",
+            `N:${escapeVCard(last)};${escapeVCard(first)};;;`,
+            `FN:${escapeVCard(name)}`,
+          ];
+          if (s.vcRole.trim()) lines.push(`TITLE:${escapeVCard(s.vcRole.trim())}`);
+          if (s.vcPhone.trim()) lines.push(`TEL;TYPE=CELL:${s.vcPhone.trim()}`);
+          if (s.vcEmail.trim()) lines.push(`EMAIL:${s.vcEmail.trim()}`);
+          if (s.vcUrl.trim()) lines.push(`URL:${s.vcUrl.trim()}`);
+          lines.push("END:VCARD");
+          return lines.join("\r\n");
+        }
+        // Direct URL
+        let link = (s.urlLink || "https://example.com").trim();
+        if (link && !/^https?:\/\//i.test(link)) {
+          link = "https://" + link;
+        }
+        return link || "https://example.com";
+      }
+
+      function isFinderZone(r, c, size) {
+        return (
+          (r < 7 && c < 7) ||
+          (r < 7 && c >= size - 7) ||
+          (r >= size - 7 && c < 7)
+        );
+      }
+
+      function buildQrSvg(qr, fgColor, bgColor, moduleStyle) {
+        const size = qr.size;
+        const quiet = 4;
+        const total = size + quiet * 2;
+        const rounded = moduleStyle === "rounded";
+        const parts = [];
+
+        parts.push(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="${rounded ? "geometricPrecision" : "crispEdges"}" data-testid="qr-svg" data-version="${qr.version}" data-size="${size}" data-style="${moduleStyle}" data-fg="${fgColor}" data-bg="${bgColor}">`
+        );
+        parts.push(`<rect width="${total}" height="${total}" fill="${bgColor}"/>`);
+
+        if (rounded) {
+          // Draw crisp rounded finder eyes first so camera tracking stays razor-sharp
+          const finders = [
+            [quiet, quiet],
+            [quiet + size - 7, quiet],
+            [quiet, quiet + size - 7],
+          ];
+          for (const [fx, fy] of finders) {
+            parts.push(
+              `<rect x="${fx + 0.5}" y="${fy + 0.5}" width="6" height="6" rx="1.65" fill="none" stroke="${fgColor}" stroke-width="1"/>`
+            );
+            parts.push(
+              `<rect x="${fx + 2}" y="${fy + 2}" width="3" height="3" rx="0.95" fill="${fgColor}"/>`
+            );
+          }
+          // Rounded data/timing/alignment dots
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (!qr.matrix[r][c] || isFinderZone(r, c, size)) continue;
+              parts.push(
+                `<rect x="${c + quiet + 0.06}" y="${r + quiet + 0.06}" width="0.88" height="0.88" rx="0.42" fill="${fgColor}"/>`
+              );
+            }
+          }
+        } else {
+          // Compact single-path square geometry for ultra-crisp rendering
+          let d = "";
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (!qr.matrix[r][c]) continue;
+              d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+            }
+          }
+          parts.push(`<path d="${d}" fill="${fgColor}"/>`);
+        }
+
+        parts.push(`</svg>`);
+        return parts.join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Single shared source of truth for DOM preview & Canvas PNG export
+      function getCardDetailRows(s) {
+        if (s.mode === "wifi") {
+          const secLabel = s.wifiSec === "nopass" ? "Open Network" : s.wifiSec === "WEP" ? "WEP" : "WPA/WPA2";
+          const passText = s.wifiSec === "nopass" ? "No Password" : (s.wifiPass || "—");
+          return [
+            ["Network", s.wifiSsid || "Guest_WiFi"],
+            ["Password", passText],
+            ["Security", secLabel],
+          ];
+        }
+        if (s.mode === "vcard") {
+          const rows = [["Name", s.vcName || "Contact"]];
+          if (s.vcRole.trim()) rows.push(["Role", s.vcRole.trim()]);
+          if (s.vcPhone.trim()) rows.push(["Phone", s.vcPhone.trim()]);
+          if (s.vcEmail.trim()) rows.push(["Email", s.vcEmail.trim()]);
+          if (s.vcUrl.trim()) rows.push(["Website", s.vcUrl.trim().replace(/^https?:\/\//i, "")]);
+          return rows;
+        }
+        return [
+          ["Title", s.urlTitle || "Direct Link"],
+          ["URL", (s.urlLink || "https://example.com").replace(/^https?:\/\//i, "")],
+        ];
+      }
+
+      function renderDetailsHtml(s) {
+        return getCardDetailRows(s)
+          .map(
+            ([key, val]) =>
+              `<div class="detail-line"><span class="detail-key">${escapeHtml(key)}</span><span class="detail-val">${escapeHtml(val)}</span></div>`
+          )
+          .join("");
+      }
+
+      function getModeMeta(s) {
+        if (s.mode === "wifi") {
+          return {
+            pill: "WI-FI ACCESS CARD",
+            defaultHeader: "Guest Wi-Fi Access",
+            defaultFooter: "Point camera to connect instantly",
+          };
+        }
+        if (s.mode === "vcard") {
+          return {
+            pill: "CONTACT VCARD",
+            defaultHeader: s.vcName.trim() || "Digital Business Card",
+            defaultFooter: "Scan to save contact to phone",
+          };
+        }
+        return {
+          pill: "DIRECT STATIC LINK",
+          defaultHeader: s.urlTitle.trim() || "Scan to Open Link",
+          defaultFooter: "Direct static URL · Zero tracking",
+        };
+      }
+
+      function getActiveHeaderText(s) {
+        const custom = (s.headersByMode && s.headersByMode[s.mode] || "").trim();
+        return custom || getModeMeta(s).defaultHeader;
+      }
+
+      function getActiveFooterText(s) {
+        const custom = (s.footersByMode && s.footersByMode[s.mode] || "").trim();
+        return custom || getModeMeta(s).defaultFooter;
+      }
+
+      function syncInputsFromState() {
+        document.getElementById("wifi-ssid").value = state.wifiSsid;
+        document.getElementById("wifi-pass").value = state.wifiPass;
+        document.getElementById("wifi-sec").value = state.wifiSec;
+        document.getElementById("wifi-pass").disabled = state.wifiSec === "nopass";
+
+        document.getElementById("vc-name").value = state.vcName;
+        document.getElementById("vc-role").value = state.vcRole;
+        document.getElementById("vc-phone").value = state.vcPhone;
+        document.getElementById("vc-email").value = state.vcEmail;
+        document.getElementById("vc-url").value = state.vcUrl;
+
+        document.getElementById("url-title").value = state.urlTitle;
+        document.getElementById("url-link").value = state.urlLink;
+
+        const meta = getModeMeta(state);
+        const headerInput = document.getElementById("card-header");
+        const footerInput = document.getElementById("card-footer");
+        headerInput.value = (state.headersByMode && state.headersByMode[state.mode]) || "";
+        headerInput.placeholder = meta.defaultHeader;
+        footerInput.value = (state.footersByMode && state.footersByMode[state.mode]) || "";
+        footerInput.placeholder = meta.defaultFooter;
+        document.getElementById("color-fg").value = state.fgColor;
+        document.getElementById("color-bg").value = state.bgColor;
+
+        document.querySelectorAll(".mode-tab").forEach((btn) => {
+          const active = btn.dataset.mode === state.mode;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.querySelectorAll(".form-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === "form-" + state.mode);
+        });
+        document.querySelectorAll(".palette-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.palette === state.palette);
+        });
+        document.querySelectorAll(".module-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.style === state.moduleStyle);
+        });
+      }
+
+      function render() {
+        const pal = PALETTES[state.palette] || PALETTES.midnight;
+        const meta = getModeMeta(state);
+        const safeCardInk = getSafeCardTextInk(state.fgColor, pal);
+
+        // Apply CSS theme vars to preview card (decoupled safe text ink!)
+        const root = document.documentElement;
+        root.style.setProperty("--card-surface", state.bgColor);
+        root.style.setProperty("--card-tint", pal.cardTint);
+        root.style.setProperty("--card-ink", safeCardInk);
+        root.style.setProperty("--card-accent", pal.accent);
+
+        document.getElementById("active-palette-label").textContent = pal.name;
+        document.getElementById("preview-mode-pill").textContent = meta.pill;
+        document.getElementById("preview-header").textContent = getActiveHeaderText(state);
+        document.getElementById("preview-footer").textContent = getActiveFooterText(state);
+        document.getElementById("preview-details").innerHTML = renderDetailsHtml(state);
+
+        // Encode REAL ISO/IEC 18004 QR matrix (ECC-M up to 213B, auto ECC-L up to 271B, block > 271B)
+        currentPayload = buildPayload(state);
+        currentQR = encodeQR(currentPayload);
+
+        const wrap = document.getElementById("qr-svg-wrap");
+        const capBanner = document.getElementById("capacity-error-banner");
+        const exportBtns = [
+          document.getElementById("btn-download-png"),
+          document.getElementById("btn-download-raw-png"),
+          document.getElementById("btn-download-svg"),
+          document.getElementById("btn-print"),
+        ];
+
+        if (currentQR.overflow) {
+          const excess = currentQR.byteLen - MAX_BYTES_V10_L;
+          wrap.innerHTML = `<div style="padding:14px;text-align:center;color:#be123c;font-weight:800;font-size:12px;line-height:1.4;">Payload Too Long<br/>${currentQR.byteLen} / ${MAX_BYTES_V10_L} bytes<br/>Remove ${excess} byte${excess === 1 ? "" : "s"}</div>`;
+          capBanner.textContent = `⚠ Capacity exceeded (${currentQR.byteLen} / ${MAX_BYTES_V10_L} bytes). Shorten fields by ${excess} byte${excess === 1 ? "" : "s"} so the QR code isn't truncated. Export is disabled until payload fits.`;
+          capBanner.classList.add("show");
+          exportBtns.forEach((b) => { if (b) b.disabled = true; });
+          document.getElementById("qr-spec-badge").textContent = `QR Overflow · ${currentQR.byteLen} / ${MAX_BYTES_V10_L} bytes`;
+        } else {
+          const svgStr = buildQrSvg(currentQR, state.fgColor, state.bgColor, state.moduleStyle);
+          wrap.innerHTML = svgStr;
+          capBanner.classList.remove("show");
+          capBanner.textContent = "";
+          exportBtns.forEach((b) => { if (b) b.disabled = false; });
+          const eccLabel = currentQR.ecc === "L" ? "ECC-L (Auto)" : "ECC-M";
+          document.getElementById("qr-spec-badge").textContent =
+            `QR v${currentQR.version} · ${currentQR.size}×${currentQR.size} · ${eccLabel} · Never Expires`;
+        }
+
+        // Real WCAG relative-luminance contrast & inverted QR check
+        const contrastBanner = document.getElementById("contrast-warning-banner");
+        const ratio = contrastRatio(state.fgColor, state.bgColor);
+        const isInverted = relLuminance(state.fgColor) > relLuminance(state.bgColor);
+        if (ratio < 3.5 || isInverted) {
+          contrastBanner.textContent = "";
+          const msg = document.createElement("span");
+          if (isInverted) {
+            msg.textContent = `⚠ Inverted light-on-dark QR (${ratio.toFixed(1)}:1). Many phone cameras struggle to scan inverted QR codes — use dark ink on light paper.`;
+          } else {
+            msg.textContent = `⚠ Low QR scan contrast (${ratio.toFixed(1)}:1 — minimum 3.5:1 recommended).`;
+          }
+          const fixBtn = document.createElement("button");
+          fixBtn.type = "button";
+          fixBtn.className = "btn-fix-contrast";
+          fixBtn.setAttribute("data-testid", "btn-fix-contrast");
+          fixBtn.textContent = "Fix Contrast";
+          fixBtn.addEventListener("click", () => {
+            state.fgColor = pal.fg;
+            state.bgColor = pal.bg;
+            syncInputsFromState();
+            render();
+            showToast("Restored high-contrast QR colors");
+          });
+          contrastBanner.append(msg, fixBtn);
+          contrastBanner.classList.add("show");
+        } else {
+          contrastBanner.classList.remove("show");
+          contrastBanner.textContent = "";
+        }
+
+        const meter = document.getElementById("byte-meter");
+        if (currentQR.overflow) {
+          meter.textContent = `${currentQR.byteLen} / ${MAX_BYTES_V10_L} bytes (OVER LIMIT)`;
+        } else {
+          const cap = currentQR.ecc === "L" ? MAX_BYTES_V10_L : MAX_BYTES_V10_M;
+          meter.textContent = `${currentQR.byteLen} / ${cap} bytes · ECC-${currentQR.ecc} · Mask ${currentQR.mask}`;
+        }
+        meter.classList.toggle("warn", !currentQR.overflow && currentQR.byteLen > 180);
+        meter.classList.toggle("error", currentQR.overflow);
+
+        document.getElementById("payload-preview").textContent = currentPayload;
+
+        // Expose read-only state & matrix for automated smoke verification
+        window.__qrStudio = {
+          version: currentQR.version,
+          ecc: currentQR.ecc,
+          size: currentQR.size,
+          mask: currentQR.mask,
+          byteLen: currentQR.byteLen,
+          overflow: currentQR.overflow,
+          contrastRatio: Number(ratio.toFixed(2)),
+          inverted: isInverted,
+          payload: currentPayload,
+          mode: state.mode,
+          palette: state.palette,
+          fgColor: state.fgColor,
+          bgColor: state.bgColor,
+          moduleStyle: state.moduleStyle,
+          matrix: currentQR.matrix ? currentQR.matrix.map((row) => Array.from(row)) : [],
+        };
+
+        saveState();
+      }
+
+      /* =========================================================================
+         1-TAP EXPORTS: STANDALONE SVG + BRANDED 1024×1280 PNG + RAW 1024×1024 QR PNG
+         ========================================================================= */
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function drawQrMatrixToCanvas(ctx, qr, originX, originY, drawArea, fgColor, moduleStyle) {
+        const quiet = 4;
+        const totalMods = qr.size + quiet * 2;
+        const modSize = drawArea / totalMods;
+        ctx.fillStyle = fgColor;
+
+        if (moduleStyle === "rounded") {
+          const finders = [
+            [quiet, quiet],
+            [quiet + qr.size - 7, quiet],
+            [quiet, quiet + qr.size - 7],
+          ];
+          for (const [fx, fy] of finders) {
+            drawRoundedRect(
+              ctx,
+              originX + (fx + 0.5) * modSize,
+              originY + (fy + 0.5) * modSize,
+              6 * modSize,
+              6 * modSize,
+              1.65 * modSize
+            );
+            ctx.lineWidth = modSize;
+            ctx.strokeStyle = fgColor;
+            ctx.stroke();
+
+            drawRoundedRect(
+              ctx,
+              originX + (fx + 2) * modSize,
+              originY + (fy + 2) * modSize,
+              3 * modSize,
+              3 * modSize,
+              0.95 * modSize
+            );
+            ctx.fillStyle = fgColor;
+            ctx.fill();
+          }
+          for (let r = 0; r < qr.size; r++) {
+            for (let c = 0; c < qr.size; c++) {
+              if (!qr.matrix[r][c] || isFinderZone(r, c, qr.size)) continue;
+              const mx = originX + (c + quiet + 0.06) * modSize;
+              const my = originY + (r + quiet + 0.06) * modSize;
+              const mw = modSize * 0.88;
+              drawRoundedRect(ctx, mx, my, mw, mw, mw * 0.46);
+              ctx.fill();
+            }
+          }
+        } else {
+          for (let r = 0; r < qr.size; r++) {
+            for (let c = 0; c < qr.size; c++) {
+              if (!qr.matrix[r][c]) continue;
+              const mx = Math.floor(originX + (c + quiet) * modSize);
+              const my = Math.floor(originY + (r + quiet) * modSize);
+              const mx2 = Math.ceil(originX + (c + quiet + 1) * modSize);
+              const my2 = Math.ceil(originY + (r + quiet + 1) * modSize);
+              ctx.fillRect(mx, my, mx2 - mx, my2 - my);
+            }
+          }
+        }
+      }
+
+      function renderRawQrPngDataUrl() {
+        const S = 1024;
+        const canvas = document.createElement("canvas");
+        canvas.width = S;
+        canvas.height = S;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = state.bgColor;
+        ctx.fillRect(0, 0, S, S);
+        drawQrMatrixToCanvas(ctx, currentQR, 0, 0, S, state.fgColor, state.moduleStyle);
+        return canvas.toDataURL("image/png");
+      }
+
+      function renderCardPngDataUrl() {
+        const rows = getCardDetailRows(state);
+        const extraRows = Math.max(0, rows.length - 3);
+        const W = 1024;
+        const H = 1280 + extraRows * 52;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        const pal = PALETTES[state.palette] || PALETTES.midnight;
+        const meta = getModeMeta(state);
+        const safeCardInk = getSafeCardTextInk(state.fgColor, pal);
+        const headerText = getActiveHeaderText(state);
+        const footerText = getActiveFooterText(state);
+
+        // Outer studio canvas backdrop
+        ctx.fillStyle = "#0b1120";
+        ctx.fillRect(0, 0, W, H);
+
+        // Card container
+        const pad = 48;
+        const cardX = pad;
+        const cardY = pad;
+        const cardW = W - pad * 2;
+        const cardH = H - pad * 2;
+
+        ctx.save();
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 44);
+        ctx.fillStyle = pal.cardTint;
+        ctx.fill();
+        ctx.clip();
+
+        // Top accent bar
+        ctx.fillStyle = pal.accent;
+        ctx.fillRect(cardX, cardY, cardW, 24);
+
+        // Mode pill
+        ctx.font = "800 22px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+        const pillText = meta.pill;
+        const pillW = ctx.measureText(pillText).width + 44;
+        const pillX = (W - pillW) / 2;
+        const pillY = cardY + 62;
+        drawRoundedRect(ctx, pillX, pillY, pillW, 44, 22);
+        ctx.fillStyle = pal.accent + "26";
+        ctx.fill();
+        ctx.fillStyle = safeCardInk;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(pillText, W / 2, pillY + 23);
+
+        // Header title
+        ctx.font = "900 48px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+        ctx.fillStyle = safeCardInk;
+        ctx.fillText(headerText.slice(0, 30), W / 2, cardY + 158);
+
+        // QR Frame box
+        const qrBoxSize = 620;
+        const qrBoxX = (W - qrBoxSize) / 2;
+        const qrBoxY = cardY + 216;
+        drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 32);
+        ctx.fillStyle = state.bgColor;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.12)";
+        ctx.stroke();
+
+        // Draw REAL QR Matrix with 4-module quiet zone
+        const qr = currentQR;
+        const innerPad = 24;
+        drawQrMatrixToCanvas(
+          ctx,
+          qr,
+          qrBoxX + innerPad,
+          qrBoxY + innerPad,
+          qrBoxSize - innerPad * 2,
+          state.fgColor,
+          state.moduleStyle
+        );
+
+        // Details Box (shared getCardDetailRows -> includes vcEmail & vcUrl!)
+        const detX = cardX + 76;
+        const detY = qrBoxY + qrBoxSize + 36;
+        const detW = cardW - 152;
+        const detH = 166 + extraRows * 52;
+        drawRoundedRect(ctx, detX, detY, detW, detH, 24);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.055)";
+        ctx.fill();
+
+        const lineH = detH / Math.max(rows.length, 1);
+        rows.forEach(([k, v], idx) => {
+          const cy = detY + lineH * idx + lineH / 2;
+          ctx.textAlign = "left";
+          ctx.font = "800 20px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+          ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+          ctx.fillText(String(k).toUpperCase(), detX + 30, cy);
+
+          ctx.textAlign = "right";
+          ctx.font = "800 24px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+          ctx.fillStyle = safeCardInk;
+          const valStr = String(v).length > 34 ? String(v).slice(0, 33) + "…" : String(v);
+          ctx.fillText(valStr, detX + detW - 30, cy);
+        });
+
+        // Footer & Spec
+        ctx.textAlign = "center";
+        ctx.font = "700 25px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+        ctx.fillStyle = safeCardInk;
+        ctx.fillText(footerText.slice(0, 48), W / 2, detY + detH + 54);
+
+        ctx.font = "700 18px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.48)";
+        ctx.fillText(
+          `QRCard Studio · QR v${qr.version} (${qr.size}×${qr.size}) · ECC-${qr.ecc} · Static Never Expires`,
+          W / 2,
+          cardY + cardH - 32
+        );
+
+        ctx.restore();
+        return canvas.toDataURL("image/png");
+      }
+
+      function triggerDownload(href, filename) {
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function downloadPng() {
+        if (!currentQR || currentQR.overflow) {
+          showToast("⚠ Payload exceeds 271 bytes — shorten text before exporting");
+          return;
+        }
+        const dataUrl = renderCardPngDataUrl();
+        window.__lastExportPngDataUrl = dataUrl;
+        const btn = document.getElementById("btn-download-png");
+        btn.setAttribute("data-last-png-len", String(dataUrl.length));
+        triggerDownload(dataUrl, `qrcard-${state.mode}.png`);
+        showToast("Downloaded Branded PNG Card!");
+      }
+
+      function downloadRawQrPng() {
+        if (!currentQR || currentQR.overflow) {
+          showToast("⚠ Payload exceeds 271 bytes — shorten text before exporting");
+          return;
+        }
+        const dataUrl = renderRawQrPngDataUrl();
+        window.__lastExportRawPngDataUrl = dataUrl;
+        triggerDownload(dataUrl, `qr-raw-${state.mode}.png`);
+        showToast("Downloaded 1024×1024 Raw QR PNG!");
+      }
+
+      function downloadSvg() {
+        if (!currentQR || currentQR.overflow) {
+          showToast("⚠ Payload exceeds 271 bytes — shorten text before exporting");
+          return;
+        }
+        const svgStr = buildQrSvg(currentQR, state.fgColor, state.bgColor, state.moduleStyle);
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${svgStr}`;
+        window.__lastExportSvg = xml;
+        const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, `qrcard-${state.mode}.svg`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Downloaded Crisp Vector qrcard.svg!");
+      }
+
+      /* =========================================================================
+         EVENT BINDINGS
+         ========================================================================= */
+
+      function bindEvents() {
+        // Mode tabs
+        document.querySelectorAll(".mode-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextMode = btn.dataset.mode;
+            if (!nextMode || nextMode === state.mode) return;
+            state.mode = nextMode;
+            syncInputsFromState();
+            render();
+          });
+        });
+
+        // Wi-Fi inputs
+        document.getElementById("wifi-ssid").addEventListener("input", (e) => {
+          state.wifiSsid = e.target.value;
+          render();
+        });
+        document.getElementById("wifi-pass").addEventListener("input", (e) => {
+          state.wifiPass = e.target.value;
+          render();
+        });
+        document.getElementById("wifi-sec").addEventListener("change", (e) => {
+          state.wifiSec = e.target.value;
+          document.getElementById("wifi-pass").disabled = state.wifiSec === "nopass";
+          render();
+        });
+
+        // vCard inputs
+        document.getElementById("vc-name").addEventListener("input", (e) => {
+          state.vcName = e.target.value;
+          render();
+        });
+        document.getElementById("vc-role").addEventListener("input", (e) => {
+          state.vcRole = e.target.value;
+          render();
+        });
+        document.getElementById("vc-phone").addEventListener("input", (e) => {
+          state.vcPhone = e.target.value;
+          render();
+        });
+        document.getElementById("vc-email").addEventListener("input", (e) => {
+          state.vcEmail = e.target.value;
+          render();
+        });
+        document.getElementById("vc-url").addEventListener("input", (e) => {
+          state.vcUrl = e.target.value;
+          render();
+        });
+
+        // URL inputs
+        document.getElementById("url-title").addEventListener("input", (e) => {
+          state.urlTitle = e.target.value;
+          render();
+        });
+        document.getElementById("url-link").addEventListener("input", (e) => {
+          state.urlLink = e.target.value;
+          render();
+        });
+
+        // Per-mode Header & Footer labels (never leaks across tabs!)
+        document.getElementById("card-header").addEventListener("input", (e) => {
+          state.headersByMode[state.mode] = e.target.value;
+          render();
+        });
+        document.getElementById("card-footer").addEventListener("input", (e) => {
+          state.footersByMode[state.mode] = e.target.value;
+          render();
+        });
+
+        // Palette buttons
+        document.querySelectorAll(".palette-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pal = PALETTES[btn.dataset.palette];
+            if (!pal) return;
+            state.palette = pal.id;
+            state.fgColor = pal.fg;
+            state.bgColor = pal.bg;
+            syncInputsFromState();
+            render();
+          });
+        });
+
+        // Custom color pickers
+        document.getElementById("color-fg").addEventListener("input", (e) => {
+          state.fgColor = e.target.value;
+          render();
+        });
+        document.getElementById("color-bg").addEventListener("input", (e) => {
+          state.bgColor = e.target.value;
+          render();
+        });
+
+        // Module style toggle
+        document.querySelectorAll(".module-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.moduleStyle = btn.dataset.style;
+            syncInputsFromState();
+            render();
+          });
+        });
+
+        // Export buttons
+        document.getElementById("btn-download-png").addEventListener("click", downloadPng);
+        document.getElementById("btn-download-raw-png").addEventListener("click", downloadRawQrPng);
+        document.getElementById("btn-download-svg").addEventListener("click", downloadSvg);
+        document.getElementById("btn-print").addEventListener("click", () => {
+          if (!currentQR || currentQR.overflow) {
+            showToast("⚠ Payload exceeds 271 bytes — shorten text before printing");
+            return;
+          }
+          showToast("Opening print-ready card layout...");
+          setTimeout(() => window.print(), 120);
+        });
+
+        // Reset button with 6s Undo snapshot
+        document.getElementById("btn-reset").addEventListener("click", () => {
+          resetUndoSnapshot = {
+            ...state,
+            headersByMode: { ...state.headersByMode },
+            footersByMode: { ...state.footersByMode },
+          };
+          state = cloneDefaultState();
+          try { window.localStorage.removeItem(STORAGE_KEY); } catch {}
+          syncInputsFromState();
+          render();
+          showToast("Reset to default studio card", {
+            duration: 6000,
+            undoLabel: "Undo",
+            onUndo: () => {
+              if (!resetUndoSnapshot) return;
+              state = {
+                ...resetUndoSnapshot,
+                headersByMode: { ...resetUndoSnapshot.headersByMode },
+                footersByMode: { ...resetUndoSnapshot.footersByMode },
+              };
+              resetUndoSnapshot = null;
+              syncInputsFromState();
+              render();
+              showToast("Previous card restored");
+            },
+          });
+        });
+      }
+
+      syncInputsFromState();
+      bindEvents();
+      render();
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/qr_vcard_studio/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

@@ -1,0 +1,2294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Habit Tracker &amp; Phone Wallpaper Maker — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg-base: #060913;
+      --bg-glow-1: rgba(16, 185, 129, 0.18);
+      --bg-glow-2: rgba(52, 211, 153, 0.12);
+      --card-bg: rgba(12, 18, 32, 0.88);
+      --card-inner: rgba(7, 12, 24, 0.82);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(52, 211, 153, 0.48);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #94a3b8;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --lvl-0: #131d30;
+      --lvl-1: #064e3b;
+      --lvl-2: #059669;
+      --lvl-3: #10b981;
+      --lvl-4: #34d399;
+      --lvl-4-glow: rgba(52, 211, 153, 0.65);
+      --btn-grad: linear-gradient(135deg, #10b981, #34d399);
+      --btn-text: #042217;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 14% 12%, var(--bg-glow-1), transparent 44%),
+        radial-gradient(circle at 86% 24%, var(--bg-glow-2), transparent 46%),
+        var(--bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    .studio-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 20px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .studio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--card-inner);
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: repeat(2, 10px);
+      grid-template-rows: repeat(2, 10px);
+      gap: 3px;
+      place-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px var(--accent-soft);
+    }
+
+    .brand-mark span {
+      border-radius: 3px;
+      display: block;
+    }
+    .brand-mark span:nth-child(1) { background: var(--lvl-1); }
+    .brand-mark span:nth-child(2) { background: var(--lvl-2); }
+    .brand-mark span:nth-child(3) { background: var(--lvl-3); }
+    .brand-mark span:nth-child(4) { background: var(--lvl-4); box-shadow: 0 0 8px var(--lvl-4-glow); }
+
+    .brand-text h1 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .free-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-bright);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .free-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 8px var(--lvl-4-glow);
+    }
+
+    .btn-ghost {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: rgba(30, 41, 59, 0.88);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    /* Main 2-column desktop workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      min-width: 0;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-kicker span.accent-tag {
+      color: var(--accent-bright);
+    }
+
+    /* Controls Bar: Habit Title + Palettes */
+    .controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .input-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .habit-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--card-inner);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 0 13px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .habit-input:focus {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .palette-picker {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .palette-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--card-inner);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-width: 0;
+      justify-content: center;
+    }
+
+    .palette-btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #ffffff;
+    }
+
+    .palette-btn.active {
+      border-color: var(--accent-bright);
+      background: var(--accent-soft);
+      color: #ffffff;
+      box-shadow: 0 0 16px var(--accent-soft);
+    }
+
+    .swatch-stack {
+      display: inline-flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .swatch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2.5px;
+    }
+
+    .palette-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Live Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--card-inner);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .stat-card.pulse {
+      border-color: var(--accent-bright);
+      transform: scale(1.03);
+      box-shadow: 0 0 18px var(--accent-soft);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.08;
+      color: #ffffff;
+    }
+
+    .stat-value.accent {
+      color: var(--accent-bright);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Pixel Grid Card */
+    .grid-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .grid-toolbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-log-today {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--btn-grad);
+      color: var(--btn-text);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px var(--accent-soft);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-log-today:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-log-today:active {
+      transform: scale(0.97);
+    }
+
+    .btn-log-today.logged {
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      border: 1px solid var(--border-strong);
+      box-shadow: none;
+    }
+
+    .brush-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .brush-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .brush-pill.active {
+      border-color: var(--accent-bright);
+      background: var(--accent-soft);
+      color: #ffffff;
+    }
+
+    .brush-chip {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .hover-readout {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matrix-frame {
+      background: var(--card-inner);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 12px 12px 10px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      --cell-track: minmax(0, 1fr);
+      --grid-gap: 2.5px;
+    }
+
+    .matrix-scroll-inner {
+      width: 100%;
+    }
+
+    .months-row {
+      display: grid;
+      grid-template-columns: repeat(53, var(--cell-track));
+      gap: var(--grid-gap);
+      padding-left: 23px;
+      margin-bottom: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--subtle);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .matrix-body {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr);
+      gap: 5px;
+      align-items: stretch;
+    }
+
+    .weekdays-col {
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--subtle);
+      align-items: center;
+      text-align: right;
+      padding-right: 2px;
+      position: sticky;
+      left: 0;
+      background: var(--card-inner);
+      z-index: 3;
+    }
+
+    .pixel-grid {
+      display: grid;
+      grid-template-columns: repeat(53, var(--cell-track));
+      grid-template-rows: repeat(7, 1fr);
+      grid-auto-flow: column;
+      gap: var(--grid-gap);
+      width: 100%;
+    }
+
+    .pixel-spacer {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      pointer-events: none;
+    }
+
+    .pixel-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 3px;
+      border: 0;
+      padding: 0;
+      background: var(--lvl-0);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+    }
+
+    .pixel-cell:hover {
+      transform: scale(1.28);
+      z-index: 4;
+      outline: 1.5px solid #ffffff;
+    }
+
+    .pixel-cell[data-level="0"] {
+      background: var(--lvl-0);
+      box-shadow: inset 0 0 0 0.7px rgba(148, 163, 184, 0.12);
+    }
+    .pixel-cell[data-level="1"] { background: var(--lvl-1); }
+    .pixel-cell[data-level="2"] { background: var(--lvl-2); }
+    .pixel-cell[data-level="3"] { background: var(--lvl-3); }
+    .pixel-cell[data-level="4"] {
+      background: var(--lvl-4);
+      box-shadow: 0 0 7px var(--lvl-4-glow);
+    }
+
+    .pixel-cell.is-today {
+      outline: 1.5px solid #ffffff;
+      outline-offset: 0.5px;
+      z-index: 2;
+    }
+
+    .pixel-cell.just-painted {
+      animation: cellPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(0.75); }
+      55% { transform: scale(1.42); }
+      100% { transform: scale(1); }
+    }
+
+    .grid-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 9px;
+      font-size: 11px;
+      color: var(--subtle);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-scale {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .legend-sq {
+      width: 10px;
+      height: 10px;
+      border-radius: 2.5px;
+      display: inline-block;
+    }
+
+    /* Right Column: Lock-Screen Wallpaper Studio */
+    .wallpaper-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .wallpaper-header-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .res-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-bright);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .phone-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .phone-bezel {
+      position: relative;
+      width: 242px;
+      aspect-ratio: 1170 / 2532;
+      border-radius: 36px;
+      padding: 7px;
+      background: linear-gradient(145deg, #334155, #0f172a 48%, #1e293b);
+      box-shadow:
+        0 24px 52px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+        0 0 36px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      background: #040812;
+    }
+
+    #wallpaperPreviewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle iOS clock preview overlay (NOT baked into downloaded PNG!) */
+    .lockscreen-clock-overlay {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .dynamic-island {
+      width: 58px;
+      height: 15px;
+      border-radius: 999px;
+      background: #02040a;
+      margin-bottom: 16px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .lock-date {
+      font-size: 9px;
+      font-weight: 600;
+      color: rgba(248, 250, 252, 0.78);
+      letter-spacing: 0.02em;
+    }
+
+    .lock-time {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .wallpaper-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-export {
+      width: 100%;
+      height: 46px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--btn-grad);
+      color: var(--btn-text);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 26px var(--accent-soft);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-export:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn-export:active {
+      transform: scale(0.98);
+    }
+
+    .export-submeta {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .export-status-pill {
+      display: none;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-bright);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .export-status-pill.visible {
+      display: block;
+    }
+
+    /* Toast */
+    .toast-banner {
+      position: fixed;
+      bottom: calc(72px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(6, 12, 24, 0.96);
+      border: 1.5px solid var(--accent-bright);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 99;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      max-width: 92vw;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo-btn {
+      appearance: none;
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .toast-undo-btn:hover {
+      background: rgba(34, 211, 238, 0.28);
+      color: #ffffff;
+    }
+
+    /* Mobile layout (390x844 etc.) — strictly 0px horizontal overflow */
+    @media (max-width: 900px) {
+      .studio-shell {
+        padding: 14px 12px 24px;
+        gap: 12px;
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+      .palette-picker {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .stats-strip {
+        gap: 7px;
+      }
+      .stat-card {
+        padding: 9px 6px;
+      }
+      .stat-value {
+        font-size: 18px;
+      }
+      .stat-label {
+        font-size: 9px;
+      }
+      .panel-card {
+        padding: 12px;
+        border-radius: 15px;
+      }
+      .matrix-frame {
+        padding: 10px 8px 8px;
+      }
+      .months-row {
+        padding-left: 20px;
+        font-size: 9px;
+      }
+      .matrix-body {
+        grid-template-columns: 16px minmax(0, 1fr);
+        gap: 4px;
+      }
+      .weekdays-col {
+        font-size: 8.5px;
+      }
+      .phone-bezel {
+        width: 192px;
+        border-radius: 30px;
+        padding: 6px;
+      }
+      .phone-screen {
+        border-radius: 25px;
+      }
+      .lock-time {
+        font-size: 30px;
+      }
+      .dynamic-island {
+        width: 48px;
+        height: 12px;
+        margin-bottom: 12px;
+      }
+    }
+
+    /* Mobile touch-friendly scrollable matrix (< 640px) + iOS 16px input guard */
+    @media (max-width: 639px) {
+      input,
+      select,
+      .habit-input {
+        font-size: 16px;
+      }
+      .matrix-frame {
+        --cell-track: 22px;
+        --grid-gap: 4px;
+      }
+      .matrix-scroll-inner {
+        width: max-content;
+      }
+      .pixel-cell,
+      .pixel-spacer {
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
+      }
+      .btn-log-today {
+        width: 100%;
+        height: 40px;
+        font-size: 13px;
+      }
+      .grid-toolbar-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    /* Ultra-crisp Shorts 405x462 capture viewport: everything visible at once! */
+    @media (max-width: 450px) and (max-height: 520px) {
+      .studio-shell {
+        padding: 7px 9px 8px;
+        gap: 6px;
+      }
+      .studio-header {
+        gap: 6px;
+      }
+      .brand-mark {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        grid-template-columns: repeat(2, 6px);
+        grid-template-rows: repeat(2, 6px);
+        gap: 2px;
+      }
+      .brand-text h1 {
+        font-size: 14px;
+      }
+      .brand-text p {
+        display: none;
+      }
+      .free-badge {
+        padding: 3px 8px;
+        font-size: 9px;
+      }
+      .btn-ghost {
+        height: 24px;
+        padding: 0 7px;
+        font-size: 10px;
+        border-radius: 7px;
+      }
+      .workspace-grid {
+        gap: 6px;
+      }
+      .col-left, .col-right {
+        gap: 6px;
+      }
+      .panel-card {
+        padding: 7px 9px;
+        border-radius: 12px;
+      }
+      .section-kicker {
+        font-size: 9px;
+        margin-bottom: 5px;
+      }
+      .input-group {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+      }
+      .input-label {
+        font-size: 9px;
+        white-space: nowrap;
+      }
+      .habit-input {
+        height: 27px;
+        font-size: 12px;
+        padding: 0 9px;
+        border-radius: 8px;
+      }
+      .palette-picker {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .palette-btn {
+        padding: 4px 4px;
+        font-size: 9.5px;
+        gap: 4px;
+        border-radius: 8px;
+      }
+      .swatch-dot {
+        width: 6px;
+        height: 6px;
+      }
+      .stats-strip {
+        gap: 5px;
+      }
+      .stat-card {
+        padding: 5px 4px;
+        border-radius: 9px;
+      }
+      .stat-value {
+        font-size: 15px;
+      }
+      .stat-label {
+        font-size: 7.5px;
+        margin-top: 1px;
+      }
+      .grid-toolbar {
+        margin-bottom: 5px;
+      }
+      .brush-pill {
+        padding: 2.5px 6px;
+        font-size: 9px;
+        border-radius: 6px;
+      }
+      .brush-chip {
+        width: 7px;
+        height: 7px;
+      }
+      .hover-readout {
+        display: none;
+      }
+      .matrix-frame {
+        padding: 5px 5px 4px;
+        border-radius: 9px;
+        --cell-track: minmax(0, 1fr);
+        --grid-gap: 1px;
+      }
+      .matrix-scroll-inner {
+        width: 100%;
+      }
+      .pixel-cell,
+      .pixel-spacer {
+        width: 100%;
+        height: auto;
+        border-radius: 1.5px;
+      }
+      .months-row {
+        margin-bottom: 3px;
+        font-size: 7px;
+      }
+      .btn-log-today {
+        width: auto;
+        height: 24px;
+        font-size: 9.5px;
+        padding: 0 8px;
+      }
+      .grid-footer {
+        display: none;
+      }
+      /* Compact horizontal Wallpaper Studio strip at bottom */
+      .wallpaper-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+      }
+      .wallpaper-header-row {
+        display: none;
+      }
+      .phone-stage {
+        width: auto;
+      }
+      .phone-bezel {
+        width: 76px;
+        border-radius: 15px;
+        padding: 3px;
+      }
+      .phone-screen {
+        border-radius: 12px;
+      }
+      .dynamic-island {
+        width: 20px;
+        height: 5px;
+        margin-bottom: 4px;
+      }
+      .lockscreen-clock-overlay {
+        top: 4px;
+      }
+      .lock-date {
+        font-size: 4.5px;
+      }
+      .lock-time {
+        font-size: 13px;
+      }
+      .wallpaper-actions {
+        flex: 1;
+        min-width: 0;
+        gap: 5px;
+      }
+      .btn-export {
+        height: 36px;
+        font-size: 12px;
+        border-radius: 10px;
+      }
+      .export-submeta {
+        text-align: left;
+        font-size: 9.5px;
+      }
+      .export-status-pill {
+        padding: 4px 8px;
+        font-size: 9.5px;
+      }
+      .toast-banner {
+        bottom: 6px;
+        font-size: 10px;
+        padding: 5px 11px;
+      }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Interactive 365-day Year-in-Pixels habit matrix with 4 neon studio themes, live streak stats, and 1-tap 1170×2532 phone lock-screen PNG export. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/habit_grid_wallpaper/" />
+<meta property="og:title" content="Free Habit Tracker &amp; Phone Wallpaper Maker — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Interactive 365-day Year-in-Pixels habit matrix with 4 neon studio themes, live streak stats, and 1-tap 1170×2532 phone lock-screen PNG export. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/habit_grid_wallpaper/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Habit Tracker &amp; Phone Wallpaper Maker — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Interactive 365-day Year-in-Pixels habit matrix with 4 neon studio themes, live streak stats, and 1-tap 1170×2532 phone lock-screen PNG export. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Habit Tracker & Phone Wallpaper Maker","description":"Interactive 365-day Year-in-Pixels habit matrix with 4 neon studio themes, live streak stats, and 1-tap 1170×2532 phone lock-screen PNG export. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/habit_grid_wallpaper/","applicationCategory":"HealthApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <div id="appRoot" class="studio-shell" data-testid="app-root" data-palette="emerald">
+    <!-- Header -->
+    <header class="studio-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <h1>Free Habit Tracker &amp; Phone Wallpaper Maker</h1>
+          <p>YearPixels Studio · Interactive Habit Grid &amp; 1170&times;2532 Lock-Screen PNG</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="free-badge"><span class="free-dot"></span>$0 Free &middot; Local Save</span>
+        <button id="btnDemoFill" class="btn-ghost" type="button" data-testid="demo-fill-btn">Demo Fill</button>
+        <button id="btnClearGrid" class="btn-ghost" type="button" data-testid="clear-grid-btn">Clear</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Column: Title, Palettes, Stats, 365-Day Grid -->
+      <div class="col-left">
+        <!-- Habit Title & Theme Palettes -->
+        <section class="panel-card" aria-label="Habit Title and Color Palette">
+          <div class="controls-row">
+            <div class="input-group">
+              <label class="input-label" for="habitTitleInput">Habit Title</label>
+              <input
+                id="habitTitleInput"
+                class="habit-input"
+                type="text"
+                maxlength="32"
+                value="Daily Deep Work"
+                placeholder="e.g. Morning Run, Zero Sugar..."
+                data-testid="habit-title-input"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="palette-picker" role="group" aria-label="Color Palettes">
+            <button id="palette-emerald" class="palette-btn active" type="button" data-palette="emerald" data-testid="palette-emerald">
+              <span class="swatch-stack" aria-hidden="true">
+                <span class="swatch-dot" style="background:#059669"></span>
+                <span class="swatch-dot" style="background:#34d399"></span>
+              </span>
+              <span class="palette-name">Emerald</span>
+            </button>
+            <button id="palette-sunset" class="palette-btn" type="button" data-palette="sunset" data-testid="palette-sunset">
+              <span class="swatch-stack" aria-hidden="true">
+                <span class="swatch-dot" style="background:#f97316"></span>
+                <span class="swatch-dot" style="background:#fde047"></span>
+              </span>
+              <span class="palette-name">Sunset</span>
+            </button>
+            <button id="palette-violet" class="palette-btn" type="button" data-palette="violet" data-testid="palette-violet">
+              <span class="swatch-stack" aria-hidden="true">
+                <span class="swatch-dot" style="background:#7c3aed"></span>
+                <span class="swatch-dot" style="background:#f0abfc"></span>
+              </span>
+              <span class="palette-name">Violet</span>
+            </button>
+            <button id="palette-ocean" class="palette-btn" type="button" data-palette="ocean" data-testid="palette-ocean">
+              <span class="swatch-stack" aria-hidden="true">
+                <span class="swatch-dot" style="background:#0891b2"></span>
+                <span class="swatch-dot" style="background:#5eead4"></span>
+              </span>
+              <span class="palette-name">Ocean</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Live Stats Strip -->
+        <section class="stats-strip" aria-label="Live Habit Stats">
+          <div class="stat-card" id="cardStreak">
+            <div id="statActiveStreak" class="stat-value accent" data-testid="stat-active-streak">44d</div>
+            <div class="stat-label">Active Streak</div>
+          </div>
+          <div class="stat-card" id="cardCompleted">
+            <div id="statCompletedDays" class="stat-value" data-testid="stat-completed-days">168</div>
+            <div class="stat-label">Days Done</div>
+          </div>
+          <div class="stat-card" id="cardPercent">
+            <div id="statYearPercent" class="stat-value" data-testid="stat-year-percent">46.0%</div>
+            <div class="stat-label">Year Goal</div>
+          </div>
+          <div class="stat-card" id="cardBest">
+            <div id="statBestStreak" class="stat-value accent" data-testid="stat-best-streak">44d</div>
+            <div class="stat-label">Best Streak</div>
+          </div>
+        </section>
+
+        <!-- Interactive 365-Day Pixel Grid -->
+        <section class="panel-card" aria-label="365-Day Pixel Matrix">
+          <div class="grid-toolbar">
+            <div class="brush-bar" role="group" aria-label="Paint Level">
+              <button id="brush-0" class="brush-pill" type="button" data-brush="0"><span class="brush-chip" style="background:var(--lvl-0)"></span>0 Empty</button>
+              <button id="brush-1" class="brush-pill" type="button" data-brush="1"><span class="brush-chip" style="background:var(--lvl-1)"></span>1 Light</button>
+              <button id="brush-2" class="brush-pill" type="button" data-brush="2"><span class="brush-chip" style="background:var(--lvl-2)"></span>2 Solid</button>
+              <button id="brush-3" class="brush-pill" type="button" data-brush="3"><span class="brush-chip" style="background:var(--lvl-3)"></span>3 Deep</button>
+              <button id="brush-4" class="brush-pill active" type="button" data-brush="4"><span class="brush-chip" style="background:var(--lvl-4)"></span>4 Peak</button>
+            </div>
+            <div class="grid-toolbar-right">
+              <button id="btnLogToday" class="btn-log-today" type="button" data-testid="log-today-btn">&#10003; Log Today</button>
+              <div id="hoverReadout" class="hover-readout">Click any day to paint</div>
+            </div>
+          </div>
+
+          <div id="matrixFrame" class="matrix-frame">
+            <div class="matrix-scroll-inner">
+              <div id="monthsRow" class="months-row" aria-hidden="true"></div>
+              <div class="matrix-body">
+                <div class="weekdays-col" aria-hidden="true">
+                  <span>M</span><span></span><span>W</span><span></span><span>F</span><span></span><span>S</span>
+                </div>
+                <div id="pixelGrid" class="pixel-grid" data-testid="pixel-grid" role="grid" aria-label="Year habit grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-footer">
+            <span id="gridFooterMeta">Year Matrix &middot; Auto-saved locally</span>
+            <div class="legend-scale" aria-hidden="true">
+              <span>Less</span>
+              <span class="legend-sq" style="background:var(--lvl-0)"></span>
+              <span class="legend-sq" style="background:var(--lvl-1)"></span>
+              <span class="legend-sq" style="background:var(--lvl-2)"></span>
+              <span class="legend-sq" style="background:var(--lvl-3)"></span>
+              <span class="legend-sq" style="background:var(--lvl-4)"></span>
+              <span>More</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Lock-Screen Wallpaper Preview & 1-Tap PNG Export -->
+      <div class="col-right">
+        <section class="panel-card wallpaper-card" aria-label="Lock-Screen Phone Wallpaper Generator">
+          <div class="wallpaper-header-row">
+            <div class="section-kicker" style="margin-bottom:0">
+              <span>Lock-Screen Preview</span>
+            </div>
+            <span class="res-badge" id="wallpaperResBadge">1170 &times; 2532 PNG</span>
+          </div>
+
+          <div class="phone-stage">
+            <div class="phone-bezel">
+              <div class="phone-screen">
+                <canvas
+                  id="wallpaperPreviewCanvas"
+                  width="390"
+                  height="844"
+                  data-testid="wallpaper-preview-canvas"
+                  aria-label="Live phone lock-screen wallpaper preview"
+                ></canvas>
+                <div class="lockscreen-clock-overlay" aria-hidden="true">
+                  <div class="dynamic-island"></div>
+                  <div id="lockScreenDate" class="lock-date"></div>
+                  <div class="lock-time">9:41</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wallpaper-actions">
+            <button id="btnExportWallpaper" class="btn-export" type="button" data-testid="export-wallpaper-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download 1170&times;2532 PNG</span>
+            </button>
+            <div class="export-submeta" id="wallpaperMetaText">Clock-safe top zone &middot; Crisp Retina lock screen</div>
+            <div class="export-status-pill" id="exportStatusPill" data-testid="export-status-pill"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="exportToast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "yearpixels_studio_v1";
+      const NOW = new Date();
+      const YEAR = NOW.getFullYear();
+      const IS_LEAP = (YEAR % 4 === 0 && YEAR % 100 !== 0) || YEAR % 400 === 0;
+      const TOTAL_DAYS = IS_LEAP ? 366 : 365;
+      const JAN1_LOCAL = new Date(YEAR, 0, 1);
+      const TODAY_LOCAL = new Date(YEAR, NOW.getMonth(), NOW.getDate());
+      const TODAY_IDX = Math.max(0, Math.min(TOTAL_DAYS - 1, Math.round((TODAY_LOCAL - JAN1_LOCAL) / 86400000)));
+      const JAN1_MON_OFFSET = (JAN1_LOCAL.getDay() + 6) % 7; // Mon=0 .. Sun=6
+      const TOTAL_WEEKS = Math.ceil((JAN1_MON_OFFSET + TOTAL_DAYS) / 7);
+      const LOCK_DATE_STR = NOW.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+      const EXPORT_W = 1170;
+      const EXPORT_H = 2532;
+      const LEVEL_NAMES = ["Empty", "Light", "Solid", "Deep", "Peak"];
+
+      const PALETTES = {
+        emerald: {
+          id: "emerald",
+          name: "Emerald Matrix",
+          bgBase: "#050b12",
+          bgGlow1: "rgba(16, 185, 129, 0.20)",
+          bgGlow2: "rgba(52, 211, 153, 0.13)",
+          accent: "#10b981",
+          accentBright: "#34d399",
+          accentSoft: "rgba(16, 185, 129, 0.18)",
+          borderStrong: "rgba(52, 211, 153, 0.50)",
+          btnGrad: "linear-gradient(135deg, #10b981, #34d399)",
+          btnText: "#032216",
+          levels: ["#131e31", "#064e3b", "#059669", "#10b981", "#34d399"],
+          levelGlow: "rgba(52, 211, 153, 0.72)",
+          wallTop: "#030a0f",
+          wallMid: "#061b18",
+          wallBot: "#03070d",
+          wallOrb1: "rgba(16, 185, 129, 0.34)",
+          wallOrb2: "rgba(52, 211, 153, 0.22)",
+        },
+        sunset: {
+          id: "sunset",
+          name: "Sunset Ember",
+          bgBase: "#0c070b",
+          bgGlow1: "rgba(249, 115, 22, 0.22)",
+          bgGlow2: "rgba(251, 113, 133, 0.15)",
+          accent: "#f97316",
+          accentBright: "#fb923c",
+          accentSoft: "rgba(249, 115, 22, 0.18)",
+          borderStrong: "rgba(251, 146, 60, 0.52)",
+          btnGrad: "linear-gradient(135deg, #f97316, #facc15)",
+          btnText: "#270d02",
+          levels: ["#1f151e", "#7c2d12", "#c2410c", "#f97316", "#fde047"],
+          levelGlow: "rgba(253, 224, 71, 0.68)",
+          wallTop: "#0c060c",
+          wallMid: "#220d0e",
+          wallBot: "#080409",
+          wallOrb1: "rgba(249, 115, 22, 0.36)",
+          wallOrb2: "rgba(244, 63, 94, 0.24)",
+        },
+        violet: {
+          id: "violet",
+          name: "Cyber Violet",
+          bgBase: "#070513",
+          bgGlow1: "rgba(168, 85, 247, 0.24)",
+          bgGlow2: "rgba(232, 121, 249, 0.15)",
+          accent: "#a855f7",
+          accentBright: "#e879f9",
+          accentSoft: "rgba(168, 85, 247, 0.20)",
+          borderStrong: "rgba(232, 121, 249, 0.52)",
+          btnGrad: "linear-gradient(135deg, #9333ea, #e879f9)",
+          btnText: "#1c052b",
+          levels: ["#17122b", "#4c1d95", "#7c3aed", "#a855f7", "#f0abfc"],
+          levelGlow: "rgba(240, 171, 252, 0.72)",
+          wallTop: "#060412",
+          wallMid: "#180b30",
+          wallBot: "#05030e",
+          wallOrb1: "rgba(168, 85, 247, 0.38)",
+          wallOrb2: "rgba(232, 121, 249, 0.24)",
+        },
+        ocean: {
+          id: "ocean",
+          name: "Ocean Mint",
+          bgBase: "#040a12",
+          bgGlow1: "rgba(6, 182, 212, 0.22)",
+          bgGlow2: "rgba(94, 234, 212, 0.14)",
+          accent: "#06b6d4",
+          accentBright: "#5eead4",
+          accentSoft: "rgba(6, 182, 212, 0.18)",
+          borderStrong: "rgba(94, 234, 212, 0.50)",
+          btnGrad: "linear-gradient(135deg, #06b6d4, #5eead4)",
+          btnText: "#04222b",
+          levels: ["#0f1c2b", "#164e63", "#0891b2", "#22d3ee", "#5eead4"],
+          levelGlow: "rgba(94, 234, 212, 0.70)",
+          wallTop: "#030912",
+          wallMid: "#061e2b",
+          wallBot: "#03070f",
+          wallOrb1: "rgba(6, 182, 212, 0.36)",
+          wallOrb2: "rgba(94, 234, 212, 0.24)",
+        },
+      };
+
+      // Deterministic pseudo-random helper for realistic starter year data
+      function seededRand(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function createStarterLevels() {
+        const arr = new Array(TOTAL_DAYS).fill(0);
+        const rng = seededRand(202606);
+        // Organic habit history from Jan through Oct (days 0..308)
+        for (let i = 0; i < TODAY_IDX - 45; i++) {
+          const wave = Math.sin(i / 14) * 0.22 + 0.48;
+          if (rng() < wave) {
+            const r = rng();
+            arr[i] = r < 0.22 ? 1 : r < 0.54 ? 2 : r < 0.82 ? 3 : 4;
+          }
+        }
+        // Leave a 1-day gap at TODAY_IDX - 45, with 5 solid days right before it
+        if (TODAY_IDX >= 45) {
+          for (let i = Math.max(0, TODAY_IDX - 50); i <= TODAY_IDX - 46; i++) {
+            arr[i] = (i % 3) + 2;
+          }
+          arr[TODAY_IDX - 45] = 0;
+        }
+
+        // Rich active streak ending yesterday (up to 44 days)
+        const streakStart = Math.max(0, TODAY_IDX - 44);
+        const streakSpan = Math.max(1, TODAY_IDX - streakStart);
+        for (let i = streakStart; i <= TODAY_IDX - 1; i++) {
+          const progress = (i - streakStart) / streakSpan;
+          const r = rng();
+          if (progress > 0.72) {
+            arr[i] = r < 0.35 ? 3 : 4;
+          } else if (progress > 0.35) {
+            arr[i] = r < 0.25 ? 2 : r < 0.68 ? 3 : 4;
+          } else {
+            arr[i] = r < 0.25 ? 1 : r < 0.65 ? 2 : 3;
+          }
+        }
+        // Today (TODAY_IDX) starts open (0) so user's very first tap checks off today & jumps streak to 45d!
+        arr[TODAY_IDX] = 0;
+        return arr;
+      }
+
+      function dayIndexToDateStr(idx) {
+        const d = new Date(Date.UTC(YEAR, 0, 1 + idx));
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const iso = d.toISOString().slice(0, 10);
+        return {
+          iso,
+          pretty: `${months[d.getUTCMonth()]} ${d.getUTCDate()}, ${YEAR}`,
+        };
+      }
+
+      function computeStats(levels) {
+        let completedDays = 0;
+        let bestStreak = 0;
+        let run = 0;
+        for (let i = 0; i < TOTAL_DAYS; i++) {
+          if (levels[i] > 0) {
+            completedDays++;
+            run++;
+            if (run > bestStreak) bestStreak = run;
+          } else {
+            run = 0;
+          }
+        }
+
+        // Active streak counts consecutive filled days ending at TODAY_IDX (or yesterday if today not yet checked)
+        let activeStreak = 0;
+        let cursor = levels[TODAY_IDX] > 0 ? TODAY_IDX : (levels[TODAY_IDX - 1] > 0 ? TODAY_IDX - 1 : -1);
+        while (cursor >= 0 && levels[cursor] > 0) {
+          activeStreak++;
+          cursor--;
+        }
+        // If user painted future days past TODAY_IDX contiguous with TODAY_IDX, extend gracefully
+        if (levels[TODAY_IDX] > 0) {
+          let fwd = TODAY_IDX + 1;
+          while (fwd < TOTAL_DAYS && levels[fwd] > 0) {
+            activeStreak++;
+            fwd++;
+          }
+        }
+
+        const yearPercent = Math.round((completedDays / TOTAL_DAYS) * 1000) / 10;
+        return { activeStreak, bestStreak, completedDays, yearPercent };
+      }
+
+      // App State
+      const state = {
+        habitTitle: "Daily Deep Work",
+        palette: "emerald",
+        brush: 4,
+        levels: createStarterLevels(),
+        lastExportDataUrl: "",
+        lastExportWidth: 0,
+        lastExportHeight: 0,
+        exportCount: 0,
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.habitTitle === "string" && parsed.habitTitle.trim()) {
+            state.habitTitle = parsed.habitTitle.slice(0, 32);
+          }
+          if (typeof parsed.palette === "string" && PALETTES[parsed.palette]) {
+            state.palette = parsed.palette;
+          }
+          if (Array.isArray(parsed.levels) && parsed.levels.length === TOTAL_DAYS) {
+            state.levels = parsed.levels.map((v) => Math.max(0, Math.min(4, Number(v) || 0)));
+          }
+        } catch {
+          // Ignore corrupted storage
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              habitTitle: state.habitTitle,
+              palette: state.palette,
+              levels: state.levels,
+            }),
+          );
+        } catch {
+          // Storage unavailable
+        }
+      }
+
+      // DOM Refs
+      const appRoot = document.getElementById("appRoot");
+      const habitTitleInput = document.getElementById("habitTitleInput");
+      const matrixFrame = document.getElementById("matrixFrame");
+      const monthsRow = document.getElementById("monthsRow");
+      const pixelGrid = document.getElementById("pixelGrid");
+      const gridFooterMeta = document.getElementById("gridFooterMeta");
+      const lockScreenDate = document.getElementById("lockScreenDate");
+      const btnLogToday = document.getElementById("btnLogToday");
+      const hoverReadout = document.getElementById("hoverReadout");
+      const statActiveStreak = document.getElementById("statActiveStreak");
+      const statCompletedDays = document.getElementById("statCompletedDays");
+      const statYearPercent = document.getElementById("statYearPercent");
+      const statBestStreak = document.getElementById("statBestStreak");
+      const previewCanvas = document.getElementById("wallpaperPreviewCanvas");
+      const btnExportWallpaper = document.getElementById("btnExportWallpaper");
+      const btnDemoFill = document.getElementById("btnDemoFill");
+      const btnClearGrid = document.getElementById("btnClearGrid");
+      const exportStatusPill = document.getElementById("exportStatusPill");
+      const exportToast = document.getElementById("exportToast");
+
+      let toastTimer = null;
+      function showToast(msg, onUndo) {
+        exportToast.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        exportToast.appendChild(span);
+        if (typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.textContent = "Undo";
+          btn.addEventListener("click", () => {
+            if (toastTimer) clearTimeout(toastTimer);
+            exportToast.classList.remove("show");
+            onUndo();
+          });
+          exportToast.appendChild(btn);
+        }
+        exportToast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => exportToast.classList.remove("show"), typeof onUndo === "function" ? 6000 : 2600);
+      }
+
+      function pulseCard(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove("pulse");
+        void el.offsetWidth;
+        el.classList.add("pulse");
+        setTimeout(() => el.classList.remove("pulse"), 320);
+      }
+
+      function applyPaletteCss(paletteKey) {
+        const p = PALETTES[paletteKey] || PALETTES.emerald;
+        const root = document.documentElement.style;
+        root.setProperty("--bg-base", p.bgBase);
+        root.setProperty("--bg-glow-1", p.bgGlow1);
+        root.setProperty("--bg-glow-2", p.bgGlow2);
+        root.setProperty("--accent", p.accent);
+        root.setProperty("--accent-bright", p.accentBright);
+        root.setProperty("--accent-soft", p.accentSoft);
+        root.setProperty("--border-strong", p.borderStrong);
+        root.setProperty("--btn-grad", p.btnGrad);
+        root.setProperty("--btn-text", p.btnText);
+        root.setProperty("--lvl-0", p.levels[0]);
+        root.setProperty("--lvl-1", p.levels[1]);
+        root.setProperty("--lvl-2", p.levels[2]);
+        root.setProperty("--lvl-3", p.levels[3]);
+        root.setProperty("--lvl-4", p.levels[4]);
+        root.setProperty("--lvl-4-glow", p.levelGlow);
+        appRoot.dataset.palette = p.id;
+
+        document.querySelectorAll(".palette-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.palette === p.id);
+        });
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      /**
+       * Renders the full 1170x2532 Lock-Screen Wallpaper onto any target canvas
+       * (scales seamlessly to preview canvas 390x844 or full-res export 1170x2532).
+       */
+      function renderWallpaperToCanvas(canvas) {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const scale = canvas.width / EXPORT_W;
+        const p = PALETTES[state.palette] || PALETTES.emerald;
+        const stats = computeStats(state.levels);
+        const title = (state.habitTitle || "Daily Habit").trim();
+
+        ctx.save();
+        ctx.scale(scale, scale);
+
+        // 1. Deep Atmospheric Wallpaper Backdrop
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, EXPORT_H);
+        bgGrad.addColorStop(0, p.wallTop);
+        bgGrad.addColorStop(0.52, p.wallMid);
+        bgGrad.addColorStop(1, p.wallBot);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, EXPORT_W, EXPORT_H);
+
+        // Ambient glowing orbs (positioned cleanly around matrix)
+        const orb1 = ctx.createRadialGradient(260, 1080, 20, 260, 1080, 620);
+        orb1.addColorStop(0, p.wallOrb1);
+        orb1.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = orb1;
+        ctx.fillRect(0, 400, EXPORT_W, 1400);
+
+        const orb2 = ctx.createRadialGradient(940, 1780, 20, 940, 1780, 580);
+        orb2.addColorStop(0, p.wallOrb2);
+        orb2.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = orb2;
+        ctx.fillRect(200, 1100, EXPORT_W, 1300);
+
+        // Subtle dark micro-dots in top clock-safe zone (keeps iOS/Android clock razor readable)
+        ctx.fillStyle = "rgba(255,255,255,0.035)";
+        for (let gy = 90; gy < 640; gy += 64) {
+          for (let gx = 90; gx < EXPORT_W - 60; gx += 64) {
+            ctx.beginPath();
+            ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 2. Clock-safe divider + YearPixels Studio Badge (starts at y = 710)
+        const pillW = 356;
+        const pillH = 54;
+        const pillX = (EXPORT_W - pillW) / 2;
+        const pillY = 710;
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 27);
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = p.accentBright;
+        ctx.stroke();
+
+        ctx.fillStyle = p.accentBright;
+        ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${YEAR} YEAR IN PIXELS`, EXPORT_W / 2, pillY + pillH / 2 + 1);
+
+        // 3. Habit Title
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '900 68px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.fillText(title.toUpperCase(), EXPORT_W / 2, 832, 1020);
+
+        // 4. Stats Row inside Wallpaper
+        const statCards = [
+          { k: "STREAK", v: `${stats.activeStreak}d` },
+          { k: "COMPLETED", v: `${stats.completedDays}/${TOTAL_DAYS}` },
+          { k: "YEAR", v: `${stats.yearPercent.toFixed(1)}%` },
+        ];
+        const cardW = 304;
+        const cardH = 112;
+        const cardGap = 24;
+        const totalCardsW = cardW * 3 + cardGap * 2;
+        const cardsX0 = (EXPORT_W - totalCardsW) / 2;
+        const cardsY = 902;
+
+        statCards.forEach((sc, idx) => {
+          const cx = cardsX0 + idx * (cardW + cardGap);
+          drawRoundedRect(ctx, cx, cardsY, cardW, cardH, 24);
+          ctx.fillStyle = "rgba(7, 12, 24, 0.72)";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = idx === 0 ? p.accentBright : "rgba(148, 163, 184, 0.24)";
+          ctx.stroke();
+
+          ctx.fillStyle = idx === 0 ? p.accentBright : "#f8fafc";
+          ctx.font = '900 42px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          ctx.fillText(sc.v, cx + cardW / 2, cardsY + 46);
+
+          ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
+          ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          ctx.fillText(sc.k, cx + cardW / 2, cardsY + 86);
+        });
+
+        // 5. Glowing 365-Day Pixel Matrix Card (21 cols x 18 rows = 378 slots, 365 days!)
+        const frameX = 68;
+        const frameY = 1054;
+        const frameW = EXPORT_W - 136;
+        const frameH = 928;
+        drawRoundedRect(ctx, frameX, frameY, frameW, frameH, 38);
+        ctx.fillStyle = "rgba(6, 10, 20, 0.78)";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.stroke();
+
+        const cols = 21;
+        const rows = 18;
+        const cellSize = 37;
+        const cellGap = 9.5;
+        const gridW = cols * cellSize + (cols - 1) * cellGap;
+        const gridH = rows * cellSize + (rows - 1) * cellGap;
+        const gx0 = (EXPORT_W - gridW) / 2;
+        const gy0 = frameY + (frameH - gridH) / 2;
+
+        for (let i = 0; i < TOTAL_DAYS; i++) {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          const x = gx0 + c * (cellSize + cellGap);
+          const y = gy0 + r * (cellSize + cellGap);
+          const lvl = state.levels[i] || 0;
+
+          ctx.save();
+          if (lvl === 4) {
+            ctx.shadowColor = p.accentBright;
+            ctx.shadowBlur = 18;
+          } else if (lvl === 3) {
+            ctx.shadowColor = p.accent;
+            ctx.shadowBlur = 10;
+          }
+          drawRoundedRect(ctx, x, y, cellSize, cellSize, 9);
+          ctx.fillStyle = p.levels[lvl];
+          ctx.fill();
+
+          if (lvl === 0) {
+            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+            ctx.stroke();
+          } else {
+            // Subtle glass highlight on top edge of painted pixels
+            ctx.fillStyle = "rgba(255,255,255,0.16)";
+            drawRoundedRect(ctx, x + 4, y + 3, cellSize - 8, 6, 3);
+            ctx.fill();
+          }
+
+          if (i === TODAY_IDX) {
+            ctx.shadowBlur = 0;
+            drawRoundedRect(ctx, x - 3, y - 3, cellSize + 6, cellSize + 6, 11);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 6. Bottom Progress Bar & Legend (above iOS bottom flashlight/camera safe margin)
+        const barW = 940;
+        const barH = 18;
+        const barX = (EXPORT_W - barW) / 2;
+        const barY = 2046;
+        drawRoundedRect(ctx, barX, barY, barW, barH, 9);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fill();
+
+        const fillW = Math.max(18, Math.round(barW * (stats.completedDays / TOTAL_DAYS)));
+        drawRoundedRect(ctx, barX, barY, fillW, barH, 9);
+        const progGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+        progGrad.addColorStop(0, p.accent);
+        progGrad.addColorStop(1, p.accentBright);
+        ctx.fillStyle = progGrad;
+        ctx.fill();
+
+        // Legend swatches centered below bar
+        const legY = 2116;
+        const legCell = 24;
+        const legGap = 10;
+        const totalLegW = 5 * legCell + 4 * legGap;
+        const legX0 = (EXPORT_W - totalLegW) / 2;
+        ctx.fillStyle = "rgba(148,163,184,0.8)";
+        ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.textAlign = "right";
+        ctx.fillText("LESS", legX0 - 18, legY + legCell / 2 + 1);
+        for (let l = 0; l < 5; l++) {
+          drawRoundedRect(ctx, legX0 + l * (legCell + legGap), legY, legCell, legCell, 6);
+          ctx.fillStyle = p.levels[l];
+          ctx.fill();
+        }
+        ctx.fillStyle = "rgba(148,163,184,0.8)";
+        ctx.textAlign = "left";
+        ctx.fillText("MORE", legX0 + totalLegW + 18, legY + legCell / 2 + 1);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(148, 163, 184, 0.56)";
+        ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+        ctx.fillText(`YEARPIXELS STUDIO  •  ${p.name.toUpperCase()}`, EXPORT_W / 2, 2210);
+
+        ctx.restore();
+      }
+
+      function syncExposedState(stats) {
+        window.__yearPixelsState = {
+          habitTitle: state.habitTitle,
+          palette: state.palette,
+          brush: state.brush,
+          activeStreak: stats.activeStreak,
+          bestStreak: stats.bestStreak,
+          completedDays: stats.completedDays,
+          yearPercent: stats.yearPercent,
+          todayIndex: TODAY_IDX,
+          todayLevel: state.levels[TODAY_IDX],
+          lastExportWidth: state.lastExportWidth,
+          lastExportHeight: state.lastExportHeight,
+          lastExportDataUrl: state.lastExportDataUrl,
+          exportCount: state.exportCount,
+          levels: [...state.levels],
+        };
+      }
+
+      function updateLogTodayBtn() {
+        const logged = state.levels[TODAY_IDX] > 0;
+        const shortToday = NOW.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        btnLogToday.classList.toggle("logged", logged);
+        btnLogToday.textContent = logged ? `✓ Logged Today (${shortToday})` : `✓ Log Today (${shortToday})`;
+      }
+
+      function updateStatsAndPreview(pulseStats = false) {
+        const stats = computeStats(state.levels);
+        statActiveStreak.textContent = `${stats.activeStreak}d`;
+        statCompletedDays.textContent = String(stats.completedDays);
+        statYearPercent.textContent = `${stats.yearPercent.toFixed(1)}%`;
+        statBestStreak.textContent = `${stats.bestStreak}d`;
+        updateLogTodayBtn();
+        if (pulseStats) {
+          pulseCard("cardStreak");
+          pulseCard("cardCompleted");
+        }
+        renderWallpaperToCanvas(previewCanvas);
+        syncExposedState(stats);
+      }
+
+      function buildMonthHeaders() {
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        monthsRow.style.gridTemplateColumns = `repeat(${TOTAL_WEEKS}, var(--cell-track))`;
+        monthsRow.innerHTML = "";
+        for (let m = 0; m < 12; m++) {
+          const mStart = new Date(YEAR, m, 1);
+          const dayIdx = Math.round((mStart - JAN1_LOCAL) / 86400000);
+          const colStart = Math.floor((JAN1_MON_OFFSET + dayIdx) / 7) + 1;
+          const colEnd = Math.min(TOTAL_WEEKS + 1, colStart + 4);
+          const span = document.createElement("span");
+          span.textContent = monthNames[m];
+          span.style.gridColumn = `${colStart} / ${colEnd}`;
+          monthsRow.appendChild(span);
+        }
+      }
+
+      function buildPixelGrid() {
+        pixelGrid.style.gridTemplateColumns = `repeat(${TOTAL_WEEKS}, var(--cell-track))`;
+        const frag = document.createDocumentFragment();
+        for (let s = 0; s < JAN1_MON_OFFSET; s++) {
+          const spacer = document.createElement("div");
+          spacer.className = "pixel-spacer";
+          spacer.setAttribute("aria-hidden", "true");
+          frag.appendChild(spacer);
+        }
+        for (let i = 0; i < TOTAL_DAYS; i++) {
+          const { iso, pretty } = dayIndexToDateStr(i);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.id = `cell-${i}`;
+          btn.className = "pixel-cell" + (i === TODAY_IDX ? " is-today" : "");
+          btn.dataset.dayIndex = String(i);
+          btn.dataset.date = iso;
+          btn.dataset.level = String(state.levels[i]);
+          if (i === TODAY_IDX) btn.dataset.today = "true";
+          btn.title = `${pretty} — ${LEVEL_NAMES[state.levels[i]]}`;
+          btn.setAttribute("aria-label", `${pretty}, level ${state.levels[i]} ${LEVEL_NAMES[state.levels[i]]}`);
+
+          btn.addEventListener("mouseenter", () => {
+            const cur = state.levels[i];
+            hoverReadout.textContent = `${pretty} · L${cur} ${LEVEL_NAMES[cur]}`;
+          });
+
+          btn.addEventListener("click", () => {
+            const cur = state.levels[i];
+            const next = cur === state.brush ? (cur + 1) % 5 : state.brush;
+            state.levels[i] = next;
+            btn.dataset.level = String(next);
+            btn.title = `${pretty} — ${LEVEL_NAMES[next]}`;
+            btn.setAttribute("aria-label", `${pretty}, level ${next} ${LEVEL_NAMES[next]}`);
+            btn.classList.remove("just-painted");
+            void btn.offsetWidth;
+            btn.classList.add("just-painted");
+            hoverReadout.textContent = `${pretty} · L${next} ${LEVEL_NAMES[next]}`;
+            saveState();
+            updateStatsAndPreview(true);
+          });
+
+          frag.appendChild(btn);
+        }
+        pixelGrid.innerHTML = "";
+        pixelGrid.appendChild(frag);
+      }
+
+      function scrollMatrixToToday() {
+        const todayCell = document.getElementById(`cell-${TODAY_IDX}`);
+        if (!todayCell || !matrixFrame) return;
+        if (matrixFrame.scrollWidth > matrixFrame.clientWidth + 4) {
+          const target = Math.max(0, todayCell.offsetLeft - Math.round(matrixFrame.clientWidth * 0.65));
+          matrixFrame.scrollLeft = target;
+        }
+      }
+
+      function syncAllGridCells() {
+        const cells = pixelGrid.querySelectorAll(".pixel-cell");
+        for (let i = 0; i < TOTAL_DAYS && i < cells.length; i++) {
+          const lvl = state.levels[i];
+          const el = cells[i];
+          el.dataset.level = String(lvl);
+          const { pretty } = dayIndexToDateStr(i);
+          el.title = `${pretty} — ${LEVEL_NAMES[lvl]}`;
+          el.setAttribute("aria-label", `${pretty}, level ${lvl} ${LEVEL_NAMES[lvl]}`);
+        }
+      }
+
+      function setBrush(lvl) {
+        state.brush = Math.max(0, Math.min(4, Number(lvl) || 0));
+        document.querySelectorAll(".brush-pill").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.brush) === state.brush);
+        });
+        syncExposedState(computeStats(state.levels));
+      }
+
+      function triggerDownloadUrl(url, filename, shouldRevoke) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        if (shouldRevoke) {
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+      }
+
+      function exportWallpaperPng() {
+        const offscreen = document.createElement("canvas");
+        offscreen.width = EXPORT_W;
+        offscreen.height = EXPORT_H;
+        renderWallpaperToCanvas(offscreen);
+
+        const dataUrl = offscreen.toDataURL("image/png");
+        state.lastExportDataUrl = dataUrl;
+        state.lastExportWidth = EXPORT_W;
+        state.lastExportHeight = EXPORT_H;
+        state.exportCount += 1;
+
+        const slug = (state.habitTitle || "yearpixels")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "yearpixels";
+        const filename = `yearpixels-${slug}-${state.palette}-${EXPORT_W}x${EXPORT_H}.png`;
+
+        if (typeof offscreen.toBlob === "function") {
+          offscreen.toBlob((blob) => {
+            if (blob) {
+              const kb = Math.max(1, Math.round(blob.size / 1024));
+              const blobUrl = URL.createObjectURL(blob);
+              triggerDownloadUrl(blobUrl, filename, true);
+              exportStatusPill.textContent = `Saved ${EXPORT_W}×${EXPORT_H} PNG (${kb} KB)`;
+              exportStatusPill.classList.add("visible");
+            } else {
+              triggerDownloadUrl(dataUrl, filename, false);
+              const approxKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+              exportStatusPill.textContent = `Saved ${EXPORT_W}×${EXPORT_H} PNG (${approxKb} KB)`;
+              exportStatusPill.classList.add("visible");
+            }
+          }, "image/png");
+        } else {
+          triggerDownloadUrl(dataUrl, filename, false);
+          const approxKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+          exportStatusPill.textContent = `Saved ${EXPORT_W}×${EXPORT_H} PNG (${approxKb} KB)`;
+          exportStatusPill.classList.add("visible");
+        }
+
+        showToast(`Wallpaper exported · ${EXPORT_W}×${EXPORT_H} PNG ready!`);
+        syncExposedState(computeStats(state.levels));
+        return dataUrl;
+      }
+
+      // Wire events
+      habitTitleInput.addEventListener("input", () => {
+        state.habitTitle = habitTitleInput.value.trim() || "Daily Habit";
+        saveState();
+        updateStatsAndPreview(false);
+      });
+
+      document.querySelectorAll(".palette-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.palette;
+          if (!key || !PALETTES[key]) return;
+          state.palette = key;
+          applyPaletteCss(key);
+          saveState();
+          updateStatsAndPreview(false);
+          showToast(`Theme: ${PALETTES[key].name}`);
+        });
+      });
+
+      document.querySelectorAll(".brush-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setBrush(Number(btn.dataset.brush));
+        });
+      });
+
+      const restoreLevels = (snapshot) => {
+        state.levels = snapshot;
+        syncAllGridCells();
+        saveState();
+        updateStatsAndPreview(true);
+        showToast("Previous grid restored");
+      };
+
+      btnLogToday.addEventListener("click", () => {
+        const cur = state.levels[TODAY_IDX];
+        const paintLvl = state.brush > 0 ? state.brush : 4;
+        const next = cur > 0 ? 0 : paintLvl;
+        state.levels[TODAY_IDX] = next;
+        const cell = document.getElementById(`cell-${TODAY_IDX}`);
+        if (cell) {
+          const { pretty } = dayIndexToDateStr(TODAY_IDX);
+          cell.dataset.level = String(next);
+          cell.title = `${pretty} — ${LEVEL_NAMES[next]}`;
+          cell.setAttribute("aria-label", `${pretty}, level ${next} ${LEVEL_NAMES[next]}`);
+          cell.classList.remove("just-painted");
+          void cell.offsetWidth;
+          cell.classList.add("just-painted");
+        }
+        saveState();
+        updateStatsAndPreview(true);
+        scrollMatrixToToday();
+        const stats = computeStats(state.levels);
+        showToast(next > 0 ? `Today logged! ${stats.activeStreak}d active streak` : "Today unchecked");
+      });
+
+      btnDemoFill.addEventListener("click", () => {
+        const snapshot = state.levels.slice();
+        state.levels = createStarterLevels();
+        state.levels[TODAY_IDX] = 4;
+        syncAllGridCells();
+        saveState();
+        updateStatsAndPreview(true);
+        const stats = computeStats(state.levels);
+        showToast(`Demo year populated · ${stats.activeStreak}d streak!`, () => restoreLevels(snapshot));
+      });
+
+      btnClearGrid.addEventListener("click", () => {
+        const snapshot = state.levels.slice();
+        state.levels = new Array(TOTAL_DAYS).fill(0);
+        syncAllGridCells();
+        saveState();
+        updateStatsAndPreview(true);
+        showToast("Grid cleared — ready for a fresh year", () => restoreLevels(snapshot));
+      });
+
+      btnExportWallpaper.addEventListener("click", () => {
+        exportWallpaperPng();
+      });
+
+      // Expose helper for programmatic verification
+      window.__yearPixelsApi = {
+        exportWallpaperPng,
+        setPalette: (p) => {
+          if (PALETTES[p]) {
+            state.palette = p;
+            applyPaletteCss(p);
+            saveState();
+            updateStatsAndPreview(false);
+          }
+        },
+      };
+
+      // Boot
+      loadState();
+      habitTitleInput.value = state.habitTitle;
+      if (lockScreenDate) lockScreenDate.textContent = LOCK_DATE_STR;
+      if (gridFooterMeta) gridFooterMeta.textContent = `${YEAR} · ${TOTAL_WEEKS}×7 Year Matrix (${TOTAL_DAYS} days) · Auto-saved locally`;
+      applyPaletteCss(state.palette);
+      buildMonthHeaders();
+      buildPixelGrid();
+      setBrush(4);
+      updateStatsAndPreview(false);
+      requestAnimationFrame(scrollMatrixToToday);
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/habit_grid_wallpaper/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

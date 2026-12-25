@@ -1,0 +1,4672 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Shorts, Reels &amp; Thumbnail Safe-Zone Checker — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-glow-1: rgba(56, 189, 248, 0.14);
+      --bg-glow-2: rgba(244, 63, 94, 0.10);
+      --bg-glow-3: rgba(16, 185, 129, 0.10);
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --panel-inner: rgba(9, 14, 28, 0.86);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.48);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(52, 211, 153, 0.5);
+      --rose: #fb7185;
+      --rose-strong: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.16);
+      --rose-border: rgba(244, 63, 94, 0.55);
+      --amber: #fbbf24;
+      --purple: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 42%),
+        radial-gradient(circle at 88% 18%, var(--bg-glow-2), transparent 42%),
+        radial-gradient(circle at 50% 92%, var(--bg-glow-3), transparent 45%),
+        var(--bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Toast — strictly top: 8px so mobile & capture iframe never collide with bottom-left #actionChip */
+    .toast {
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 9999;
+      background: rgba(10, 16, 30, 0.96);
+      border: 1.5px solid var(--emerald);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 16px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.16));
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.18);
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    }
+
+    .btn-ghost {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-inner);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
+    }
+
+    /* Top-Level Stage Mode Switcher */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(12, 19, 36, 0.84);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 6px;
+    }
+
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      flex: 1;
+      min-width: 280px;
+      max-width: 680px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mode-btn:hover {
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.08);
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.20), rgba(52, 211, 153, 0.14));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+    }
+    .mode-btn[data-mode="thumbnail"].active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(251, 191, 36, 0.12));
+      border-color: var(--rose);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.18);
+    }
+    .mode-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+    }
+    .mode-btn.active .mode-tag {
+      background: rgba(7, 11, 20, 0.68);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+    }
+
+    .mode-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-right: 10px;
+      font-weight: 600;
+    }
+
+    /* Main Desktop 2-Column Studio Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 400px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .workspace.mode-thumbnail {
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.85fr);
+    }
+    .workspace.mode-thumbnail .margin-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .spec-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Left Column: Interactive Stage */
+    .stage-panel {
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .phone-bezel {
+      position: relative;
+      width: 344px;
+      aspect-ratio: 9 / 16;
+      border-radius: 24px;
+      padding: 6px;
+      background: linear-gradient(155deg, rgba(148, 163, 184, 0.26), rgba(15, 23, 42, 0.92));
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.56);
+      flex-shrink: 0;
+      transition: box-shadow 0.2s ease, width 0.2s ease;
+    }
+
+    .workspace.mode-thumbnail .phone-bezel {
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      padding: 5px;
+    }
+
+    .phone-bezel.drag-over {
+      box-shadow: 0 0 0 3px var(--cyan), 0 22px 50px rgba(56, 189, 248, 0.35);
+    }
+
+    #preview-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 19px;
+      background: #090d16;
+      cursor: grab;
+      touch-action: none;
+    }
+    .workspace.mode-thumbnail #preview-canvas {
+      border-radius: 12px;
+    }
+    #preview-canvas.dragging {
+      cursor: grabbing;
+    }
+    #preview-canvas.no-caption {
+      cursor: default;
+    }
+
+    /* Video Frame Scrubber */
+    .video-scrubber {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel-inner);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+    }
+    .video-scrubber.visible {
+      display: flex;
+    }
+    .scrubber-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .scrubber-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .scrub-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .scrub-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.18);
+    }
+    .scrub-btn.primary {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+    }
+    .scrub-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #bae6fd;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sample-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .sample-btn {
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-inner);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 6px;
+    }
+    .sample-btn:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
+    }
+    .sample-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .upload-btn {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px dashed rgba(56, 189, 248, 0.48);
+      background: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .upload-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+    }
+
+    #file-upload {
+      display: none;
+    }
+
+    /* Right Column: Controls */
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Platform Switcher Grid */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .platform-btn {
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--panel-inner);
+      color: #cbd5e1;
+      padding: 9px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+      transition: all 0.15s ease;
+      min-width: 0;
+    }
+    .platform-btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #ffffff;
+    }
+    .platform-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+    }
+    .platform-btn[data-platform="universal"].active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--emerald);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.18);
+    }
+    .platform-btn[data-platform="shorts"].active {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: #fb7185;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.18);
+    }
+    .platform-btn[data-platform="reels"].active {
+      background: rgba(192, 132, 252, 0.16);
+      border-color: #c084fc;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.18);
+    }
+
+    .plat-name {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .plat-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .platform-btn.active .plat-sub {
+      color: #e2e8f0;
+    }
+
+    /* Guide Toggles Row */
+    .toggles-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-inner);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .chip-toggle:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #ffffff;
+    }
+    .chip-toggle input {
+      accent-color: var(--cyan);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+    .chip-toggle.on {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+    }
+
+    /* Live Collision Verdict Card */
+    .verdict-card {
+      border-radius: 15px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--emerald-border);
+      background: var(--emerald-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .verdict-card.danger {
+      border-color: var(--rose-border);
+      background: var(--rose-bg);
+    }
+    .verdict-card.neutral {
+      border-color: rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .verdict-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .verdict-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #a7f3d0;
+    }
+    .verdict-card.danger .verdict-status {
+      color: #fecdd3;
+    }
+    .verdict-card.neutral .verdict-status {
+      color: #bae6fd;
+    }
+
+    .verdict-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      flex-shrink: 0;
+    }
+    .verdict-card.danger .verdict-dot {
+      background: var(--rose-strong);
+      box-shadow: 0 0 12px var(--rose-strong);
+    }
+    .verdict-card.neutral .verdict-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .margin-summary {
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #e2e8f0;
+      background: rgba(7, 11, 20, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* 4-Margin Readout Grid (Top, Bottom, Left, Right with px & %) */
+    .margin-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .margin-cell {
+      background: rgba(7, 11, 20, 0.64);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .margin-cell.fail {
+      border-color: rgba(244, 63, 94, 0.68);
+      background: rgba(136, 19, 55, 0.38);
+    }
+    .margin-cell-k {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .margin-cell-v {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .margin-cell-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .margin-cell.fail .margin-cell-v,
+    .margin-cell.fail .margin-cell-pct {
+      color: #fda4af;
+    }
+    .margin-cell-lim {
+      font-size: 10px;
+      font-weight: 700;
+      color: #6ee7b7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .margin-cell.fail .margin-cell-lim {
+      color: #fda4af;
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+    }
+
+    .field-val {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .caption-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      user-select: none;
+    }
+    .switch-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+      flex-shrink: 0;
+    }
+    .switch-input::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      transition: transform 0.16s ease;
+    }
+    .switch-input:checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+    .switch-input:checked::after {
+      transform: translateX(14px);
+      background: #032217;
+    }
+
+    .caption-controls-body.dimmed {
+      opacity: 0.48;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--panel-inner);
+      color: #ffffff;
+      padding: 0 11px;
+      font-size: 13.5px;
+      font-weight: 800;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .text-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.24);
+      outline: none;
+      cursor: pointer;
+    }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2.5px solid #070b14;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+    }
+
+    /* Primary Actions */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-action {
+      height: 42px;
+      border-radius: 11px;
+      border: 1.5px solid transparent;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+      transition: transform 0.12s ease, filter 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-snap {
+      background: linear-gradient(135deg, #10b981, #34d399);
+      color: #032217;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.26);
+    }
+    .btn-snap:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #041d2e;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.26);
+    }
+    .btn-export:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-overlay {
+      background: rgba(192, 132, 252, 0.14);
+      border-color: rgba(192, 132, 252, 0.52);
+      color: #e9d5ff;
+    }
+    .btn-overlay:hover {
+      background: rgba(192, 132, 252, 0.24);
+      color: #ffffff;
+    }
+
+    .footer-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    /* Compact Platform Spec Reference Card (fills desktop right column cleanly) */
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .specs-table th {
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .specs-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .specs-table tbody tr {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .specs-table tbody tr:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .specs-table tbody tr.active-row {
+      background: rgba(56, 189, 248, 0.15);
+    }
+    .specs-table tbody tr.active-row td {
+      color: #ffffff;
+    }
+    .specs-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ================================================================
+       16:9 YOUTUBE THUMBNAIL CONTROLS & LIVE FEED PREVIEW
+       ================================================================ */
+    .vertical-only {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .workspace.mode-thumbnail .vertical-only {
+      display: none;
+    }
+
+    .thumbnail-only {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .workspace.mode-thumbnail .thumbnail-only {
+      display: flex;
+    }
+
+    .yt-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 8px;
+    }
+
+    .yt-feed-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .yt-feed-section.visible {
+      display: flex;
+    }
+
+    .yt-feed-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .yt-tabs {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .yt-tab-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-inner);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .yt-tab-btn:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
+    }
+    .yt-tab-btn.active {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: var(--rose);
+      color: #ffe4e6;
+    }
+
+    .yt-surface {
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #0f0f0f;
+      color: #f1f1f1;
+    }
+    .yt-surface.light {
+      background: #ffffff;
+      color: #0f0f0f;
+      border-color: #cbd5e1;
+    }
+
+    .yt-surface-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .yt-surface.light .yt-surface-header {
+      border-bottom-color: rgba(15, 15, 15, 0.10);
+    }
+    .yt-logo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-size: 14px;
+    }
+    .yt-play-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 17px;
+      border-radius: 4px;
+      background: #ff0000;
+      color: #ffffff;
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    /* Desktop Home Grid */
+    .yt-home-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .yt-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+    .yt-card.yours .yt-thumb-wrap {
+      box-shadow: 0 0 0 2px #38bdf8;
+    }
+    .yt-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #18181b;
+    }
+    .yt-thumb-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .yt-dur {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.84);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .yt-hover-stack {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0.9;
+    }
+    .yt-hover-pill {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .yt-your-chip {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(14, 165, 233, 0.92);
+      color: #031525;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .yt-card-meta {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .yt-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      color: #041d2e;
+      font-size: 13px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .yt-avatar.c2 {
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      color: #ffffff;
+    }
+    .yt-avatar.c3 {
+      background: linear-gradient(135deg, #a855f7, #38bdf8);
+      color: #ffffff;
+    }
+    .yt-meta-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .yt-video-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .yt-video-sub {
+      font-size: 11.5px;
+      color: #aaaaaa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .yt-surface.light .yt-video-sub {
+      color: #606060;
+    }
+
+    /* Mobile Feed Preview */
+    .yt-mobile-shell {
+      max-width: 375px;
+      margin: 0 auto;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      background: inherit;
+    }
+    .yt-mobile-shell .yt-thumb-wrap {
+      border-radius: 0;
+    }
+    .yt-mobile-shell .yt-card-meta {
+      padding: 12px;
+    }
+
+    /* Compact Sidebar Preview */
+    .yt-sidebar-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .yt-sidebar-row {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+    .yt-sidebar-row .yt-thumb-wrap {
+      border-radius: 8px;
+    }
+    .yt-sidebar-row .yt-dur {
+      font-size: 10px;
+      padding: 1px 4px;
+      right: 4px;
+      bottom: 4px;
+    }
+    .yt-sidebar-row .yt-video-title {
+      font-size: 12.5px;
+    }
+    .yt-sidebar-row .yt-video-sub {
+      font-size: 11px;
+    }
+
+    /* ================================================================
+       MOBILE PORTRAIT LAYOUT (e.g. 390x844 iPhone) — 0px overflow
+       ================================================================ */
+    @media (max-width: 920px) {
+      .app-shell {
+        padding: 10px 12px 22px;
+        gap: 10px;
+      }
+
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+      }
+      .brand-title {
+        font-size: 15px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .pill-badge {
+        padding: 4px 8px;
+        font-size: 9.5px;
+      }
+      .btn-ghost {
+        height: 28px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+
+      .mode-bar {
+        padding: 5px;
+        gap: 6px;
+      }
+      .mode-switcher {
+        min-width: 0;
+        width: 100%;
+      }
+      .mode-btn {
+        padding: 8px 8px;
+        font-size: 11.5px;
+        gap: 5px;
+      }
+      .mode-tag,
+      .mode-sub-inline {
+        display: none;
+      }
+      .mode-hint {
+        display: none;
+      }
+
+      .workspace,
+      .workspace.mode-thumbnail {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .panel {
+        padding: 12px;
+        border-radius: 16px;
+        gap: 10px;
+      }
+
+      .stage-panel {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .phone-bezel {
+        width: 210px;
+        border-radius: 18px;
+        padding: 4px;
+      }
+      .workspace.mode-thumbnail .phone-bezel {
+        width: 100%;
+      }
+      #preview-canvas {
+        border-radius: 14px;
+      }
+
+      .platform-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .platform-btn {
+        padding: 8px 9px;
+      }
+      .plat-name {
+        font-size: 12px;
+      }
+      .plat-sub {
+        font-size: 9.5px;
+      }
+
+      .verdict-card {
+        padding: 10px 11px;
+        gap: 7px;
+      }
+      .verdict-status {
+        font-size: 13px;
+      }
+      .margin-summary {
+        font-size: 10.5px;
+        padding: 4px 8px;
+      }
+      .margin-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .margin-cell {
+        padding: 6px 8px;
+      }
+      .margin-cell-v {
+        font-size: 12px;
+      }
+
+      .sliders-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .actions-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .actions-row .btn-overlay {
+        grid-column: 1 / -1;
+      }
+      .btn-action {
+        height: 40px;
+        font-size: 12px;
+        padding: 0 8px;
+      }
+
+      .yt-home-grid {
+        grid-template-columns: 1fr;
+      }
+      .yt-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-note {
+        font-size: 10.5px;
+      }
+    }
+
+    /* ================================================================
+       CAPTURE IFRAME ULTRA-COMPACT 2-COL STUDIO (405x462)
+       ================================================================ */
+    @media (max-width: 460px) and (max-height: 540px) {
+      .app-shell {
+        padding: 6px 7px 8px;
+        gap: 5px;
+      }
+
+      .topbar {
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+      .brand {
+        gap: 6px;
+      }
+      .brand-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+      }
+      .brand-icon svg {
+        width: 15px;
+        height: 15px;
+      }
+      .brand-title {
+        font-size: 12px;
+      }
+      .pill-badge {
+        padding: 3px 6px;
+        font-size: 8.5px;
+      }
+      .btn-ghost {
+        height: 22px;
+        padding: 0 7px;
+        font-size: 9.5px;
+        border-radius: 6px;
+      }
+      .mode-bar,
+      .toggles-strip,
+      .specs-panel,
+      .btn-overlay,
+      .footer-note {
+        display: none !important;
+      }
+
+      .workspace {
+        grid-template-columns: 162px minmax(0, 1fr);
+        gap: 7px;
+        align-items: start;
+      }
+
+      .panel {
+        padding: 7px;
+        border-radius: 12px;
+        gap: 6px;
+      }
+
+      .stage-panel {
+        padding: 5px;
+        gap: 5px;
+      }
+
+      .phone-bezel {
+        width: 152px;
+        border-radius: 13px;
+        padding: 3px;
+      }
+      #preview-canvas {
+        border-radius: 10px;
+      }
+
+      .stage-controls {
+        gap: 4px;
+      }
+      .sample-row {
+        gap: 3px;
+      }
+      .sample-btn {
+        height: 22px;
+        font-size: 9px;
+        border-radius: 6px;
+        padding: 0 3px;
+      }
+      .upload-btn {
+        height: 22px;
+        font-size: 9.5px;
+        border-radius: 6px;
+      }
+
+      .controls-col {
+        gap: 6px;
+      }
+
+      .section-head {
+        gap: 4px;
+      }
+      .section-label {
+        font-size: 8.5px;
+      }
+      .spec-pill {
+        font-size: 8.5px;
+        padding: 2px 6px;
+      }
+
+      .platform-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .platform-btn {
+        padding: 4px 6px;
+        border-radius: 8px;
+        gap: 1px;
+      }
+      .plat-name {
+        font-size: 10px;
+      }
+      .plat-sub {
+        font-size: 8px;
+      }
+
+      .verdict-card {
+        padding: 6px 7px;
+        border-radius: 10px;
+        gap: 4px;
+      }
+      .verdict-status {
+        font-size: 10px;
+        gap: 5px;
+      }
+      .verdict-dot {
+        width: 7px;
+        height: 7px;
+      }
+      .margin-summary {
+        font-size: 8.5px;
+        padding: 3px 5px;
+        border-radius: 6px;
+      }
+      .margin-grid {
+        display: none;
+      }
+
+      .field {
+        gap: 2px;
+      }
+      .field-label, .field-val, .switch-label {
+        font-size: 9px;
+      }
+      .text-input {
+        height: 25px;
+        font-size: 10.5px;
+        padding: 0 7px;
+        border-radius: 7px;
+      }
+
+      .sliders-grid {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      .range-input {
+        height: 5px;
+      }
+      .range-input::-webkit-slider-thumb {
+        width: 13px;
+        height: 13px;
+      }
+
+      .actions-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      .btn-action {
+        height: 27px;
+        font-size: 10px;
+        border-radius: 8px;
+        padding: 0 7px;
+      }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Preview 9:16 vertical videos &amp; thumbnails against exact YouTube Shorts, Instagram Reels, and TikTok UI danger zones with live collision alerts &amp; PNG guide export. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/youtube_thumbnail_safezone/" />
+<meta property="og:title" content="Free Shorts, Reels &amp; Thumbnail Safe-Zone Checker — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Preview 9:16 vertical videos &amp; thumbnails against exact YouTube Shorts, Instagram Reels, and TikTok UI danger zones with live collision alerts &amp; PNG guide export. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/youtube_thumbnail_safezone/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Shorts, Reels &amp; Thumbnail Safe-Zone Checker — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Preview 9:16 vertical videos &amp; thumbnails against exact YouTube Shorts, Instagram Reels, and TikTok UI danger zones with live collision alerts &amp; PNG guide export. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Shorts, Reels & Thumbnail Safe-Zone Checker","description":"Preview 9:16 vertical videos & thumbnails against exact YouTube Shorts, Instagram Reels, and TikTok UI danger zones with live collision alerts & PNG guide export. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/youtube_thumbnail_safezone/","applicationCategory":"DesignApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <div id="toast" data-testid="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text">Exported 1080×1920 PNG Guide!</span>
+  </div>
+
+  <!-- Hidden video element for local .mp4/.webm/.mov scrubbing -->
+  <video id="source-video" muted playsinline preload="auto" style="display:none;"></video>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="2" width="16" height="20" rx="3" stroke="#38bdf8" stroke-width="2" />
+            <rect x="7" y="6" width="8" height="10" rx="1.5" stroke="#34d399" stroke-width="1.8" stroke-dasharray="2.5 2" />
+            <circle cx="17.5" cy="11.5" r="1.2" fill="#f43f5e" />
+            <circle cx="17.5" cy="15" r="1.2" fill="#f43f5e" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Free Shorts, Reels &amp; Thumbnail Safe-Zone Checker</h1>
+          <p class="brand-sub">Authentic UI masks, live 4-margin collision alerts, video frame scrubber &amp; 16:9 YouTube Feed Preview</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="pill-badge"><span class="pill-dot"></span>100% Local · Free</span>
+        <button id="btn-reset" data-testid="btn-reset" class="btn-ghost" type="button">Reset</button>
+      </div>
+    </header>
+
+    <!-- Top-Level Stage Mode Switcher -->
+    <div class="mode-bar" role="tablist" aria-label="Stage aspect ratio mode">
+      <div class="mode-switcher">
+        <button type="button" id="mode-vertical" data-testid="mode-vertical" class="mode-btn active" data-mode="vertical" role="tab" aria-selected="true">
+          <span>9:16 Vertical<span class="mode-sub-inline"> (Shorts · Reels · TikTok)</span></span>
+          <span class="mode-tag">1080×1920</span>
+        </button>
+        <button type="button" id="mode-thumbnail" data-testid="mode-thumbnail" class="mode-btn" data-mode="thumbnail" role="tab" aria-selected="false">
+          <span>16:9 YouTube Thumbnail</span>
+          <span class="mode-tag">1280×720</span>
+        </button>
+      </div>
+      <span class="mode-hint" id="mode-hint">Auto-detects 9:16 vs 16:9 on image or video upload</span>
+    </div>
+
+    <section class="workspace" id="workspace">
+      <!-- LEFT: Interactive 9:16 or 16:9 Stage -->
+      <div class="panel stage-panel">
+        <div class="phone-bezel" id="drop-zone">
+          <canvas id="preview-canvas" data-testid="preview-canvas" width="540" height="960" aria-label="Safe-zone preview canvas"></canvas>
+        </div>
+
+        <!-- Local Video Frame Scrubber (appears when .mp4/.webm/.mov is loaded) -->
+        <div class="video-scrubber" id="video-scrubber" data-testid="video-scrubber-bar">
+          <div class="scrubber-top">
+            <div class="scrubber-btns">
+              <button type="button" id="btn-video-play" data-testid="btn-video-play" class="scrub-btn primary">▶ Play</button>
+              <button type="button" id="btn-frame-back" class="scrub-btn" title="Step back 1 frame">−1f</button>
+              <button type="button" id="btn-frame-fwd" class="scrub-btn" title="Step forward 1 frame">+1f</button>
+            </div>
+            <span class="scrub-time" id="video-time" data-testid="video-time">0:00.0 / 0:00.0</span>
+          </div>
+          <input type="range" id="video-timeline" data-testid="video-timeline" class="range-input" min="0" max="1" step="0.01" value="0" aria-label="Video frame timeline" />
+        </div>
+
+        <div class="stage-controls">
+          <div class="sample-row" role="group" aria-label="Sample creator frames">
+            <button type="button" id="sample-tech" data-testid="sample-tech" class="sample-btn active" data-sample="tech">Tech</button>
+            <button type="button" id="sample-recipe" data-testid="sample-recipe" class="sample-btn" data-sample="recipe">Recipe</button>
+            <button type="button" id="sample-code" data-testid="sample-code" class="sample-btn" data-sample="code">Code</button>
+          </div>
+          <div class="upload-row">
+            <input id="file-upload" data-testid="file-upload" type="file" accept="image/*,video/*" />
+            <button type="button" id="btn-upload" data-testid="btn-upload" class="upload-btn">
+              <span>↑ Upload Image or Video (.png / .jpg / .mp4 / .mov)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Platform Masks + 4-Margin Audit + Caption & Export Controls -->
+      <div class="controls-col">
+        <!-- Platform Switcher & Live Collision Verdict -->
+        <div class="panel">
+          <div class="section-head">
+            <span class="section-label" id="mask-section-label">Platform Mask</span>
+            <span id="mask-specs-badge" data-testid="mask-specs-badge" class="spec-pill">T:176 · B:496 · L:44 · R:206</span>
+          </div>
+
+          <!-- 9:16 Platform Switcher -->
+          <div class="vertical-only">
+            <div class="platform-grid" role="tablist" aria-label="Platform safe-zone selector">
+              <button type="button" id="platform-shorts" data-testid="platform-shorts" class="platform-btn active" data-platform="shorts">
+                <span class="plat-name">YT Shorts</span>
+                <span class="plat-sub">Btm 496 · R 206</span>
+              </button>
+              <button type="button" id="platform-reels" data-testid="platform-reels" class="platform-btn" data-platform="reels">
+                <span class="plat-name">IG Reels</span>
+                <span class="plat-sub">Btm 520 · R 190</span>
+              </button>
+              <button type="button" id="platform-tiktok" data-testid="platform-tiktok" class="platform-btn" data-platform="tiktok">
+                <span class="plat-name">TikTok</span>
+                <span class="plat-sub">Btm 540 · R 210</span>
+              </button>
+              <button type="button" id="platform-universal" data-testid="platform-universal" class="platform-btn" data-platform="universal">
+                <span class="plat-name">Universal</span>
+                <span class="plat-sub">Strict All 3</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 16:9 YouTube Thumbnail Metadata Controls -->
+          <div class="thumbnail-only">
+            <div class="field">
+              <label class="field-label" for="yt-title-input">YouTube Video Title (Live Feed Preview)</label>
+              <input id="yt-title-input" data-testid="yt-title-input" class="text-input" type="text" maxlength="100" value="I Built a Free Tool That Replaces 5 Paid Creator Apps" placeholder="Enter your video title..." />
+            </div>
+            <div class="yt-meta-grid">
+              <div class="field">
+                <label class="field-label" for="yt-channel-input">Channel Name</label>
+                <input id="yt-channel-input" data-testid="yt-channel-input" class="text-input" type="text" maxlength="40" value="Micro Apps Studio" placeholder="Channel name..." />
+              </div>
+              <div class="field">
+                <label class="field-label" for="yt-duration-input">Duration</label>
+                <input id="yt-duration-input" data-testid="yt-duration-input" class="text-input" type="text" maxlength="8" value="12:34" placeholder="12:34" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Guide Toggles -->
+          <div class="toggles-strip">
+            <label class="chip-toggle" id="chip-grid">
+              <input type="checkbox" id="toggle-grid" data-testid="toggle-grid" />
+              <span>Rule-of-Thirds &amp; Crosshair</span>
+            </label>
+            <label class="chip-toggle vertical-toggle-only" id="chip-ig-crop">
+              <input type="checkbox" id="toggle-ig-crop" data-testid="toggle-ig-crop" />
+              <span>IG 4:5 Profile Grid Crop</span>
+            </label>
+          </div>
+
+          <!-- Real-Time Collision Verdict & 4-Margin Readout -->
+          <div id="verdict-banner" data-testid="verdict-banner" class="verdict-card" data-status="safe">
+            <div class="verdict-top">
+              <div class="verdict-status">
+                <span class="verdict-dot"></span>
+                <span id="verdict-label" data-testid="verdict-label">100% SAFE ZONE PASS</span>
+              </div>
+              <div id="margin-readout" data-testid="margin-readout" class="margin-summary">T:774px (40%) · B:986px (51%) · L:164px (15%) · R:316px (29%)</div>
+            </div>
+
+            <div class="margin-grid" data-testid="margin-grid-4">
+              <div id="cell-top" class="margin-cell" data-testid="margin-cell-top">
+                <span class="margin-cell-k">Top Margin</span>
+                <span id="val-top" class="margin-cell-v">774px <span class="margin-cell-pct">(40.3%)</span></span>
+                <span id="lim-top" class="margin-cell-lim">Safe ≥ 176px (9.2%)</span>
+              </div>
+              <div id="cell-bottom" class="margin-cell" data-testid="margin-cell-bottom">
+                <span class="margin-cell-k">Bottom Margin</span>
+                <span id="val-bottom" class="margin-cell-v">986px <span class="margin-cell-pct">(51.4%)</span></span>
+                <span id="lim-bottom" class="margin-cell-lim">Safe ≥ 496px (25.8%)</span>
+              </div>
+              <div id="cell-left" class="margin-cell" data-testid="margin-cell-left">
+                <span class="margin-cell-k">Left Margin</span>
+                <span id="val-left" class="margin-cell-v">164px <span class="margin-cell-pct">(15.2%)</span></span>
+                <span id="lim-left" class="margin-cell-lim">Safe ≥ 44px (4.1%)</span>
+              </div>
+              <div id="cell-right" class="margin-cell" data-testid="margin-cell-right">
+                <span class="margin-cell-k">Right Margin</span>
+                <span id="val-right" class="margin-cell-v">316px <span class="margin-cell-pct">(29.3%)</span></span>
+                <span id="lim-right" class="margin-cell-lim">Safe ≥ 206px (19.1%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Caption Placement & Export Controls -->
+        <div class="panel">
+          <div class="caption-header-row">
+            <label class="switch-label" for="toggle-show-caption">
+              <input type="checkbox" id="toggle-show-caption" data-testid="toggle-show-caption" class="switch-input" checked />
+              <span>Show Test Caption</span>
+            </label>
+            <span class="field-val" id="caption-pos-pill">Y: 46% · 62px</span>
+          </div>
+
+          <div id="caption-controls-body" class="caption-controls-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field">
+              <label class="field-label" for="caption-text">Test Caption Text (clear to audit raw artwork)</label>
+              <input id="caption-text" data-testid="caption-text" class="text-input" type="text" maxlength="72" value="STOP MAKING THIS MISTAKE!" placeholder="Leave empty or type a test caption..." />
+            </div>
+
+            <div class="sliders-grid">
+              <div class="field">
+                <div class="field-label-row">
+                  <label class="field-label" for="caption-y">Caption Y-Pos</label>
+                  <span class="field-val" id="val-caption-y">46%</span>
+                </div>
+                <input id="caption-y" data-testid="caption-y" class="range-input" type="range" min="5" max="95" step="1" value="46" />
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label class="field-label" for="font-size">Font Size</label>
+                  <span class="field-val" id="val-font-size">62px</span>
+                </div>
+                <input id="font-size" data-testid="font-size" class="range-input" type="range" min="36" max="96" step="2" value="62" />
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label class="field-label" for="opacity-slider">Mask Opacity</label>
+                  <span class="field-val" id="val-opacity">82%</span>
+                </div>
+                <input id="opacity-slider" data-testid="opacity-slider" class="range-input" type="range" min="20" max="100" step="2" value="82" />
+              </div>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" id="btn-auto-snap" data-testid="btn-auto-snap" class="btn-action btn-snap">
+              <span>◎ Auto-Snap Safe</span>
+            </button>
+            <button type="button" id="btn-export-png" data-testid="btn-export-png" class="btn-action btn-export">
+              <span id="export-png-label">⬇ Annotated PNG</span>
+            </button>
+            <button type="button" id="btn-export-overlay" data-testid="btn-export-overlay" class="btn-action btn-overlay" title="Export transparent PNG mask for CapCut, Premiere Pro, or DaVinci Resolve">
+              <span>◫ Transparent Overlay</span>
+            </button>
+          </div>
+
+          <div class="footer-note">
+            <label class="chip-toggle" id="chip-watermark" style="padding:4px 9px;font-size:11px;">
+              <input type="checkbox" id="toggle-watermark" data-testid="toggle-watermark" checked />
+              <span>Export Watermark Stamp</span>
+            </label>
+            <span>Drag caption on canvas · Drop PNG/JPG/MP4/MOV · Saved locally</span>
+          </div>
+        </div>
+
+        <!-- 9:16 Safe-Zone Quick Reference Card (Balances Desktop Right Column) -->
+        <div class="panel specs-panel vertical-only">
+          <div class="section-head">
+            <span class="section-label">2026 Safe-Zone Reference (1080×1920)</span>
+            <span class="field-val" style="color:var(--muted);font-weight:700;">Click row to switch</span>
+          </div>
+          <table class="specs-table" aria-label="Platform safe-zone dimensions">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Top</th>
+                <th>Bottom</th>
+                <th>Left</th>
+                <th>Right</th>
+                <th>Safe Box</th>
+              </tr>
+            </thead>
+            <tbody id="specs-tbody">
+              <tr data-platform-row="shorts" class="active-row">
+                <td>YT Shorts</td>
+                <td>176px (9.2%)</td>
+                <td>496px (25.8%)</td>
+                <td>44px (4.1%)</td>
+                <td>206px (19.1%)</td>
+                <td>830×1248</td>
+              </tr>
+              <tr data-platform-row="reels">
+                <td>IG Reels</td>
+                <td>210px (10.9%)</td>
+                <td>520px (27.1%)</td>
+                <td>48px (4.4%)</td>
+                <td>190px (17.6%)</td>
+                <td>842×1190</td>
+              </tr>
+              <tr data-platform-row="tiktok">
+                <td>TikTok</td>
+                <td>220px (11.5%)</td>
+                <td>540px (28.1%)</td>
+                <td>48px (4.4%)</td>
+                <td>210px (19.4%)</td>
+                <td>822×1160</td>
+              </tr>
+              <tr data-platform-row="universal">
+                <td>Universal Strict</td>
+                <td>220px (11.5%)</td>
+                <td>540px (28.1%)</td>
+                <td>60px (5.6%)</td>
+                <td>210px (19.4%)</td>
+                <td>810×1160</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16:9 Interactive YouTube Feed Preview Panel -->
+    <section class="panel yt-feed-section" id="yt-feed-section" data-testid="yt-feed-section" aria-label="Interactive YouTube Feed Preview">
+      <div class="yt-feed-toolbar">
+        <div class="yt-tabs" role="tablist" aria-label="YouTube preview layout">
+          <button type="button" class="yt-tab-btn active" data-yt-tab="desktop" data-testid="yt-tab-desktop">Desktop Home Grid</button>
+          <button type="button" class="yt-tab-btn" data-yt-tab="mobile" data-testid="yt-tab-mobile">Mobile Feed</button>
+          <button type="button" class="yt-tab-btn" data-yt-tab="sidebar" data-testid="yt-tab-sidebar">Compact Sidebar</button>
+        </div>
+        <button type="button" id="yt-theme-toggle" data-testid="yt-theme-toggle" class="btn-ghost">☀ Light YouTube Theme</button>
+      </div>
+
+      <div id="yt-surface" data-testid="yt-surface" class="yt-surface">
+        <div class="yt-surface-header">
+          <span class="yt-logo-pill"><span class="yt-play-badge">▶</span>YouTube <span style="opacity:0.55;font-weight:600;font-size:11px;" id="yt-surface-mode-lbl">Home Grid Preview</span></span>
+          <span style="opacity:0.65;font-size:11px;">Includes live 12:34 badge + Watch Later hover zone</span>
+        </div>
+
+        <!-- Desktop Home Grid -->
+        <div id="yt-view-desktop" class="yt-home-grid">
+          <article class="yt-card yours">
+            <div class="yt-thumb-wrap">
+              <canvas id="yt-canvas-desktop" width="384" height="216"></canvas>
+              <span class="yt-your-chip">Your Thumbnail</span>
+              <div class="yt-hover-stack" aria-hidden="true">
+                <span class="yt-hover-pill" title="Watch Later">◷</span>
+                <span class="yt-hover-pill" title="Add to Queue">≡</span>
+              </div>
+              <span class="yt-dur" data-yt-dur-display>12:34</span>
+            </div>
+            <div class="yt-card-meta">
+              <div class="yt-avatar" data-yt-avatar-display>S</div>
+              <div class="yt-meta-text">
+                <div class="yt-video-title" data-yt-title-display>I Built a Free Tool That Replaces 5 Paid Creator Apps</div>
+                <div class="yt-video-sub"><span data-yt-channel-display>Micro Apps Studio</span> · 142K views · 3 hours ago</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="yt-card">
+            <div class="yt-thumb-wrap">
+              <canvas id="yt-comp-1" width="384" height="216"></canvas>
+              <span class="yt-dur">18:09</span>
+            </div>
+            <div class="yt-card-meta">
+              <div class="yt-avatar c2">M</div>
+              <div class="yt-meta-text">
+                <div class="yt-video-title">Why 90% of Creators Lose Clicks in the First 0.4 Seconds</div>
+                <div class="yt-video-sub">Maker Lab · 410K views · 2 days ago</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="yt-card">
+            <div class="yt-thumb-wrap">
+              <canvas id="yt-comp-2" width="384" height="216"></canvas>
+              <span class="yt-dur">09:42</span>
+            </div>
+            <div class="yt-card-meta">
+              <div class="yt-avatar c3">D</div>
+              <div class="yt-meta-text">
+                <div class="yt-video-title">Studio Lighting Breakdown: One Key Light vs Three</div>
+                <div class="yt-video-sub">Design Craft · 88K views · 5 days ago</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Mobile Feed -->
+        <div id="yt-view-mobile" class="yt-mobile-shell" style="display:none;">
+          <div class="yt-thumb-wrap">
+            <canvas id="yt-canvas-mobile" width="384" height="216"></canvas>
+            <span class="yt-dur" data-yt-dur-display>12:34</span>
+          </div>
+          <div class="yt-card-meta">
+            <div class="yt-avatar" data-yt-avatar-display>S</div>
+            <div class="yt-meta-text">
+              <div class="yt-video-title" data-yt-title-display>I Built a Free Tool That Replaces 5 Paid Creator Apps</div>
+              <div class="yt-video-sub"><span data-yt-channel-display>Micro Apps Studio</span> · 142K views · 3 hours ago</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Sidebar -->
+        <div id="yt-view-sidebar" class="yt-sidebar-shell" style="display:none;">
+          <article class="yt-sidebar-row">
+            <div class="yt-thumb-wrap" style="box-shadow:0 0 0 2px #38bdf8;">
+              <canvas id="yt-canvas-sidebar" width="320" height="180"></canvas>
+              <span class="yt-dur" data-yt-dur-display>12:34</span>
+            </div>
+            <div class="yt-meta-text">
+              <div class="yt-video-title" data-yt-title-display>I Built a Free Tool That Replaces 5 Paid Creator Apps</div>
+              <div class="yt-video-sub" data-yt-channel-display>Micro Apps Studio</div>
+              <div class="yt-video-sub">142K views · 3 hours ago</div>
+            </div>
+          </article>
+          <article class="yt-sidebar-row">
+            <div class="yt-thumb-wrap">
+              <canvas id="yt-comp-side-1" width="320" height="180"></canvas>
+              <span class="yt-dur">18:09</span>
+            </div>
+            <div class="yt-meta-text">
+              <div class="yt-video-title">Why 90% of Creators Lose Clicks in the First 0.4 Seconds</div>
+              <div class="yt-video-sub">Maker Lab</div>
+              <div class="yt-video-sub">410K views · 2 days ago</div>
+            </div>
+          </article>
+          <article class="yt-sidebar-row">
+            <div class="yt-thumb-wrap">
+              <canvas id="yt-comp-side-2" width="320" height="180"></canvas>
+              <span class="yt-dur">09:42</span>
+            </div>
+            <div class="yt-meta-text">
+              <div class="yt-video-title">Studio Lighting Breakdown: One Key Light vs Three</div>
+              <div class="yt-video-sub">Design Craft</div>
+              <div class="yt-video-sub">88K views · 5 days ago</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "safezone_check_v1";
+      const VERT_W = 1080;
+      const VERT_H = 1920;
+      const THUMB_W = 1280;
+      const THUMB_H = 720;
+
+      const PLATFORMS = {
+        shorts: {
+          id: "shorts",
+          name: "YouTube Shorts",
+          shortName: "YT Shorts",
+          accent: "#f43f5e",
+          top: 176,
+          bottom: 496,
+          right: 206,
+          left: 44,
+        },
+        reels: {
+          id: "reels",
+          name: "Instagram Reels",
+          shortName: "IG Reels",
+          accent: "#c084fc",
+          top: 210,
+          bottom: 520,
+          right: 190,
+          left: 48,
+        },
+        tiktok: {
+          id: "tiktok",
+          name: "TikTok",
+          shortName: "TikTok",
+          accent: "#38bdf8",
+          top: 220,
+          bottom: 540,
+          right: 210,
+          left: 48,
+        },
+        universal: {
+          id: "universal",
+          name: "Universal Strict Box",
+          shortName: "Universal",
+          accent: "#34d399",
+          top: 220,
+          bottom: 540,
+          right: 210,
+          left: 60,
+        },
+      };
+
+      const THUMB_MASK = {
+        id: "youtube_16_9",
+        name: "YouTube 16:9 Thumbnail",
+        shortName: "YT 16:9",
+        accent: "#f43f5e",
+        top: 40,
+        bottom: 92,
+        left: 40,
+        right: 180,
+        // Exact UI danger boxes on 1280x720
+        durationBox: { x: 1094, y: 632, w: 170, h: 72 },
+        hoverBox: { x: 1188, y: 18, w: 76, h: 152 },
+        progressBarH: 14,
+      };
+
+      const DEFAULTS = {
+        mode: "vertical",
+        platform: "shorts",
+        sampleId: "tech",
+        showCaption: true,
+        captionText: "STOP MAKING THIS MISTAKE!",
+        captionY: 46,
+        captionX: 43,
+        fontSize: 62,
+        opacity: 82,
+        showGrid: false,
+        showIgCrop: false,
+        includeWatermark: true,
+        ytTitle: "I Built a Free Tool That Replaces 5 Paid Creator Apps",
+        ytChannel: "Micro Apps Studio",
+        ytDuration: "12:34",
+        ytPreviewTab: "desktop",
+        ytTheme: "dark",
+      };
+
+      let state = loadState();
+      let uploadedImage = null;
+      let videoObjectUrl = null;
+      let isVideoLoaded = false;
+      let videoRafId = null;
+      let uploadedName = "";
+      let toastTimer = null;
+      let isDraggingCaption = false;
+
+      // Offscreen clean 16:9 canvas for feeding YouTube Feed Previews without safe-zone hatches
+      const cleanThumbCanvas = document.createElement("canvas");
+      cleanThumbCanvas.width = THUMB_W;
+      cleanThumbCanvas.height = THUMB_H;
+      const cleanThumbCtx = cleanThumbCanvas.getContext("2d");
+
+      // DOM refs
+      const workspace = document.getElementById("workspace");
+      const canvas = document.getElementById("preview-canvas");
+      const ctx = canvas.getContext("2d");
+      const sourceVideo = document.getElementById("source-video");
+      const videoScrubberBar = document.getElementById("video-scrubber");
+      const videoTimeline = document.getElementById("video-timeline");
+      const videoTimeEl = document.getElementById("video-time");
+      const btnVideoPlay = document.getElementById("btn-video-play");
+      const btnFrameBack = document.getElementById("btn-frame-back");
+      const btnFrameFwd = document.getElementById("btn-frame-fwd");
+      const dropZone = document.getElementById("drop-zone");
+      const fileInput = document.getElementById("file-upload");
+      const btnUpload = document.getElementById("btn-upload");
+      const btnReset = document.getElementById("btn-reset");
+      const btnAutoSnap = document.getElementById("btn-auto-snap");
+      const btnExportPng = document.getElementById("btn-export-png");
+      const btnExportOverlay = document.getElementById("btn-export-overlay");
+      const exportPngLabel = document.getElementById("export-png-label");
+      const toggleShowCaption = document.getElementById("toggle-show-caption");
+      const captionControlsBody = document.getElementById("caption-controls-body");
+      const captionTextEl = document.getElementById("caption-text");
+      const captionYEl = document.getElementById("caption-y");
+      const fontSizeEl = document.getElementById("font-size");
+      const opacityEl = document.getElementById("opacity-slider");
+      const toggleGrid = document.getElementById("toggle-grid");
+      const toggleIgCrop = document.getElementById("toggle-ig-crop");
+      const toggleWatermark = document.getElementById("toggle-watermark");
+      const chipGrid = document.getElementById("chip-grid");
+      const chipIgCrop = document.getElementById("chip-ig-crop");
+      const chipWatermark = document.getElementById("chip-watermark");
+      const valCaptionY = document.getElementById("val-caption-y");
+      const valFontSize = document.getElementById("val-font-size");
+      const valOpacity = document.getElementById("val-opacity");
+      const captionPosPill = document.getElementById("caption-pos-pill");
+      const maskSectionLabel = document.getElementById("mask-section-label");
+      const maskSpecsBadge = document.getElementById("mask-specs-badge");
+      const verdictBanner = document.getElementById("verdict-banner");
+      const verdictLabel = document.getElementById("verdict-label");
+      const marginReadout = document.getElementById("margin-readout");
+      const cellTop = document.getElementById("cell-top");
+      const cellBottom = document.getElementById("cell-bottom");
+      const cellLeft = document.getElementById("cell-left");
+      const cellRight = document.getElementById("cell-right");
+      const valTop = document.getElementById("val-top");
+      const valBottom = document.getElementById("val-bottom");
+      const valLeft = document.getElementById("val-left");
+      const valRight = document.getElementById("val-right");
+      const limTop = document.getElementById("lim-top");
+      const limBottom = document.getElementById("lim-bottom");
+      const limLeft = document.getElementById("lim-left");
+      const limRight = document.getElementById("lim-right");
+      const toastEl = document.getElementById("toast");
+      const toastTextEl = document.getElementById("toast-text");
+
+      // 16:9 YouTube Feed Preview DOM refs
+      const ytFeedSection = document.getElementById("yt-feed-section");
+      const ytTitleInput = document.getElementById("yt-title-input");
+      const ytChannelInput = document.getElementById("yt-channel-input");
+      const ytDurationInput = document.getElementById("yt-duration-input");
+      const ytThemeToggle = document.getElementById("yt-theme-toggle");
+      const ytSurface = document.getElementById("yt-surface");
+      const ytSurfaceModeLbl = document.getElementById("yt-surface-mode-lbl");
+      const ytViewDesktop = document.getElementById("yt-view-desktop");
+      const ytViewMobile = document.getElementById("yt-view-mobile");
+      const ytViewSidebar = document.getElementById("yt-view-sidebar");
+      const ytCanvasDesktop = document.getElementById("yt-canvas-desktop");
+      const ytCanvasMobile = document.getElementById("yt-canvas-mobile");
+      const ytCanvasSidebar = document.getElementById("yt-canvas-sidebar");
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULTS };
+          const parsed = JSON.parse(raw);
+          return {
+            mode: parsed.mode === "thumbnail" ? "thumbnail" : "vertical",
+            platform: PLATFORMS[parsed.platform] ? parsed.platform : DEFAULTS.platform,
+            sampleId: ["tech", "recipe", "code"].includes(parsed.sampleId) ? parsed.sampleId : DEFAULTS.sampleId,
+            showCaption: typeof parsed.showCaption === "boolean" ? parsed.showCaption : DEFAULTS.showCaption,
+            captionText: typeof parsed.captionText === "string" ? parsed.captionText : DEFAULTS.captionText,
+            captionY: clamp(Number(parsed.captionY ?? DEFAULTS.captionY), 5, 95),
+            captionX: clamp(Number(parsed.captionX ?? DEFAULTS.captionX), 10, 90),
+            fontSize: clamp(Number(parsed.fontSize ?? DEFAULTS.fontSize), 36, 96),
+            opacity: clamp(Number(parsed.opacity ?? DEFAULTS.opacity), 20, 100),
+            showGrid: Boolean(parsed.showGrid),
+            showIgCrop: Boolean(parsed.showIgCrop),
+            includeWatermark: typeof parsed.includeWatermark === "boolean" ? parsed.includeWatermark : DEFAULTS.includeWatermark,
+            ytTitle: typeof parsed.ytTitle === "string" ? parsed.ytTitle : DEFAULTS.ytTitle,
+            ytChannel: typeof parsed.ytChannel === "string" ? parsed.ytChannel : DEFAULTS.ytChannel,
+            ytDuration: typeof parsed.ytDuration === "string" ? parsed.ytDuration : DEFAULTS.ytDuration,
+            ytPreviewTab: ["desktop", "mobile", "sidebar"].includes(parsed.ytPreviewTab) ? parsed.ytPreviewTab : DEFAULTS.ytPreviewTab,
+            ytTheme: parsed.ytTheme === "light" ? "light" : "dark",
+          };
+        } catch {
+          return { ...DEFAULTS };
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      function clamp(n, lo, hi) {
+        if (!Number.isFinite(n)) return lo;
+        return Math.min(hi, Math.max(lo, n));
+      }
+
+      function pctStr(px, total) {
+        return `${((px / total) * 100).toFixed(1)}%`;
+      }
+
+      function pctInt(px, total) {
+        return `${Math.round((px / total) * 100)}%`;
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00.0";
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        const whole = Math.floor(s);
+        const tenths = Math.floor((s - whole) * 10);
+        return `${m}:${String(whole).padStart(2, "0")}.${tenths}`;
+      }
+
+      function showToast(msg) {
+        toastTextEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2800);
+      }
+
+      function roundRectPath(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      function hasVisibleCaption(st) {
+        return Boolean(st.showCaption && typeof st.captionText === "string" && st.captionText.trim().length > 0);
+      }
+
+      function getStageDims(mode) {
+        return mode === "thumbnail" ? { w: THUMB_W, h: THUMB_H } : { w: VERT_W, h: VERT_H };
+      }
+
+      function getActiveMask(st) {
+        if (st.mode === "thumbnail") return THUMB_MASK;
+        return PLATFORMS[st.platform] || PLATFORMS.shorts;
+      }
+
+      // Wrap words cleanly including breaking overly long single words so pills never overflow horizontally
+      function wrapCaptionLines(c, text, maxLineW, maxLines) {
+        const rawWords = text.split(/\s+/).filter(Boolean);
+        const words = [];
+        for (const w of rawWords) {
+          if (c.measureText(w).width <= maxLineW) {
+            words.push(w);
+          } else {
+            let chunk = "";
+            for (const ch of w) {
+              if (chunk && c.measureText(chunk + ch).width > maxLineW) {
+                words.push(chunk);
+                chunk = ch;
+              } else {
+                chunk += ch;
+              }
+            }
+            if (chunk) words.push(chunk);
+          }
+        }
+
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const cand = cur ? `${cur} ${w}` : w;
+          if (cur && c.measureText(cand).width > maxLineW && lines.length < maxLines - 1) {
+            lines.push(cur);
+            cur = w;
+          } else {
+            cur = cand;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      // Compute caption lines & bounding box in stage coordinates (1080x1920 or 1280x720)
+      function measureCaptionBlock(c, st, overrideFontSize) {
+        if (!hasVisibleCaption(st)) return null;
+        const { w: stageW, h: stageH } = getStageDims(st.mode);
+        const text = st.captionText.trim();
+        const fontSize = overrideFontSize ?? st.fontSize;
+        c.save();
+        c.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`;
+
+        const padX = Math.round(fontSize * 0.46);
+        const padY = Math.round(fontSize * 0.32);
+        const hardMaxInnerW = stageW - 32 - padX * 2;
+        const softMaxLineW = st.mode === "thumbnail"
+          ? Math.min(hardMaxInnerW, Math.max(540, fontSize * 12.2))
+          : Math.min(hardMaxInnerW, Math.max(500, Math.min(860, fontSize * 10.6)));
+        const lines = wrapCaptionLines(c, text, softMaxLineW, 4);
+
+        let maxW = 0;
+        for (const ln of lines) {
+          maxW = Math.max(maxW, c.measureText(ln).width);
+        }
+        c.restore();
+
+        const lineH = Math.round(fontSize * 1.18);
+        const boxW = Math.min(stageW - 24, Math.round(maxW + padX * 2));
+        const boxH = Math.round(lines.length * lineH + padY * 2);
+
+        const cx = Math.round((st.captionX / 100) * stageW);
+        const cy = Math.round((st.captionY / 100) * stageH);
+        const x = clamp(Math.round(cx - boxW / 2), 12, stageW - boxW - 12);
+        const y = clamp(Math.round(cy - boxH / 2), 12, stageH - boxH - 12);
+
+        return {
+          lines,
+          fontSize,
+          lineH,
+          padX,
+          padY,
+          x,
+          y,
+          w: boxW,
+          h: boxH,
+          rightEdge: x + boxW,
+          bottomEdge: y + boxH,
+        };
+      }
+
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function computeCollision(rect, mask, mode) {
+        const { w: stageW, h: stageH } = getStageDims(mode);
+        if (!rect) {
+          // Caption hidden — artwork audit mode (safe box dimensions)
+          const safeW = stageW - mask.left - mask.right;
+          const safeH = stageH - mask.top - mask.bottom;
+          return {
+            captionHidden: true,
+            isSafe: true,
+            verdict: `ARTWORK AUDIT MODE · SAFE BOX ${safeW}×${safeH}`,
+            collisions: [],
+            hitsTop: false,
+            hitsBottom: false,
+            hitsLeft: false,
+            hitsRight: false,
+            margins: {
+              top: mask.top,
+              bottom: mask.bottom,
+              left: mask.left,
+              right: mask.right,
+            },
+          };
+        }
+
+        const topMargin = Math.round(rect.y);
+        const bottomMargin = Math.round(stageH - rect.bottomEdge);
+        const rightMargin = Math.round(stageW - rect.rightEdge);
+        const leftMargin = Math.round(rect.x);
+
+        if (mode === "thumbnail") {
+          const hitsDuration = rectsOverlap(rect, THUMB_MASK.durationBox);
+          const hitsHover = rectsOverlap(rect, THUMB_MASK.hoverBox);
+          const hitsProgress = rect.bottomEdge > THUMB_H - THUMB_MASK.progressBarH;
+          const hitsTop = topMargin < mask.top || hitsHover;
+          const hitsBottom = hitsDuration || hitsProgress || bottomMargin < 24;
+          const hitsLeft = leftMargin < mask.left;
+          const hitsRight = hitsDuration || hitsHover || rightMargin < 28;
+
+          const collisions = [];
+          if (hitsDuration) collisions.push("TIMESTAMP (12:34)");
+          if (hitsHover) collisions.push("WATCH LATER HOVER");
+          if (hitsProgress && !hitsDuration) collisions.push("PROGRESS BAR");
+          if (hitsTop && !hitsHover) collisions.push("TOP EDGE");
+          if (hitsLeft) collisions.push("LEFT EDGE");
+          if (hitsRight && !hitsDuration && !hitsHover) collisions.push("RIGHT EDGE");
+
+          const isSafe = collisions.length === 0;
+          const verdict = isSafe
+            ? "100% THUMBNAIL SAFE PASS"
+            : `DANGER: OVERLAPS ${collisions.join(" + ")}`;
+
+          return {
+            captionHidden: false,
+            isSafe,
+            verdict,
+            collisions,
+            hitsTop,
+            hitsBottom,
+            hitsLeft,
+            hitsRight,
+            margins: { top: topMargin, bottom: bottomMargin, left: leftMargin, right: rightMargin },
+          };
+        }
+
+        const hitsTop = topMargin < mask.top;
+        const hitsBottom = bottomMargin < mask.bottom;
+        const hitsRight = rightMargin < mask.right;
+        const hitsLeft = leftMargin < mask.left;
+
+        const collisions = [];
+        if (hitsBottom) collisions.push("BOTTOM UI");
+        if (hitsRight) collisions.push("RIGHT ICONS");
+        if (hitsTop) collisions.push("TOP HEADER");
+        if (hitsLeft) collisions.push("LEFT EDGE");
+
+        const isSafe = collisions.length === 0;
+        const verdict = isSafe
+          ? "100% SAFE ZONE PASS"
+          : `DANGER: OVERLAPS ${collisions.join(" + ")}`;
+
+        return {
+          captionHidden: false,
+          isSafe,
+          verdict,
+          collisions,
+          hitsTop,
+          hitsBottom,
+          hitsRight,
+          hitsLeft,
+          margins: {
+            top: topMargin,
+            bottom: bottomMargin,
+            right: rightMargin,
+            left: leftMargin,
+          },
+        };
+      }
+
+      // ================================================================
+      // BUILT-IN 9:16 CREATOR SAMPLE FRAMES (1080x1920)
+      // ================================================================
+      function drawSampleTech916(c) {
+        const bg = c.createLinearGradient(0, 0, VERT_W, VERT_H);
+        bg.addColorStop(0, "#0b132b");
+        bg.addColorStop(0.45, "#151c3b");
+        bg.addColorStop(1, "#090d1a");
+        c.fillStyle = bg;
+        c.fillRect(0, 0, VERT_W, VERT_H);
+
+        const glow1 = c.createRadialGradient(220, 420, 20, 220, 420, 520);
+        glow1.addColorStop(0, "rgba(56, 189, 248, 0.42)");
+        glow1.addColorStop(1, "rgba(56, 189, 248, 0)");
+        c.fillStyle = glow1;
+        c.fillRect(0, 0, VERT_W, VERT_H);
+
+        const glow2 = c.createRadialGradient(860, 1180, 20, 860, 1180, 520);
+        glow2.addColorStop(0, "rgba(168, 85, 247, 0.38)");
+        glow2.addColorStop(1, "rgba(168, 85, 247, 0)");
+        c.fillStyle = glow2;
+        c.fillRect(0, 0, VERT_W, VERT_H);
+
+        c.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        c.lineWidth = 2;
+        for (let y = 1280; y <= VERT_H; y += 64) {
+          c.beginPath();
+          c.moveTo(0, y);
+          c.lineTo(VERT_W, y);
+          c.stroke();
+        }
+
+        const bokeh = [
+          [140, 300, 44, "rgba(56,189,248,0.18)"],
+          [880, 420, 62, "rgba(244,63,94,0.16)"],
+          [260, 1460, 52, "rgba(52,211,153,0.15)"],
+          [790, 270, 32, "rgba(250,204,21,0.14)"],
+        ];
+        for (const [bx, by, br, col] of bokeh) {
+          c.fillStyle = col;
+          c.beginPath();
+          c.arc(bx, by, br, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        c.save();
+        c.translate(500, 890);
+        c.rotate(-0.07);
+        roundRectPath(c, -210, -390, 420, 780, 54);
+        c.fillStyle = "#0f172a";
+        c.fill();
+        c.lineWidth = 10;
+        c.strokeStyle = "#475569";
+        c.stroke();
+
+        roundRectPath(c, -186, -366, 372, 732, 40);
+        const scr = c.createLinearGradient(-186, -366, 186, 366);
+        scr.addColorStop(0, "#0284c7");
+        scr.addColorStop(0.5, "#312e81");
+        scr.addColorStop(1, "#0f172a");
+        c.fillStyle = scr;
+        c.fill();
+
+        roundRectPath(c, -64, -342, 128, 28, 14);
+        c.fillStyle = "#020617";
+        c.fill();
+
+        c.strokeStyle = "rgba(56, 189, 248, 0.9)";
+        c.lineWidth = 14;
+        c.beginPath();
+        c.arc(0, -50, 108, -Math.PI * 0.5, Math.PI * 1.18);
+        c.stroke();
+        c.fillStyle = "#ffffff";
+        c.font = "900 66px -apple-system, sans-serif";
+        c.textAlign = "center";
+        c.fillText("98%", 0, -28);
+        c.fillStyle = "#bae6fd";
+        c.font = "700 26px -apple-system, sans-serif";
+        c.fillText("BATTERY SCORE", 0, 20);
+
+        for (let i = 0; i < 3; i++) {
+          const yy = 105 + i * 54;
+          roundRectPath(c, -140, yy, 280, 26, 13);
+          c.fillStyle = "rgba(255,255,255,0.14)";
+          c.fill();
+          roundRectPath(c, -140, yy, 210 + i * 24, 26, 13);
+          c.fillStyle = i === 1 ? "#34d399" : "#38bdf8";
+          c.fill();
+        }
+        c.restore();
+
+        roundRectPath(c, 72, 260, 280, 52, 26);
+        c.fillStyle = "rgba(15, 23, 42, 0.72)";
+        c.fill();
+        c.fillStyle = "#38bdf8";
+        c.font = "800 24px -apple-system, sans-serif";
+        c.textAlign = "left";
+        c.fillText("● TECH REVIEW 4K", 100, 294);
+      }
+
+      function drawSampleRecipe916(c) {
+        const bg = c.createLinearGradient(0, 0, VERT_W, VERT_H);
+        bg.addColorStop(0, "#1c130d");
+        bg.addColorStop(0.5, "#2b1b12");
+        bg.addColorStop(1, "#120c08");
+        c.fillStyle = bg;
+        c.fillRect(0, 0, VERT_W, VERT_H);
+
+        const warm = c.createRadialGradient(480, 820, 40, 480, 820, 620);
+        warm.addColorStop(0, "rgba(251, 146, 60, 0.34)");
+        warm.addColorStop(1, "rgba(251, 146, 60, 0)");
+        c.fillStyle = warm;
+        c.fillRect(0, 0, VERT_W, VERT_H);
+
+        c.fillStyle = "rgba(255, 215, 170, 0.04)";
+        for (let x = 0; x < VERT_W; x += 120) {
+          c.fillRect(x, 0, 58, VERT_H);
+        }
+
+        c.save();
+        c.translate(480, 960);
+        roundRectPath(c, -44, 310, 88, 360, 32);
+        c.fillStyle = "#1f2937";
+        c.fill();
+        c.beginPath();
+        c.arc(0, 0, 365, 0, Math.PI * 2);
+        c.fillStyle = "#18181b";
+        c.fill();
+        c.lineWidth = 22;
+        c.strokeStyle = "#3f3f46";
+        c.stroke();
+
+        const sauce = c.createRadialGradient(-40, -40, 30, 0, 0, 315);
+        sauce.addColorStop(0, "#fbbf24");
+        sauce.addColorStop(0.55, "#ea580c");
+        sauce.addColorStop(1, "#7c2d12");
+        c.beginPath();
+        c.arc(0, 0, 312, 0, Math.PI * 2);
+        c.fillStyle = sauce;
+        c.fill();
+
+        const pieces = [
+          [-110, -90, 76, "#fde68a"],
+          [95, -75, 82, "#fcd34d"],
+          [-70, 95, 84, "#fbbf24"],
+          [110, 85, 74, "#fde68a"],
+          [0, 5, 88, "#fef08a"],
+        ];
+        for (const [px, py, pr, col] of pieces) {
+          c.beginPath();
+          c.arc(px, py, pr, 0, Math.PI * 2);
+          c.fillStyle = col;
+          c.fill();
+          c.lineWidth = 8;
+          c.strokeStyle = "#b45309";
+          c.stroke();
+        }
+        const herbs = [[-130, 20], [30, -135], [140, -10], [-20, 155], [40, 35]];
+        for (const [hx, hy] of herbs) {
+          c.save();
+          c.translate(hx, hy);
+          c.rotate(0.6);
+          c.beginPath();
+          c.ellipse(0, 0, 32, 16, 0, 0, Math.PI * 2);
+          c.fillStyle = "#22c55e";
+          c.fill();
+          c.restore();
+        }
+        c.restore();
+
+        c.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        c.lineWidth = 14;
+        c.lineCap = "round";
+        for (let i = 0; i < 3; i++) {
+          const sx = 360 + i * 120;
+          c.beginPath();
+          c.moveTo(sx, 620);
+          c.bezierCurveTo(sx - 50, 520, sx + 55, 440, sx - 10, 340);
+          c.stroke();
+        }
+
+        roundRectPath(c, 72, 260, 310, 52, 26);
+        c.fillStyle = "rgba(28, 19, 13, 0.78)";
+        c.fill();
+        c.fillStyle = "#fbbf24";
+        c.font = "800 24px -apple-system, sans-serif";
+        c.textAlign = "left";
+        c.fillText("● 15-MIN SKILLET", 100, 294);
+      }
+
+      function drawSampleCode916(c) {
+        const bg = c.createLinearGradient(0, 0, VERT_W, VERT_H);
+        bg.addColorStop(0, "#050b16");
+        bg.addColorStop(0.55, "#0b1528");
+        bg.addColorStop(1, "#040812");
+        c.fillStyle = bg;
+        c.fillRect(0, 0, VERT_W, VERT_H);
+
+        const glow = c.createRadialGradient(480, 740, 40, 480, 740, 620);
+        glow.addColorStop(0, "rgba(16, 185, 129, 0.24)");
+        glow.addColorStop(1, "rgba(16, 185, 129, 0)");
+        c.fillStyle = glow;
+        c.fillRect(0, 0, VERT_W, VERT_H);
+
+        roundRectPath(c, 76, 360, 760, 920, 30);
+        c.fillStyle = "rgba(15, 23, 42, 0.94)";
+        c.fill();
+        c.lineWidth = 3;
+        c.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        c.stroke();
+
+        const dots = ["#f43f5e", "#fbbf24", "#34d399"];
+        dots.forEach((d, idx) => {
+          c.fillStyle = d;
+          c.beginPath();
+          c.arc(124 + idx * 34, 404, 10, 0, Math.PI * 2);
+          c.fill();
+        });
+        c.fillStyle = "#94a3b8";
+        c.font = "700 22px ui-monospace, monospace";
+        c.textAlign = "left";
+        c.fillText("safezone-engine.ts", 250, 412);
+
+        const codeLines = [
+          ["const MASKS = {", "#38bdf8"],
+          ["  shorts: { t:176, b:496, r:206 },", "#a7f3d0"],
+          ["  reels:  { t:210, b:520, r:190 },", "#c4b5fd"],
+          ["  tiktok: { t:220, b:540, r:210 },", "#7dd3fc"],
+          ["};", "#38bdf8"],
+          ["", "#94a3b8"],
+          ["export function checkSafe(box) {", "#fbbf24"],
+          ["  const hitB = box.bot < mask.b;", "#f8fafc"],
+          ["  const hitR = box.rgt < mask.r;", "#f8fafc"],
+          ["  return !hitB && !hitR;", "#34d399"],
+          ["}", "#fbbf24"],
+        ];
+        c.font = "700 28px ui-monospace, Menlo, monospace";
+        codeLines.forEach(([txt, col], idx) => {
+          c.fillStyle = "#475569";
+          c.fillText(String(idx + 1).padStart(2, "0"), 104, 488 + idx * 54);
+          c.fillStyle = col;
+          c.fillText(txt, 160, 488 + idx * 54);
+        });
+
+        roundRectPath(c, 108, 1140, 696, 98, 18);
+        c.fillStyle = "rgba(16, 185, 129, 0.16)";
+        c.fill();
+        c.strokeStyle = "rgba(52, 211, 153, 0.5)";
+        c.lineWidth = 2;
+        c.stroke();
+        c.fillStyle = "#6ee7b7";
+        c.font = "800 28px ui-monospace, monospace";
+        c.fillText("✓ 0 COLLISIONS · 1080×1920 READY", 140, 1200);
+      }
+
+      // ================================================================
+      // BUILT-IN 16:9 YOUTUBE THUMBNAIL SAMPLES (1280x720)
+      // ================================================================
+      function drawSampleThumb169(c, sampleId) {
+        if (sampleId === "recipe") {
+          const bg = c.createLinearGradient(0, 0, THUMB_W, THUMB_H);
+          bg.addColorStop(0, "#1c120c");
+          bg.addColorStop(0.55, "#3a1d0d");
+          bg.addColorStop(1, "#120a06");
+          c.fillStyle = bg;
+          c.fillRect(0, 0, THUMB_W, THUMB_H);
+
+          const glow = c.createRadialGradient(880, 360, 30, 880, 360, 440);
+          glow.addColorStop(0, "rgba(251, 146, 60, 0.45)");
+          glow.addColorStop(1, "rgba(251, 146, 60, 0)");
+          c.fillStyle = glow;
+          c.fillRect(0, 0, THUMB_W, THUMB_H);
+
+          // Skillet on right
+          c.save();
+          c.translate(880, 370);
+          c.beginPath();
+          c.arc(0, 0, 260, 0, Math.PI * 2);
+          c.fillStyle = "#18181b";
+          c.fill();
+          c.lineWidth = 18;
+          c.strokeStyle = "#3f3f46";
+          c.stroke();
+          const sauce = c.createRadialGradient(-30, -30, 20, 0, 0, 225);
+          sauce.addColorStop(0, "#fde047");
+          sauce.addColorStop(0.55, "#ea580c");
+          sauce.addColorStop(1, "#7c2d12");
+          c.beginPath();
+          c.arc(0, 0, 222, 0, Math.PI * 2);
+          c.fillStyle = sauce;
+          c.fill();
+          [[-70, -60, 56], [70, -45, 62], [-50, 70, 58], [75, 68, 52], [0, 5, 64]].forEach(([px, py, pr]) => {
+            c.beginPath();
+            c.arc(px, py, pr, 0, Math.PI * 2);
+            c.fillStyle = "#fef08a";
+            c.fill();
+            c.lineWidth = 6;
+            c.strokeStyle = "#b45309";
+            c.stroke();
+          });
+          c.restore();
+
+          // Left punchy copy block
+          roundRectPath(c, 68, 92, 238, 48, 24);
+          c.fillStyle = "#fbbf24";
+          c.fill();
+          c.fillStyle = "#1c120c";
+          c.font = "900 24px -apple-system, sans-serif";
+          c.textAlign = "left";
+          c.fillText("15-MINUTE DINNER", 90, 124);
+
+          c.fillStyle = "#ffffff";
+          c.font = "900 84px -apple-system, sans-serif";
+          c.fillText("CRISPY", 68, 250);
+          c.fillStyle = "#fbbf24";
+          c.fillText("GARLIC", 68, 340);
+          c.fillStyle = "#ffffff";
+          c.fillText("SKILLET", 68, 430);
+          return;
+        }
+
+        if (sampleId === "code") {
+          const bg = c.createLinearGradient(0, 0, THUMB_W, THUMB_H);
+          bg.addColorStop(0, "#050b16");
+          bg.addColorStop(0.5, "#0d1a33");
+          bg.addColorStop(1, "#040812");
+          c.fillStyle = bg;
+          c.fillRect(0, 0, THUMB_W, THUMB_H);
+
+          const glow = c.createRadialGradient(920, 340, 30, 920, 340, 480);
+          glow.addColorStop(0, "rgba(16, 185, 129, 0.32)");
+          glow.addColorStop(1, "rgba(16, 185, 129, 0)");
+          c.fillStyle = glow;
+          c.fillRect(0, 0, THUMB_W, THUMB_H);
+
+          // Code card on right
+          roundRectPath(c, 580, 90, 620, 500, 26);
+          c.fillStyle = "rgba(15, 23, 42, 0.94)";
+          c.fill();
+          c.lineWidth = 3;
+          c.strokeStyle = "rgba(56, 189, 248, 0.45)";
+          c.stroke();
+
+          ["#f43f5e", "#fbbf24", "#34d399"].forEach((col, i) => {
+            c.fillStyle = col;
+            c.beginPath();
+            c.arc(624 + i * 28, 130, 8, 0, Math.PI * 2);
+            c.fill();
+          });
+
+          const lines = [
+            ["// Zero-dependency app", "#64748b"],
+            ["const score = audit(frame);", "#38bdf8"],
+            ["if (score.safe) {", "#fbbf24"],
+            ["  publish(1280, 720);", "#34d399"],
+            ["}", "#fbbf24"],
+            ["// 100% Free Forever", "#c084fc"],
+          ];
+          c.font = "800 30px ui-monospace, Menlo, monospace";
+          c.textAlign = "left";
+          lines.forEach(([txt, col], idx) => {
+            c.fillStyle = col;
+            c.fillText(txt, 624, 210 + idx * 58);
+          });
+
+          roundRectPath(c, 68, 96, 260, 48, 24);
+          c.fillStyle = "#10b981";
+          c.fill();
+          c.fillStyle = "#032217";
+          c.font = "900 24px -apple-system, sans-serif";
+          c.fillText("$0 · OPEN SOURCE", 92, 128);
+
+          c.fillStyle = "#ffffff";
+          c.font = "900 84px -apple-system, sans-serif";
+          c.fillText("SHIP 10X", 68, 260);
+          c.fillStyle = "#38bdf8";
+          c.fillText("FASTER", 68, 355);
+          c.fillStyle = "#94a3b8";
+          c.font = "800 36px -apple-system, sans-serif";
+          c.fillText("No Paid SaaS Stack", 72, 430);
+          return;
+        }
+
+        // Default: Tech 16:9 Thumbnail
+        const bg = c.createLinearGradient(0, 0, THUMB_W, THUMB_H);
+        bg.addColorStop(0, "#090f24");
+        bg.addColorStop(0.5, "#191c42");
+        bg.addColorStop(1, "#070b14");
+        c.fillStyle = bg;
+        c.fillRect(0, 0, THUMB_W, THUMB_H);
+
+        const g1 = c.createRadialGradient(260, 260, 20, 260, 260, 480);
+        g1.addColorStop(0, "rgba(56, 189, 248, 0.42)");
+        g1.addColorStop(1, "rgba(56, 189, 248, 0)");
+        c.fillStyle = g1;
+        c.fillRect(0, 0, THUMB_W, THUMB_H);
+
+        const g2 = c.createRadialGradient(980, 460, 20, 980, 460, 420);
+        g2.addColorStop(0, "rgba(244, 63, 94, 0.36)");
+        g2.addColorStop(1, "rgba(244, 63, 94, 0)");
+        c.fillStyle = g2;
+        c.fillRect(0, 0, THUMB_W, THUMB_H);
+
+        // Hardware device mockup on right
+        c.save();
+        c.translate(920, 360);
+        c.rotate(0.06);
+        roundRectPath(c, -155, -265, 310, 530, 42);
+        c.fillStyle = "#0f172a";
+        c.fill();
+        c.lineWidth = 8;
+        c.strokeStyle = "#64748b";
+        c.stroke();
+        roundRectPath(c, -138, -248, 276, 496, 30);
+        const scr = c.createLinearGradient(-138, -248, 138, 248);
+        scr.addColorStop(0, "#0284c7");
+        scr.addColorStop(0.55, "#4f46e5");
+        scr.addColorStop(1, "#0f172a");
+        c.fillStyle = scr;
+        c.fill();
+        c.strokeStyle = "#34d399";
+        c.lineWidth = 12;
+        c.beginPath();
+        c.arc(0, -30, 82, -Math.PI * 0.5, Math.PI * 1.25);
+        c.stroke();
+        c.fillStyle = "#ffffff";
+        c.font = "900 52px -apple-system, sans-serif";
+        c.textAlign = "center";
+        c.fillText("98%", 0, -12);
+        c.fillStyle = "#bae6fd";
+        c.font = "800 20px -apple-system, sans-serif";
+        c.fillText("STUDIO TEST", 0, 28);
+        c.restore();
+
+        // Left bold hero headline
+        roundRectPath(c, 68, 86, 250, 46, 23);
+        c.fillStyle = "#f43f5e";
+        c.fill();
+        c.fillStyle = "#ffffff";
+        c.font = "900 23px -apple-system, sans-serif";
+        c.textAlign = "left";
+        c.fillText("HONEST 30-DAY TEST", 90, 117);
+
+        c.fillStyle = "#ffffff";
+        c.font = "900 88px -apple-system, sans-serif";
+        c.fillText("DON'T BUY", 68, 248);
+        c.fillStyle = "#38bdf8";
+        c.fillText("BEFORE", 68, 344);
+        c.fillStyle = "#ffffff";
+        c.fillText("THIS!", 68, 440);
+      }
+
+      function drawBackgroundFrame(c, st) {
+        const { w: stageW, h: stageH } = getStageDims(st.mode);
+
+        // Draw live video frame if loaded
+        if (isVideoLoaded && sourceVideo.readyState >= 2) {
+          const vw = sourceVideo.videoWidth || stageW;
+          const vh = sourceVideo.videoHeight || stageH;
+          const scale = Math.max(stageW / vw, stageH / vh);
+          const dw = vw * scale;
+          const dh = vh * scale;
+          const dx = (stageW - dw) / 2;
+          const dy = (stageH - dh) / 2;
+          c.fillStyle = "#060913";
+          c.fillRect(0, 0, stageW, stageH);
+          c.drawImage(sourceVideo, dx, dy, dw, dh);
+          return;
+        }
+
+        // Draw uploaded image
+        if (uploadedImage) {
+          const iw = uploadedImage.naturalWidth || uploadedImage.width;
+          const ih = uploadedImage.naturalHeight || uploadedImage.height;
+          c.fillStyle = "#060913";
+          c.fillRect(0, 0, stageW, stageH);
+          // Zero cropping when aspect ratios match closely, otherwise clean cover
+          const scale = Math.max(stageW / iw, stageH / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          const dx = (stageW - dw) / 2;
+          const dy = (stageH - dh) / 2;
+          c.drawImage(uploadedImage, dx, dy, dw, dh);
+          return;
+        }
+
+        // Built-in samples
+        if (st.mode === "thumbnail") {
+          drawSampleThumb169(c, st.sampleId);
+        } else {
+          if (st.sampleId === "recipe") drawSampleRecipe916(c);
+          else if (st.sampleId === "code") drawSampleCode916(c);
+          else drawSampleTech916(c);
+        }
+      }
+
+      // Draw diagonal red danger hatching in a rectangle
+      function drawDangerMaskRect(c, x, y, w, h, alpha, tintRgb) {
+        if (w <= 0 || h <= 0) return;
+        const rgb = tintRgb || "244, 63, 94";
+        const strokeRgb = tintRgb ? tintRgb : "251, 113, 133";
+        c.save();
+        c.beginPath();
+        c.rect(x, y, w, h);
+        c.clip();
+
+        c.fillStyle = `rgba(${rgb}, ${0.25 * alpha})`;
+        c.fillRect(x, y, w, h);
+
+        c.strokeStyle = `rgba(${strokeRgb}, ${0.28 * alpha})`;
+        c.lineWidth = 3;
+        const step = 34;
+        for (let d = -h; d < w + h; d += step) {
+          c.beginPath();
+          c.moveTo(x + d, y);
+          c.lineTo(x + d - h, y + h);
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // Draw Rule-of-Thirds & Center Crosshair Guide
+      function drawCompositionGrid(c, stageW, stageH) {
+        c.save();
+        c.strokeStyle = "rgba(56, 189, 248, 0.42)";
+        c.lineWidth = 2;
+        c.setLineDash([10, 10]);
+
+        // Vertical thirds
+        for (const f of [1 / 3, 2 / 3]) {
+          const x = Math.round(stageW * f);
+          c.beginPath();
+          c.moveTo(x, 0);
+          c.lineTo(x, stageH);
+          c.stroke();
+        }
+        // Horizontal thirds
+        for (const f of [1 / 3, 2 / 3]) {
+          const y = Math.round(stageH * f);
+          c.beginPath();
+          c.moveTo(0, y);
+          c.lineTo(stageW, y);
+          c.stroke();
+        }
+        c.setLineDash([]);
+
+        // Thirds power-point dots
+        c.fillStyle = "rgba(56, 189, 248, 0.85)";
+        for (const fx of [1 / 3, 2 / 3]) {
+          for (const fy of [1 / 3, 2 / 3]) {
+            c.beginPath();
+            c.arc(stageW * fx, stageH * fy, 7, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+
+        // Center Crosshair
+        const cx = stageW / 2;
+        const cy = stageH / 2;
+        c.strokeStyle = "rgba(251, 191, 36, 0.85)";
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(cx - 28, cy);
+        c.lineTo(cx + 28, cy);
+        c.moveTo(cx, cy - 28);
+        c.lineTo(cx, cy + 28);
+        c.stroke();
+        c.beginPath();
+        c.arc(cx, cy, 12, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+
+      // Draw IG 4:5 Profile Grid Crop Guide (1080x1350 centered inside 1080x1920)
+      function drawIg45CropGuide(c) {
+        const cropH = 1350;
+        const topY = Math.round((VERT_H - cropH) / 2); // 285px
+        const botY = topY + cropH; // 1635px
+        c.save();
+        c.strokeStyle = "#fbbf24";
+        c.lineWidth = 5;
+        c.setLineDash([18, 12]);
+        c.strokeRect(10, topY, VERT_W - 20, cropH);
+        c.setLineDash([]);
+
+        const tag = "IG 4:5 GRID CROP · 1080×1350";
+        c.font = "900 21px ui-monospace, Menlo, monospace";
+        const tw = c.measureText(tag).width + 24;
+        const tx = VERT_W - tw - 24;
+        roundRectPath(c, tx, topY - 19, tw, 38, 10);
+        c.fillStyle = "rgba(120, 53, 15, 0.94)";
+        c.fill();
+        c.strokeStyle = "#fbbf24";
+        c.lineWidth = 2;
+        c.stroke();
+        c.fillStyle = "#fef3c7";
+        c.textAlign = "center";
+        c.fillText(tag, tx + tw / 2, topY + 7);
+        c.restore();
+      }
+
+      // ================================================================
+      // AUTHENTIC 9:16 PLATFORM UI CHROME OVERLAYS
+      // ================================================================
+      function drawPlatformUiMockup(c, mask, alpha) {
+        c.save();
+        c.globalAlpha = Math.min(1, 0.94 * alpha);
+        const rightX = VERT_W - Math.round(mask.right * 0.50);
+        const safeBottomY = VERT_H - mask.bottom;
+
+        if (mask.id === "shorts") {
+          // TOP: Shorts title + Search + 3-dot kebab
+          c.fillStyle = "rgba(255,255,255,0.92)";
+          c.font = "900 40px -apple-system, sans-serif";
+          c.textAlign = "left";
+          c.fillText("Shorts", 52, 118);
+
+          c.strokeStyle = "rgba(255,255,255,0.9)";
+          c.lineWidth = 5;
+          c.beginPath();
+          c.arc(926, 102, 18, 0, Math.PI * 2);
+          c.stroke();
+          c.beginPath();
+          c.moveTo(940, 116);
+          c.lineTo(956, 132);
+          c.stroke();
+          for (let i = 0; i < 3; i++) {
+            c.beginPath();
+            c.arc(1012, 88 + i * 16, 4.5, 0, Math.PI * 2);
+            c.fill();
+          }
+
+          // RIGHT ACTION STACK: YouTube Shorts (Like, Dislike, Comment, Share, Remix, Sound tile)
+          const shortsActions = [
+            { sym: "👍", label: "48K" },
+            { sym: "👎", label: "Dislike" },
+            { sym: "💬", label: "1.2K" },
+            { sym: "↗", label: "Share" },
+            { sym: "↻", label: "Remix" },
+          ];
+          const startY = safeBottomY - shortsActions.length * 114 + 28;
+          shortsActions.forEach((ic, idx) => {
+            const iy = startY + idx * 112;
+            c.fillStyle = "rgba(15, 23, 42, 0.62)";
+            c.beginPath();
+            c.arc(rightX, iy, 36, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = "rgba(255,255,255,0.28)";
+            c.lineWidth = 2.5;
+            c.stroke();
+            c.fillStyle = "#ffffff";
+            c.font = "900 30px -apple-system, sans-serif";
+            c.textAlign = "center";
+            c.fillText(ic.sym, rightX, iy + 11);
+            c.font = "800 22px -apple-system, sans-serif";
+            c.fillStyle = "rgba(255,255,255,0.92)";
+            c.fillText(ic.label, rightX, iy + 61);
+          });
+
+          // Square sound badge
+          roundRectPath(c, rightX - 30, VERT_H - 224, 60, 60, 12);
+          c.fillStyle = "rgba(244, 63, 94, 0.78)";
+          c.fill();
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = 3;
+          c.stroke();
+          c.fillStyle = "#ffffff";
+          c.font = "900 26px -apple-system, sans-serif";
+          c.textAlign = "center";
+          c.fillText("♪", rightX, VERT_H - 185);
+
+          // BOTTOM LEFT: Channel + Subscribe + Caption + Audio
+          const by = safeBottomY + 76;
+          c.fillStyle = "rgba(244,63,94,0.8)";
+          c.beginPath();
+          c.arc(88, by, 30, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#ffffff";
+          c.font = "800 28px -apple-system, sans-serif";
+          c.textAlign = "left";
+          c.fillText("@creator_studio", 132, by + 9);
+
+          roundRectPath(c, 404, by - 22, 152, 44, 22);
+          c.fillStyle = "#ffffff";
+          c.fill();
+          c.fillStyle = "#0f172a";
+          c.font = "900 22px -apple-system, sans-serif";
+          c.textAlign = "center";
+          c.fillText("Subscribe", 480, by + 8);
+
+          c.fillStyle = "rgba(255,255,255,0.90)";
+          c.font = "600 27px -apple-system, sans-serif";
+          c.textAlign = "left";
+          c.fillText("Never let Shorts UI cover your hook", 56, by + 76);
+          c.fillStyle = "rgba(226,232,240,0.74)";
+          c.fillText("captions again! #shorts #creator", 56, by + 114);
+
+          roundRectPath(c, 56, by + 144, 410, 42, 21);
+          c.fillStyle = "rgba(15, 23, 42, 0.58)";
+          c.fill();
+          c.fillStyle = "rgba(255,255,255,0.88)";
+          c.font = "700 22px -apple-system, sans-serif";
+          c.fillText("♪  Original Shorts Audio · 0:42", 80, by + 173);
+
+          // AUTHENTIC YOUTUBE SHORTS BOTTOM NAV: Home · Shorts · + · Subs · You
+          c.fillStyle = "rgba(5, 8, 16, 0.82)";
+          c.fillRect(0, VERT_H - 122, VERT_W, 122);
+          const ytNav = ["Home", "Shorts", "+", "Subs", "You"];
+          ytNav.forEach((lbl, idx) => {
+            const nx = 110 + idx * 215;
+            if (lbl === "+") {
+              c.strokeStyle = "rgba(255,255,255,0.78)";
+              c.lineWidth = 4;
+              c.beginPath();
+              c.arc(nx, VERT_H - 64, 26, 0, Math.PI * 2);
+              c.stroke();
+              c.fillStyle = "#ffffff";
+              c.font = "700 34px -apple-system, sans-serif";
+              c.textAlign = "center";
+              c.fillText("+", nx, VERT_H - 52);
+            } else {
+              c.fillStyle = lbl === "Shorts" ? "#ffffff" : "rgba(255,255,255,0.52)";
+              c.font = lbl === "Shorts" ? "900 23px -apple-system, sans-serif" : "700 22px -apple-system, sans-serif";
+              c.textAlign = "center";
+              c.fillText(lbl, nx, VERT_H - 52);
+              if (lbl === "Shorts") {
+                roundRectPath(c, nx - 24, VERT_H - 38, 48, 5, 3);
+                c.fillStyle = "#f43f5e";
+                c.fill();
+              }
+            }
+          });
+        } else if (mask.id === "reels") {
+          // TOP: Instagram Reels + Camera Icon (authentic IG top bar)
+          c.fillStyle = "rgba(255,255,255,0.95)";
+          c.font = "900 42px -apple-system, sans-serif";
+          c.textAlign = "left";
+          c.fillText("Reels", 56, 132);
+
+          // Camera icon
+          roundRectPath(c, 962, 92, 58, 44, 12);
+          c.strokeStyle = "rgba(255,255,255,0.92)";
+          c.lineWidth = 4.5;
+          c.stroke();
+          c.beginPath();
+          c.arc(991, 114, 12, 0, Math.PI * 2);
+          c.stroke();
+
+          // RIGHT ACTION COLUMN: Authentic IG Heart, Comment, Send Plane, Bookmark, ...
+          const igActions = [
+            { sym: "♡", label: "62K" },
+            { sym: "💬", label: "840" },
+            { sym: "➤", label: "14K" },
+            { sym: "🔖", label: "Save" },
+            { sym: "•••", label: "" },
+          ];
+          const startY = safeBottomY - igActions.length * 108 + 56;
+          igActions.forEach((ic, idx) => {
+            const iy = startY + idx * 108;
+            c.fillStyle = "rgba(15, 23, 42, 0.50)";
+            c.beginPath();
+            c.arc(rightX, iy, 34, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = "rgba(192,132,252,0.45)";
+            c.lineWidth = 2.5;
+            c.stroke();
+            c.fillStyle = "#ffffff";
+            c.font = "900 30px -apple-system, sans-serif";
+            c.textAlign = "center";
+            c.fillText(ic.sym, rightX, iy + 11);
+            if (ic.label) {
+              c.font = "800 21px -apple-system, sans-serif";
+              c.fillStyle = "rgba(255,255,255,0.92)";
+              c.fillText(ic.label, rightX, iy + 58);
+            }
+          });
+
+          // IG rounded-square audio tile
+          roundRectPath(c, rightX - 28, VERT_H - 220, 56, 56, 14);
+          const igGrad = c.createLinearGradient(rightX - 28, VERT_H - 220, rightX + 28, VERT_H - 164);
+          igGrad.addColorStop(0, "#f59e0b");
+          igGrad.addColorStop(0.5, "#ec4899");
+          igGrad.addColorStop(1, "#8b5cf6");
+          c.fillStyle = igGrad;
+          c.fill();
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = 3;
+          c.stroke();
+
+          // BOTTOM LEFT: IG Avatar Ring + Handle + Outlined Follow + Caption + Audio
+          const by = safeBottomY + 86;
+          c.strokeStyle = "#e879f9";
+          c.lineWidth = 5;
+          c.beginPath();
+          c.arc(88, by, 31, 0, Math.PI * 2);
+          c.stroke();
+          c.fillStyle = "rgba(192,132,252,0.35)";
+          c.fill();
+
+          c.fillStyle = "#ffffff";
+          c.font = "800 28px -apple-system, sans-serif";
+          c.textAlign = "left";
+          c.fillText("creator.studio", 134, by + 9);
+
+          roundRectPath(c, 376, by - 22, 126, 42, 10);
+          c.strokeStyle = "rgba(255,255,255,0.85)";
+          c.lineWidth = 3;
+          c.stroke();
+          c.fillStyle = "#ffffff";
+          c.font = "800 22px -apple-system, sans-serif";
+          c.textAlign = "center";
+          c.fillText("Follow", 439, by + 7);
+
+          c.fillStyle = "rgba(255,255,255,0.90)";
+          c.font = "600 26px -apple-system, sans-serif";
+          c.textAlign = "left";
+          c.fillText("Keep Reels captions above the handle", 56, by + 76);
+          c.fillStyle = "rgba(226,232,240,0.72)";
+          c.fillText("and audio pill... more", 56, by + 112);
+
+          roundRectPath(c, 56, by + 142, 460, 42, 21);
+          c.fillStyle = "rgba(15, 23, 42, 0.56)";
+          c.fill();
+          c.fillStyle = "rgba(255,255,255,0.90)";
+          c.font = "700 22px -apple-system, sans-serif";
+          c.fillText("♪  creator.studio · Original audio", 80, by + 170);
+
+          // AUTHENTIC INSTAGRAM BOTTOM ICON NAV (NO Shorts/Inbox labels!)
+          c.fillStyle = "rgba(5, 8, 16, 0.84)";
+          c.fillRect(0, VERT_H - 118, VERT_W, 118);
+          const igNavIcons = ["⌂", "⌕", "⊞", "▶", "◯"];
+          igNavIcons.forEach((glyph, idx) => {
+            const nx = 110 + idx * 215;
+            c.fillStyle = idx === 3 ? "#ffffff" : "rgba(255,255,255,0.48)";
+            c.font = idx === 3 ? "900 34px -apple-system, sans-serif" : "700 32px -apple-system, sans-serif";
+            c.textAlign = "center";
+            c.fillText(glyph, nx, VERT_H - 50);
+            if (idx === 3) {
+              roundRectPath(c, nx - 18, VERT_H - 34, 36, 4, 2);
+              c.fillStyle = "#c084fc";
+              c.fill();
+            }
+          });
+        } else if (mask.id === "tiktok") {
+          // TOP: LIVE + Following | For You + Search
+          roundRectPath(c, 54, 96, 86, 42, 10);
+          c.strokeStyle = "rgba(255,255,255,0.72)";
+          c.lineWidth = 3;
+          c.stroke();
+          c.fillStyle = "rgba(255,255,255,0.9)";
+          c.font = "900 22px -apple-system, sans-serif";
+          c.textAlign = "center";
+          c.fillText("LIVE", 97, 125);
+
+          c.font = "800 33px -apple-system, sans-serif";
+          c.fillStyle = "rgba(255,255,255,0.52)";
+          c.fillText("Following", 418, 128);
+          c.fillStyle = "rgba(255,255,255,0.98)";
+          c.fillText("For You", 632, 128);
+          roundRectPath(c, 594, 144, 76, 6, 3);
+          c.fill();
+
+          // Search right
+          c.strokeStyle = "rgba(255,255,255,0.9)";
+          c.lineWidth = 5;
+          c.beginPath();
+          c.arc(984, 114, 18, 0, Math.PI * 2);
+          c.stroke();
+          c.beginPath();
+          c.moveTo(998, 128);
+          c.lineTo(1014, 144);
+          c.stroke();
+
+          // RIGHT ACTION STACK: Avatar with red +, Heart, Comment, Bookmark, Share, Spinning Vinyl Disc
+          const avatarY = safeBottomY - 500;
+          c.fillStyle = "#0f172a";
+          c.beginPath();
+          c.arc(rightX, avatarY, 40, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = 4;
+          c.stroke();
+          c.fillStyle = "#38bdf8";
+          c.font = "900 28px -apple-system, sans-serif";
+          c.textAlign = "center";
+          c.fillText("CL", rightX, avatarY + 10);
+          // Red + badge
+          c.fillStyle = "#f43f5e";
+          c.beginPath();
+          c.arc(rightX, avatarY + 38, 15, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#ffffff";
+          c.font = "900 22px -apple-system, sans-serif";
+          c.fillText("+", rightX, avatarY + 46);
+
+          const ttActions = [
+            { sym: "♥", label: "128K", col: "#fb7185" },
+            { sym: "💬", label: "3.4K", col: "#ffffff" },
+            { sym: "★", label: "9.8K", col: "#fbbf24" },
+            { sym: "↪", label: "21K", col: "#ffffff" },
+          ];
+          ttActions.forEach((ic, idx) => {
+            const iy = avatarY + 114 + idx * 108;
+            c.fillStyle = "rgba(15, 23, 42, 0.56)";
+            c.beginPath();
+            c.arc(rightX, iy, 35, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = ic.col;
+            c.font = "900 32px -apple-system, sans-serif";
+            c.textAlign = "center";
+            c.fillText(ic.sym, rightX, iy + 11);
+            c.fillStyle = "rgba(255,255,255,0.92)";
+            c.font = "800 22px -apple-system, sans-serif";
+            c.fillText(ic.label, rightX, iy + 60);
+          });
+
+          // Spinning vinyl disc
+          const discY = VERT_H - 196;
+          c.fillStyle = "#090d16";
+          c.beginPath();
+          c.arc(rightX, discY, 40, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = "#475569";
+          c.lineWidth = 6;
+          c.stroke();
+          c.strokeStyle = "rgba(56,189,248,0.65)";
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.arc(rightX, discY, 26, 0, Math.PI * 1.4);
+          c.stroke();
+          c.fillStyle = "#f43f5e";
+          c.beginPath();
+          c.arc(rightX, discY, 14, 0, Math.PI * 2);
+          c.fill();
+
+          // BOTTOM LEFT: @handle + caption + scrolling sound
+          const by = safeBottomY + 94;
+          c.fillStyle = "#ffffff";
+          c.font = "900 30px -apple-system, sans-serif";
+          c.textAlign = "left";
+          c.fillText("@creator_lab", 56, by);
+          c.fillStyle = "rgba(255,255,255,0.88)";
+          c.font = "600 27px -apple-system, sans-serif";
+          c.fillText("Check TikTok's 540px bottom zone", 56, by + 48);
+          c.fillStyle = "#7dd3fc";
+          c.fillText("#tiktoktips #safezone #fyp", 56, by + 86);
+          c.fillStyle = "rgba(255,255,255,0.86)";
+          c.font = "700 23px -apple-system, sans-serif";
+          c.fillText("♫  Original Sound - creator_lab", 56, by + 136);
+
+          // AUTHENTIC TIKTOK BOTTOM NAV: Home · Friends · [+] · Inbox · Profile
+          c.fillStyle = "rgba(5, 8, 16, 0.86)";
+          c.fillRect(0, VERT_H - 122, VERT_W, 122);
+          const ttNav = ["Home", "Friends", "+", "Inbox", "Profile"];
+          ttNav.forEach((lbl, idx) => {
+            const nx = 110 + idx * 215;
+            if (lbl === "+") {
+              // Iconic TikTok cyan/white/pink plus pill
+              roundRectPath(c, nx - 40, VERT_H - 86, 72, 46, 13);
+              c.fillStyle = "#22d3ee";
+              c.fill();
+              roundRectPath(c, nx - 32, VERT_H - 86, 72, 46, 13);
+              c.fillStyle = "#f43f5e";
+              c.fill();
+              roundRectPath(c, nx - 36, VERT_H - 86, 72, 46, 13);
+              c.fillStyle = "#ffffff";
+              c.fill();
+              c.fillStyle = "#090d16";
+              c.font = "900 34px -apple-system, sans-serif";
+              c.textAlign = "center";
+              c.fillText("+", nx, VERT_H - 52);
+            } else {
+              c.fillStyle = lbl === "Home" ? "#ffffff" : "rgba(255,255,255,0.52)";
+              c.font = lbl === "Home" ? "900 23px -apple-system, sans-serif" : "700 22px -apple-system, sans-serif";
+              c.textAlign = "center";
+              c.fillText(lbl, nx, VERT_H - 52);
+            }
+          });
+        } else if (mask.id === "universal") {
+          // DISTINCT CROSS-PLATFORM STRICT COMPOSITE BLUEPRINT (not identical to TikTok!)
+          const drawThresholdLine = (yPos, label, color, align) => {
+            c.save();
+            c.strokeStyle = color;
+            c.lineWidth = 3;
+            c.setLineDash([10, 8]);
+            c.beginPath();
+            c.moveTo(60, yPos);
+            c.lineTo(VERT_W - 210, yPos);
+            c.stroke();
+            c.setLineDash([]);
+            c.fillStyle = color;
+            c.font = "800 18px ui-monospace, Menlo, monospace";
+            c.textAlign = align === "left" ? "left" : "right";
+            c.fillText(label, align === "left" ? 72 : VERT_W - 222, yPos - 7);
+            c.restore();
+          };
+
+          // Show individual platform thresholds inside the composite danger bands
+          drawThresholdLine(176, "SHORTS TOP 176px", "rgba(251,113,133,0.92)", "right");
+          drawThresholdLine(VERT_H - 520, "REELS BTM 520px", "rgba(192,132,252,0.94)", "left");
+          drawThresholdLine(VERT_H - 496, "SHORTS BTM 496px", "rgba(251,113,133,0.94)", "right");
+
+          // Top banner pill
+          roundRectPath(c, 190, 62, 700, 56, 28);
+          c.fillStyle = "rgba(6, 78, 59, 0.86)";
+          c.fill();
+          c.strokeStyle = "#34d399";
+          c.lineWidth = 3;
+          c.stroke();
+          c.fillStyle = "#a7f3d0";
+          c.font = "900 24px ui-monospace, Menlo, monospace";
+          c.textAlign = "center";
+          c.fillText("UNIVERSAL STRICT · ALL 3 PLATFORMS", VERT_W / 2, 98);
+
+          // Bottom composite clearance badge panel
+          roundRectPath(c, 68, VERT_H - 340, VERT_W - 136, 210, 24);
+          c.fillStyle = "rgba(7, 11, 22, 0.78)";
+          c.fill();
+          c.strokeStyle = "rgba(52, 211, 153, 0.55)";
+          c.lineWidth = 3;
+          c.stroke();
+
+          c.fillStyle = "#f8fafc";
+          c.font = "900 28px -apple-system, sans-serif";
+          c.textAlign = "center";
+          c.fillText("COMBINED WORST-CASE UI EXCLUSION ZONE", VERT_W / 2, VERT_H - 280);
+
+          const badges = [
+            { label: "✓ YT SHORTS", col: "#fb7185", x: 245 },
+            { label: "✓ IG REELS", col: "#c084fc", x: 540 },
+            { label: "✓ TIKTOK", col: "#38bdf8", x: 835 },
+          ];
+          badges.forEach((b) => {
+            roundRectPath(c, b.x - 122, VERT_H - 242, 244, 56, 14);
+            c.fillStyle = "rgba(15, 23, 42, 0.9)";
+            c.fill();
+            c.strokeStyle = b.col;
+            c.lineWidth = 3;
+            c.stroke();
+            c.fillStyle = b.col;
+            c.font = "900 24px -apple-system, sans-serif";
+            c.fillText(b.label, b.x, VERT_H - 205);
+          });
+
+          c.fillStyle = "#94a3b8";
+          c.font = "700 21px ui-monospace, Menlo, monospace";
+          c.fillText("T:220px · B:540px · L:60px · R:210px  (Safe 810×1160)", VERT_W / 2, VERT_H - 152);
+        }
+
+        c.restore();
+      }
+
+      // Draw 9:16 safe-zone masks, dashed safe box & dimension callouts
+      function drawVerticalSafeZoneOverlay(c, mask, alpha, isSafe) {
+        const safeX = mask.left;
+        const safeY = mask.top;
+        const safeW = VERT_W - mask.left - mask.right;
+        const safeH = VERT_H - mask.top - mask.bottom;
+
+        // 4 Danger Zone rectangles
+        const tint = mask.id === "universal" ? "244, 63, 94" : undefined;
+        drawDangerMaskRect(c, 0, 0, VERT_W, mask.top, alpha, tint);
+        drawDangerMaskRect(c, 0, VERT_H - mask.bottom, VERT_W, mask.bottom, alpha, tint);
+        drawDangerMaskRect(c, VERT_W - mask.right, mask.top, mask.right, safeH, alpha, tint);
+        drawDangerMaskRect(c, 0, mask.top, mask.left, safeH, alpha, tint);
+
+        // Platform UI mockup inside danger regions
+        drawPlatformUiMockup(c, mask, alpha);
+
+        // Dashed emerald (or rose when colliding) Safe Box border
+        c.save();
+        c.strokeStyle = isSafe ? `rgba(52, 211, 153, ${Math.min(1, alpha + 0.15)})` : `rgba(244, 63, 94, ${Math.min(1, alpha + 0.15)})`;
+        c.lineWidth = 6;
+        c.setLineDash([20, 14]);
+        c.strokeRect(safeX, safeY, safeW, safeH);
+        c.setLineDash([]);
+
+        // Corner brackets
+        const bLen = 40;
+        c.lineWidth = 8;
+        c.strokeStyle = isSafe ? "#34d399" : "#fb7185";
+        const corners = [
+          [safeX, safeY, 1, 1],
+          [safeX + safeW, safeY, -1, 1],
+          [safeX, safeY + safeH, 1, -1],
+          [safeX + safeW, safeY + safeH, -1, -1],
+        ];
+        for (const [cx, cy, dx, dy] of corners) {
+          c.beginPath();
+          c.moveTo(cx, cy + dy * bLen);
+          c.lineTo(cx, cy);
+          c.lineTo(cx + dx * bLen, cy);
+          c.stroke();
+        }
+
+        const drawTag = (tx, ty, text, bgCol, fgCol) => {
+          c.save();
+          c.font = "900 22px ui-monospace, Menlo, monospace";
+          const tw = c.measureText(text).width + 24;
+          roundRectPath(c, tx - tw / 2, ty - 19, tw, 38, 10);
+          c.fillStyle = bgCol;
+          c.fill();
+          c.fillStyle = fgCol;
+          c.textAlign = "center";
+          c.fillText(text, tx, ty + 7);
+          c.restore();
+        };
+
+        drawTag(safeX + safeW / 2, mask.top - 30, `TOP DANGER · ${mask.top}px (${pctStr(mask.top, VERT_H)})`, "rgba(136, 19, 55, 0.88)", "#fecdd3");
+        drawTag(safeX + safeW / 2, safeY + safeH + (mask.id === "universal" ? 90 : 34), `BOTTOM DANGER · ${mask.bottom}px (${pctStr(mask.bottom, VERT_H)})`, "rgba(136, 19, 55, 0.88)", "#fecdd3");
+
+        const safeLabel = `${mask.shortName.toUpperCase()} SAFE · ${safeW}×${safeH}`;
+        c.font = "900 22px ui-monospace, Menlo, monospace";
+        const lw = c.measureText(safeLabel).width + 24;
+        roundRectPath(c, safeX + 16, safeY + 16, lw, 38, 10);
+        c.fillStyle = isSafe ? "rgba(6, 78, 59, 0.88)" : "rgba(136, 19, 55, 0.88)";
+        c.fill();
+        c.fillStyle = isSafe ? "#a7f3d0" : "#fecdd3";
+        c.textAlign = "left";
+        c.fillText(safeLabel, safeX + 28, safeY + 42);
+        c.restore();
+      }
+
+      // Draw 16:9 YouTube Thumbnail Safe-Zone Overlay (1280x720)
+      function drawThumbnailSafeZoneOverlay(c, alpha, isSafe, durationText) {
+        const dur = THUMB_MASK.durationBox;
+        const hov = THUMB_MASK.hoverBox;
+        const progH = THUMB_MASK.progressBarH;
+
+        // Danger hatched areas: bottom-right duration + top-right hover buttons + bottom progress bar
+        drawDangerMaskRect(c, dur.x, dur.y, dur.w, dur.h, alpha);
+        drawDangerMaskRect(c, hov.x, hov.y, hov.w, hov.h, alpha);
+        drawDangerMaskRect(c, 0, THUMB_H - progH, THUMB_W, progH, alpha);
+
+        c.save();
+        c.globalAlpha = Math.min(1, 0.94 * alpha);
+
+        // Authentic YouTube bottom-right duration pill
+        roundRectPath(c, dur.x + 22, dur.y + 12, dur.w - 32, dur.h - 22, 10);
+        c.fillStyle = "rgba(9, 13, 22, 0.96)";
+        c.fill();
+        c.strokeStyle = "#f43f5e";
+        c.lineWidth = 3;
+        c.stroke();
+        c.fillStyle = "#ffffff";
+        c.font = "900 30px -apple-system, sans-serif";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText((durationText || "12:34").trim() || "12:34", dur.x + 22 + (dur.w - 32) / 2, dur.y + dur.h / 2 + 1);
+
+        // Label for bottom-right timestamp danger zone
+        c.font = "900 18px ui-monospace, Menlo, monospace";
+        const dLbl = "TIMESTAMP DANGER";
+        const dW = c.measureText(dLbl).width + 20;
+        roundRectPath(c, dur.x + dur.w - dW, dur.y - 34, dW, 28, 7);
+        c.fillStyle = "rgba(136, 19, 55, 0.92)";
+        c.fill();
+        c.fillStyle = "#fecdd3";
+        c.fillText(dLbl, dur.x + dur.w - dW / 2, dur.y - 19);
+
+        // Authentic YouTube top-right hover Watch Later + Queue icons
+        for (let i = 0; i < 2; i++) {
+          const hy = hov.y + 10 + i * 68;
+          roundRectPath(c, hov.x + 10, hy, 56, 56, 10);
+          c.fillStyle = "rgba(0, 0, 0, 0.84)";
+          c.fill();
+          c.strokeStyle = "rgba(251, 113, 133, 0.8)";
+          c.lineWidth = 2.5;
+          c.stroke();
+          c.fillStyle = "#ffffff";
+          c.font = "900 28px -apple-system, sans-serif";
+          c.fillText(i === 0 ? "◷" : "≡", hov.x + 38, hy + 29);
+        }
+
+        // Red YouTube bottom watch-progress bar mockup
+        c.fillStyle = "rgba(255, 255, 255, 0.28)";
+        c.fillRect(0, THUMB_H - 8, THUMB_W, 8);
+        c.fillStyle = "#ff0000";
+        c.fillRect(0, THUMB_H - 8, THUMB_W * 0.42, 8);
+
+        // Safe margin inner frame (40px bleed)
+        c.strokeStyle = isSafe ? "rgba(52, 211, 153, 0.85)" : "rgba(244, 63, 94, 0.88)";
+        c.lineWidth = 4;
+        c.setLineDash([16, 12]);
+        c.strokeRect(40, 40, THUMB_W - 80, THUMB_H - 80);
+        c.setLineDash([]);
+
+        // Safe badge top-left
+        const safeTag = "16:9 YOUTUBE SAFE · 1280×720";
+        c.font = "900 20px ui-monospace, Menlo, monospace";
+        const sw = c.measureText(safeTag).width + 24;
+        roundRectPath(c, 52, 52, sw, 34, 9);
+        c.fillStyle = isSafe ? "rgba(6, 78, 59, 0.90)" : "rgba(136, 19, 55, 0.90)";
+        c.fill();
+        c.fillStyle = isSafe ? "#a7f3d0" : "#fecdd3";
+        c.textAlign = "left";
+        c.fillText(safeTag, 64, 70);
+
+        c.restore();
+      }
+
+      // Draw interactive test caption + collision highlight ring
+      function drawCaptionBox(c, rect, collision, stageW) {
+        if (!rect) return;
+        c.save();
+        roundRectPath(c, rect.x, rect.y, rect.w, rect.h, 22);
+        c.fillStyle = collision.isSafe ? "rgba(7, 11, 22, 0.88)" : "rgba(76, 5, 25, 0.92)";
+        c.fill();
+
+        c.lineWidth = 6;
+        c.strokeStyle = collision.isSafe ? "#34d399" : "#f43f5e";
+        c.stroke();
+
+        c.font = `900 ${rect.fontSize}px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        const textCenterX = rect.x + rect.w / 2;
+        rect.lines.forEach((line, idx) => {
+          const ly = rect.y + rect.padY + rect.lineH * (idx + 0.5);
+          c.fillStyle = "#020617";
+          c.fillText(line, textCenterX + 3, ly + 4);
+          c.fillStyle = collision.isSafe ? "#ffffff" : "#ffe4e6";
+          c.fillText(line, textCenterX, ly);
+        });
+
+        const badgeTxt = collision.isSafe ? "✓ SAFE ZONE PASS" : "✕ UI OVERLAP DANGER";
+        c.font = "900 20px -apple-system, sans-serif";
+        const bw = c.measureText(badgeTxt).width + 26;
+        const bx = clamp(rect.x + rect.w / 2 - bw / 2, 16, stageW - bw - 16);
+        const by = rect.y > 68 ? rect.y - 42 : rect.bottomEdge + 10;
+        roundRectPath(c, bx, by, bw, 34, 17);
+        c.fillStyle = collision.isSafe ? "#10b981" : "#f43f5e";
+        c.fill();
+        c.fillStyle = collision.isSafe ? "#022c22" : "#ffffff";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(badgeTxt, bx + bw / 2, by + 18);
+        c.restore();
+      }
+
+      // Draw clean caption without collision border (for YouTube Feed Preview)
+      function drawCleanCaptionForFeed(c, rect) {
+        if (!rect) return;
+        c.save();
+        roundRectPath(c, rect.x, rect.y, rect.w, rect.h, 22);
+        c.fillStyle = "rgba(7, 11, 22, 0.86)";
+        c.fill();
+        c.font = `900 ${rect.fontSize}px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        const textCenterX = rect.x + rect.w / 2;
+        rect.lines.forEach((line, idx) => {
+          const ly = rect.y + rect.padY + rect.lineH * (idx + 0.5);
+          c.fillStyle = "#020617";
+          c.fillText(line, textCenterX + 3, ly + 4);
+          c.fillStyle = "#ffffff";
+          c.fillText(line, textCenterX, ly);
+        });
+        c.restore();
+      }
+
+      // Shared full-resolution renderer (1080x1920 or 1280x720)
+      function renderStageFull(c, st, opts) {
+        const { transparentOnly = false, includeStamp = false } = opts || {};
+        const { w: stageW, h: stageH } = getStageDims(st.mode);
+        const mask = getActiveMask(st);
+        const rect = transparentOnly ? null : measureCaptionBlock(c, st);
+        const collision = computeCollision(rect, mask, st.mode);
+        const alpha = st.opacity / 100;
+
+        if (transparentOnly) {
+          c.clearRect(0, 0, stageW, stageH);
+        } else {
+          drawBackgroundFrame(c, st);
+        }
+
+        if (st.mode === "thumbnail") {
+          drawThumbnailSafeZoneOverlay(c, alpha, collision.isSafe, st.ytDuration);
+        } else {
+          drawVerticalSafeZoneOverlay(c, mask, alpha, collision.isSafe);
+          if (st.showIgCrop) drawIg45CropGuide(c);
+        }
+
+        if (st.showGrid) {
+          drawCompositionGrid(c, stageW, stageH);
+        }
+
+        if (!transparentOnly && rect) {
+          drawCaptionBox(c, rect, collision, stageW);
+        }
+
+        if (includeStamp) {
+          c.save();
+          const barH = st.mode === "thumbnail" ? 48 : 64;
+          const barY = stageH - barH - 22;
+          roundRectPath(c, 30, barY, stageW - 60, barH, 14);
+          c.fillStyle = "rgba(7, 11, 22, 0.90)";
+          c.fill();
+          c.strokeStyle = collision.isSafe ? "#34d399" : "#f43f5e";
+          c.lineWidth = 3;
+          c.stroke();
+
+          c.fillStyle = "#f8fafc";
+          c.font = st.mode === "thumbnail" ? "800 20px ui-monospace, Menlo, monospace" : "800 24px ui-monospace, Menlo, monospace";
+          c.textAlign = "left";
+          c.textBaseline = "middle";
+          const statusWord = transparentOnly ? "TRANSPARENT OVERLAY" : (collision.isSafe ? "PASS" : "DANGER");
+          c.fillText(
+            `SafeZone Check · ${mask.name} · ${stageW}×${stageH} · ${statusWord}`,
+            52,
+            barY + barH / 2
+          );
+          c.restore();
+        }
+
+        return { mask, rect, collision };
+      }
+
+      // Draw competitor mock thumbnails once for YouTube Feed Preview
+      function drawCompetitorThumbs() {
+        const drawComp = (elId, palette, tag, big1, big2) => {
+          const cv = document.getElementById(elId);
+          if (!cv) return;
+          const cx = cv.getContext("2d");
+          const w = cv.width, h = cv.height;
+          const g = cx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, palette[0]);
+          g.addColorStop(1, palette[1]);
+          cx.fillStyle = g;
+          cx.fillRect(0, 0, w, h);
+          const rad = cx.createRadialGradient(w * 0.78, h * 0.45, 10, w * 0.78, h * 0.45, w * 0.42);
+          rad.addColorStop(0, palette[2]);
+          rad.addColorStop(1, "transparent");
+          cx.fillStyle = rad;
+          cx.fillRect(0, 0, w, h);
+          roundRectPath(cx, 18, 18, 104, 24, 12);
+          cx.fillStyle = palette[3];
+          cx.fill();
+          cx.fillStyle = "#090d16";
+          cx.font = "900 11px -apple-system, sans-serif";
+          cx.textAlign = "left";
+          cx.fillText(tag, 28, 34);
+          cx.fillStyle = "#ffffff";
+          cx.font = "900 32px -apple-system, sans-serif";
+          cx.fillText(big1, 18, 96);
+          cx.fillStyle = palette[3];
+          cx.fillText(big2, 18, 134);
+        };
+
+        drawComp("yt-comp-1", ["#1e1b4b", "#4c0519", "rgba(244,63,94,0.45)", "#fbbf24"], "CTR STUDY", "0.4 SEC", "HOOK RULE");
+        drawComp("yt-comp-2", ["#064e3b", "#0f172a", "rgba(56,189,248,0.42)", "#34d399"], "STUDIO LAB", "1 LIGHT", "VS 3 PRO");
+        drawComp("yt-comp-side-1", ["#1e1b4b", "#4c0519", "rgba(244,63,94,0.45)", "#fbbf24"], "CTR STUDY", "0.4 SEC", "HOOK RULE");
+        drawComp("yt-comp-side-2", ["#064e3b", "#0f172a", "rgba(56,189,248,0.42)", "#34d399"], "STUDIO LAB", "1 LIGHT", "VS 3 PRO");
+      }
+
+      function syncYouTubeFeedPreviews(rect) {
+        if (state.mode !== "thumbnail") return;
+
+        // Render clean thumbnail (no red mask hatches) onto cleanThumbCanvas
+        cleanThumbCtx.clearRect(0, 0, THUMB_W, THUMB_H);
+        drawBackgroundFrame(cleanThumbCtx, state);
+        if (rect) drawCleanCaptionForFeed(cleanThumbCtx, rect);
+
+        // Blit cleanly into all 3 preview canvases
+        [ytCanvasDesktop, ytCanvasMobile, ytCanvasSidebar].forEach((target) => {
+          if (!target) return;
+          const tctx = target.getContext("2d");
+          tctx.clearRect(0, 0, target.width, target.height);
+          tctx.drawImage(cleanThumbCanvas, 0, 0, target.width, target.height);
+        });
+
+        // Update text metadata
+        const title = state.ytTitle.trim() || "Untitled YouTube Video";
+        const channel = state.ytChannel.trim() || "Creator Channel";
+        const dur = state.ytDuration.trim() || "12:34";
+        const initial = channel.charAt(0).toUpperCase() || "C";
+
+        document.querySelectorAll("[data-yt-title-display]").forEach((el) => { el.textContent = title; });
+        document.querySelectorAll("[data-yt-channel-display]").forEach((el) => { el.textContent = channel; });
+        document.querySelectorAll("[data-yt-dur-display]").forEach((el) => { el.textContent = dur; });
+        document.querySelectorAll("[data-yt-avatar-display]").forEach((el) => { el.textContent = initial; });
+
+        // Sync active feed tab
+        ytViewDesktop.style.display = state.ytPreviewTab === "desktop" ? "grid" : "none";
+        ytViewMobile.style.display = state.ytPreviewTab === "mobile" ? "block" : "none";
+        ytViewSidebar.style.display = state.ytPreviewTab === "sidebar" ? "flex" : "none";
+        ytSurfaceModeLbl.textContent =
+          state.ytPreviewTab === "mobile" ? "Mobile Feed Preview"
+          : state.ytPreviewTab === "sidebar" ? "Compact Sidebar Preview"
+          : "Desktop Home Grid Preview";
+
+        document.querySelectorAll(".yt-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ytTab === state.ytPreviewTab);
+        });
+
+        // Sync Light/Dark theme
+        ytSurface.classList.toggle("light", state.ytTheme === "light");
+        ytThemeToggle.textContent = state.ytTheme === "light" ? "☾ Dark YouTube Theme" : "☀ Light YouTube Theme";
+      }
+
+      function syncUiAndRender() {
+        const isThumb = state.mode === "thumbnail";
+        const { w: stageW, h: stageH } = getStageDims(state.mode);
+        const mask = getActiveMask(state);
+
+        // Resize display canvas to match mode at 0.5x scale
+        const targetW = isThumb ? 640 : 540;
+        const targetH = isThumb ? 360 : 960;
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        workspace.classList.toggle("mode-thumbnail", isThumb);
+        ytFeedSection.classList.toggle("visible", isThumb);
+        chipIgCrop.style.display = isThumb ? "none" : "inline-flex";
+
+        // Sync mode buttons
+        document.querySelectorAll(".mode-btn").forEach((btn) => {
+          const active = btn.dataset.mode === state.mode;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        // Render live preview at 0.5x transform
+        ctx.save();
+        ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+        const { rect, collision } = renderStageFull(ctx, state, { transparentOnly: false, includeStamp: false });
+        ctx.restore();
+
+        // Sync YouTube Feed Previews when in 16:9 mode
+        if (isThumb) {
+          syncYouTubeFeedPreviews(rect);
+        }
+
+        // Sync platform active buttons & reference table
+        document.querySelectorAll(".platform-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.platform === state.platform);
+        });
+        document.querySelectorAll("[data-platform-row]").forEach((tr) => {
+          tr.classList.toggle("active-row", tr.dataset.platformRow === state.platform);
+        });
+
+        // Sync sample active buttons
+        const hasCustomMedia = Boolean(uploadedImage || isVideoLoaded);
+        document.querySelectorAll(".sample-btn").forEach((btn) => {
+          btn.classList.toggle("active", !hasCustomMedia && btn.dataset.sample === state.sampleId);
+        });
+
+        // Sync toggle states & inputs
+        toggleShowCaption.checked = state.showCaption;
+        captionControlsBody.classList.toggle("dimmed", !state.showCaption);
+        canvas.classList.toggle("no-caption", !hasVisibleCaption(state));
+
+        toggleGrid.checked = state.showGrid;
+        chipGrid.classList.toggle("on", state.showGrid);
+        toggleIgCrop.checked = state.showIgCrop;
+        chipIgCrop.classList.toggle("on", state.showIgCrop);
+        toggleWatermark.checked = state.includeWatermark;
+        chipWatermark.classList.toggle("on", state.includeWatermark);
+
+        if (document.activeElement !== captionTextEl) captionTextEl.value = state.captionText;
+        if (document.activeElement !== ytTitleInput) ytTitleInput.value = state.ytTitle;
+        if (document.activeElement !== ytChannelInput) ytChannelInput.value = state.ytChannel;
+        if (document.activeElement !== ytDurationInput) ytDurationInput.value = state.ytDuration;
+
+        captionYEl.value = String(state.captionY);
+        fontSizeEl.value = String(state.fontSize);
+        opacityEl.value = String(state.opacity);
+
+        valCaptionY.textContent = `${state.captionY}%`;
+        valFontSize.textContent = `${state.fontSize}px`;
+        valOpacity.textContent = `${state.opacity}%`;
+        captionPosPill.textContent = hasVisibleCaption(state)
+          ? `Y: ${state.captionY}% · ${state.fontSize}px`
+          : "Caption Hidden";
+
+        maskSectionLabel.textContent = isThumb ? "16:9 YouTube Thumbnail Mask" : "Platform Mask";
+        maskSpecsBadge.textContent = isThumb
+          ? "1280×720 · Dur 170×72 · Hover 76×152"
+          : `T:${mask.top} · B:${mask.bottom} · L:${mask.left} · R:${mask.right}`;
+        exportPngLabel.textContent = isThumb ? "⬇ Export 1280×720" : "⬇ Annotated PNG";
+
+        // Sync Collision Verdict & ALL 4 Margins (px & %)
+        verdictBanner.classList.toggle("danger", !collision.isSafe);
+        verdictBanner.classList.toggle("neutral", Boolean(collision.captionHidden));
+        verdictBanner.setAttribute("data-status", collision.isSafe ? "safe" : "danger");
+        verdictLabel.textContent = collision.verdict;
+
+        const m = collision.margins;
+        marginReadout.textContent =
+          `T:${m.top}px(${pctInt(m.top, stageH)}) · B:${m.bottom}px(${pctInt(m.bottom, stageH)}) · L:${m.left}px(${pctInt(m.left, stageW)}) · R:${m.right}px(${pctInt(m.right, stageW)})`;
+
+        const renderMarginCell = (valEl, limEl, cellEl, px, total, minPx, isFail, isHidden) => {
+          valEl.innerHTML = `${px}px <span class="margin-cell-pct">(${pctStr(px, total)})</span>`;
+          if (isHidden) {
+            limEl.textContent = `Mask ${minPx}px (${pctStr(minPx, total)})`;
+            cellEl.classList.remove("fail");
+          } else {
+            limEl.textContent = isFail
+              ? `Needs ≥ ${minPx}px (${pctStr(minPx, total)})`
+              : `Safe ≥ ${minPx}px (${pctStr(minPx, total)})`;
+            cellEl.classList.toggle("fail", isFail);
+          }
+        };
+
+        renderMarginCell(valTop, limTop, cellTop, m.top, stageH, mask.top, collision.hitsTop, collision.captionHidden);
+        renderMarginCell(valBottom, limBottom, cellBottom, m.bottom, stageH, mask.bottom, collision.hitsBottom, collision.captionHidden);
+        renderMarginCell(valLeft, limLeft, cellLeft, m.left, stageW, mask.left, collision.hitsLeft, collision.captionHidden);
+        renderMarginCell(valRight, limRight, cellRight, m.right, stageW, mask.right, collision.hitsRight, collision.captionHidden);
+
+        // Expose deterministic state for verification / smoke tests
+        window.__safeZoneState = {
+          mode: state.mode,
+          platform: state.platform,
+          sampleId: hasCustomMedia ? "custom" : state.sampleId,
+          mask: { ...mask },
+          showCaption: state.showCaption,
+          captionRendered: Boolean(rect),
+          captionText: state.captionText,
+          captionY: state.captionY,
+          captionX: state.captionX,
+          fontSize: state.fontSize,
+          opacity: state.opacity,
+          showGrid: state.showGrid,
+          showIgCrop: state.showIgCrop,
+          includeWatermark: state.includeWatermark,
+          ytPreviewTab: state.ytPreviewTab,
+          ytTheme: state.ytTheme,
+          videoLoaded: isVideoLoaded,
+          isSafe: collision.isSafe,
+          verdict: collision.verdict,
+          collisions: [...collision.collisions],
+          margins: { ...m },
+          marginsPct: {
+            top: Number(((m.top / stageH) * 100).toFixed(1)),
+            bottom: Number(((m.bottom / stageH) * 100).toFixed(1)),
+            left: Number(((m.left / stageW) * 100).toFixed(1)),
+            right: Number(((m.right / stageW) * 100).toFixed(1)),
+          },
+          captionRect: rect ? { ...rect } : null,
+          canvasWidth: canvas.width,
+          canvasHeight: canvas.height,
+        };
+      }
+
+      // 1-Tap Auto-Snap to the CURRENTLY ACTIVE platform (auto-fitting font size if needed!)
+      function autoSnapToSafeZone() {
+        const { w: stageW, h: stageH } = getStageDims(state.mode);
+        const mask = getActiveMask(state);
+
+        if (state.mode === "thumbnail") {
+          // Snap cleanly to upper-left/center safe area clear of bottom-right duration & top-right hover
+          state.captionX = 42;
+          state.captionY = 44;
+        } else {
+          const safeCenterY = (mask.top + (stageH - mask.bottom)) / 2;
+          const safeCenterX = (mask.left + (stageW - mask.right)) / 2;
+          state.captionY = Math.round((safeCenterY / stageH) * 100);
+          state.captionX = Math.round((safeCenterX / stageW) * 100);
+        }
+
+        // Iteratively shrink fontSize if caption still collides horizontally or vertically
+        if (hasVisibleCaption(state)) {
+          let fs = state.fontSize;
+          while (fs >= 36) {
+            const testState = { ...state, fontSize: fs };
+            const testRect = measureCaptionBlock(ctx, testState, fs);
+            const testCol = computeCollision(testRect, mask, state.mode);
+            if (testCol.isSafe) {
+              state.fontSize = fs;
+              break;
+            }
+            fs -= 2;
+          }
+        }
+
+        saveState();
+        syncUiAndRender();
+        showToast(`Auto-Snapped Inside ${mask.name} Safe Box!`);
+      }
+
+      // Export Annotated PNG (1080x1920 or 1280x720)
+      function exportPngGuide() {
+        const { w: stageW, h: stageH } = getStageDims(state.mode);
+        const mask = getActiveMask(state);
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = stageW;
+        exportCanvas.height = stageH;
+        const eCtx = exportCanvas.getContext("2d");
+        renderStageFull(eCtx, state, {
+          transparentOnly: false,
+          includeStamp: state.includeWatermark,
+        });
+        const dataUrl = exportCanvas.toDataURL("image/png");
+        window.__lastExportPngDataUrl = dataUrl;
+
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `safezone-${mask.id}-${stageW}x${stageH}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        showToast(`Exported ${stageW}×${stageH} ${mask.shortName} PNG Guide!`);
+      }
+
+      // Export Transparent Safe-Zone PNG Overlay (for CapCut, Premiere Pro, DaVinci Resolve)
+      function exportTransparentOverlayPng() {
+        const { w: stageW, h: stageH } = getStageDims(state.mode);
+        const mask = getActiveMask(state);
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = stageW;
+        exportCanvas.height = stageH;
+        const eCtx = exportCanvas.getContext("2d");
+        renderStageFull(eCtx, state, {
+          transparentOnly: true,
+          includeStamp: state.includeWatermark,
+        });
+        const dataUrl = exportCanvas.toDataURL("image/png");
+        window.__lastTransparentOverlayDataUrl = dataUrl;
+
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `safezone-overlay-${mask.id}-${stageW}x${stageH}-transparent.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        showToast(`Exported Transparent ${stageW}×${stageH} Safe-Zone PNG Overlay!`);
+      }
+
+      // Video playback & scrubbing helpers
+      function stopVideoLoop() {
+        if (videoRafId) {
+          cancelAnimationFrame(videoRafId);
+          videoRafId = null;
+        }
+      }
+
+      function clearLoadedVideo() {
+        stopVideoLoop();
+        if (!sourceVideo.paused) sourceVideo.pause();
+        sourceVideo.removeAttribute("src");
+        sourceVideo.load();
+        if (videoObjectUrl) {
+          URL.revokeObjectURL(videoObjectUrl);
+          videoObjectUrl = null;
+        }
+        isVideoLoaded = false;
+        videoScrubberBar.classList.remove("visible");
+        btnVideoPlay.textContent = "▶ Play";
+      }
+
+      function updateVideoScrubberReadout() {
+        const cur = sourceVideo.currentTime || 0;
+        const dur = sourceVideo.duration || 0;
+        videoTimeline.max = String(dur > 0 ? dur : 1);
+        videoTimeline.value = String(cur);
+        videoTimeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      }
+
+      function tickVideoPlayback() {
+        if (!isVideoLoaded || sourceVideo.paused || sourceVideo.ended) {
+          btnVideoPlay.textContent = "▶ Play";
+          stopVideoLoop();
+          return;
+        }
+        updateVideoScrubberReadout();
+        syncUiAndRender();
+        videoRafId = requestAnimationFrame(tickVideoPlayback);
+      }
+
+      function autoSwitchModeForAspect(w, h) {
+        if (!w || !h) return false;
+        const ratio = w / h;
+        if (ratio >= 1.35 && state.mode !== "thumbnail") {
+          state.mode = "thumbnail";
+          saveState();
+          return "thumbnail";
+        }
+        if (ratio <= 0.78 && state.mode !== "vertical") {
+          state.mode = "vertical";
+          saveState();
+          return "vertical";
+        }
+        return false;
+      }
+
+      // Handle Image OR Video Upload
+      function handleFile(file) {
+        if (!file) return;
+        const lowerName = (file.name || "").toLowerCase();
+        const isVideo =
+          file.type.startsWith("video/") ||
+          /\.(mp4|webm|mov|m4v|ogv)$/.test(lowerName);
+        const isImage = file.type.startsWith("image/");
+
+        if (!isImage && !isVideo) {
+          showToast("Please select an image (.png/.jpg/.webp) or video (.mp4/.webm/.mov).");
+          return;
+        }
+
+        if (isVideo) {
+          clearLoadedVideo();
+          uploadedImage = null;
+          videoObjectUrl = URL.createObjectURL(file);
+          sourceVideo.src = videoObjectUrl;
+          sourceVideo.currentTime = 0;
+          uploadedName = file.name;
+
+          sourceVideo.onloadedmetadata = () => {
+            isVideoLoaded = true;
+            videoScrubberBar.classList.add("visible");
+            updateVideoScrubberReadout();
+            btnUpload.textContent = `🎬 ${file.name.slice(0, 24)}`;
+            const switched = autoSwitchModeForAspect(sourceVideo.videoWidth, sourceVideo.videoHeight);
+            sourceVideo.currentTime = Math.min(0.05, sourceVideo.duration || 0);
+            syncUiAndRender();
+            showToast(
+              switched === "thumbnail"
+                ? `Loaded video "${file.name}" — switched to 16:9 mode!`
+                : switched === "vertical"
+                ? `Loaded video "${file.name}" — switched to 9:16 mode!`
+                : `Loaded video "${file.name}" — scrub any frame!`
+            );
+          };
+          sourceVideo.onseeked = () => {
+            updateVideoScrubberReadout();
+            syncUiAndRender();
+          };
+          sourceVideo.onerror = () => {
+            clearLoadedVideo();
+            showToast("Could not decode that video format in this browser.");
+          };
+          return;
+        }
+
+        // Image file
+        clearLoadedVideo();
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            uploadedImage = img;
+            uploadedName = file.name;
+            btnUpload.textContent = `✓ ${file.name.slice(0, 24)}`;
+            const switched = autoSwitchModeForAspect(img.naturalWidth || img.width, img.naturalHeight || img.height);
+            syncUiAndRender();
+            showToast(
+              switched === "thumbnail"
+                ? `Detected 16:9 image — switched to YouTube Thumbnail mode!`
+                : switched === "vertical"
+                ? `Detected 9:16 image — switched to Vertical mode!`
+                : `Loaded "${file.name}" into stage!`
+            );
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Bind Stage Mode Switcher
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = btn.dataset.mode;
+          if (m !== "vertical" && m !== "thumbnail") return;
+          state.mode = m;
+          saveState();
+          syncUiAndRender();
+        });
+      });
+
+      // Bind platform buttons & reference table rows
+      function setPlatform(p) {
+        if (!PLATFORMS[p]) return;
+        state.platform = p;
+        saveState();
+        syncUiAndRender();
+      }
+
+      document.querySelectorAll(".platform-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setPlatform(btn.dataset.platform));
+      });
+      document.querySelectorAll("[data-platform-row]").forEach((tr) => {
+        tr.addEventListener("click", () => setPlatform(tr.dataset.platformRow));
+      });
+
+      // Bind sample frame buttons
+      document.querySelectorAll(".sample-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const s = btn.dataset.sample;
+          if (!s) return;
+          clearLoadedVideo();
+          uploadedImage = null;
+          uploadedName = "";
+          btnUpload.innerHTML = "<span>↑ Upload Image or Video (.png / .jpg / .mp4 / .mov)</span>";
+          state.sampleId = s;
+          saveState();
+          syncUiAndRender();
+        });
+      });
+
+      // Bind toggles & inputs
+      toggleShowCaption.addEventListener("change", () => {
+        state.showCaption = toggleShowCaption.checked;
+        saveState();
+        syncUiAndRender();
+      });
+
+      toggleGrid.addEventListener("change", () => {
+        state.showGrid = toggleGrid.checked;
+        saveState();
+        syncUiAndRender();
+      });
+
+      toggleIgCrop.addEventListener("change", () => {
+        state.showIgCrop = toggleIgCrop.checked;
+        saveState();
+        syncUiAndRender();
+      });
+
+      toggleWatermark.addEventListener("change", () => {
+        state.includeWatermark = toggleWatermark.checked;
+        saveState();
+        syncUiAndRender();
+      });
+
+      captionTextEl.addEventListener("input", () => {
+        state.captionText = captionTextEl.value;
+        saveState();
+        syncUiAndRender();
+      });
+
+      captionYEl.addEventListener("input", () => {
+        state.captionY = clamp(Number(captionYEl.value), 5, 95);
+        saveState();
+        syncUiAndRender();
+      });
+
+      fontSizeEl.addEventListener("input", () => {
+        state.fontSize = clamp(Number(fontSizeEl.value), 36, 96);
+        saveState();
+        syncUiAndRender();
+      });
+
+      opacityEl.addEventListener("input", () => {
+        state.opacity = clamp(Number(opacityEl.value), 20, 100);
+        saveState();
+        syncUiAndRender();
+      });
+
+      // Bind 16:9 YouTube Feed Preview inputs & tabs
+      ytTitleInput.addEventListener("input", () => {
+        state.ytTitle = ytTitleInput.value;
+        saveState();
+        syncUiAndRender();
+      });
+      ytChannelInput.addEventListener("input", () => {
+        state.ytChannel = ytChannelInput.value;
+        saveState();
+        syncUiAndRender();
+      });
+      ytDurationInput.addEventListener("input", () => {
+        state.ytDuration = ytDurationInput.value;
+        saveState();
+        syncUiAndRender();
+      });
+
+      document.querySelectorAll(".yt-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.ytTab;
+          if (!tab) return;
+          state.ytPreviewTab = tab;
+          saveState();
+          syncUiAndRender();
+        });
+      });
+
+      ytThemeToggle.addEventListener("click", () => {
+        state.ytTheme = state.ytTheme === "dark" ? "light" : "dark";
+        saveState();
+        syncUiAndRender();
+      });
+
+      // Video scrubber controls
+      btnVideoPlay.addEventListener("click", () => {
+        if (!isVideoLoaded) return;
+        if (sourceVideo.paused || sourceVideo.ended) {
+          if (sourceVideo.ended) sourceVideo.currentTime = 0;
+          sourceVideo.play().then(() => {
+            btnVideoPlay.textContent = "⏸ Pause";
+            tickVideoPlayback();
+          }).catch(() => {});
+        } else {
+          sourceVideo.pause();
+          btnVideoPlay.textContent = "▶ Play";
+          stopVideoLoop();
+        }
+      });
+
+      videoTimeline.addEventListener("input", () => {
+        if (!isVideoLoaded) return;
+        if (!sourceVideo.paused) {
+          sourceVideo.pause();
+          btnVideoPlay.textContent = "▶ Play";
+          stopVideoLoop();
+        }
+        sourceVideo.currentTime = clamp(Number(videoTimeline.value), 0, sourceVideo.duration || 0);
+        updateVideoScrubberReadout();
+      });
+
+      btnFrameBack.addEventListener("click", () => {
+        if (!isVideoLoaded) return;
+        sourceVideo.pause();
+        btnVideoPlay.textContent = "▶ Play";
+        sourceVideo.currentTime = clamp(sourceVideo.currentTime - 1 / 30, 0, sourceVideo.duration || 0);
+      });
+
+      btnFrameFwd.addEventListener("click", () => {
+        if (!isVideoLoaded) return;
+        sourceVideo.pause();
+        btnVideoPlay.textContent = "▶ Play";
+        sourceVideo.currentTime = clamp(sourceVideo.currentTime + 1 / 30, 0, sourceVideo.duration || 0);
+      });
+
+      // Bind actions
+      btnAutoSnap.addEventListener("click", autoSnapToSafeZone);
+      btnExportPng.addEventListener("click", exportPngGuide);
+      btnExportOverlay.addEventListener("click", exportTransparentOverlayPng);
+
+      btnUpload.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files && fileInput.files[0]) {
+          handleFile(fileInput.files[0]);
+        }
+        // Reset value so re-uploading an edited file with the exact same filename works!
+        fileInput.value = "";
+      });
+
+      btnReset.addEventListener("click", () => {
+        clearLoadedVideo();
+        uploadedImage = null;
+        uploadedName = "";
+        btnUpload.innerHTML = "<span>↑ Upload Image or Video (.png / .jpg / .mp4 / .mov)</span>";
+        state = { ...DEFAULTS };
+        saveState();
+        syncUiAndRender();
+        showToast("Reset to default safe-zone setup");
+      });
+
+      // Drag-and-drop image or video upload on stage bezel
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("drag-over");
+      });
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("drag-over");
+      });
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("drag-over");
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+
+      // Direct pointer drag on canvas to move caption Y/X smoothly
+      function updateCaptionFromPointer(e) {
+        if (!hasVisibleCaption(state)) return;
+        const bounds = canvas.getBoundingClientRect();
+        const py = clamp(((e.clientY - bounds.top) / bounds.height) * 100, 5, 95);
+        const px = clamp(((e.clientX - bounds.left) / bounds.width) * 100, 12, 88);
+        state.captionY = Math.round(py);
+        state.captionX = Math.round(px);
+        saveState();
+        syncUiAndRender();
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!hasVisibleCaption(state)) return;
+        isDraggingCaption = true;
+        canvas.classList.add("dragging");
+        canvas.setPointerCapture(e.pointerId);
+        updateCaptionFromPointer(e);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!isDraggingCaption) return;
+        updateCaptionFromPointer(e);
+      });
+      canvas.addEventListener("pointerup", () => {
+        isDraggingCaption = false;
+        canvas.classList.remove("dragging");
+      });
+      canvas.addEventListener("pointercancel", () => {
+        isDraggingCaption = false;
+        canvas.classList.remove("dragging");
+      });
+
+      // Initial draw
+      drawCompetitorThumbs();
+      syncUiAndRender();
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/youtube_thumbnail_safezone/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

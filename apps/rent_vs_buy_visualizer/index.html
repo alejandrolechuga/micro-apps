@@ -1,0 +1,2133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Rent vs. Buy Calculator — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg-base: #060b16;
+      --bg-glow-1: rgba(16, 185, 129, 0.14);
+      --bg-glow-2: rgba(56, 189, 248, 0.13);
+      --panel: rgba(13, 21, 38, 0.88);
+      --panel-inner: rgba(8, 14, 27, 0.86);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.38);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --buy: #10b981;
+      --buy-bright: #34d399;
+      --buy-soft: rgba(16, 185, 129, 0.16);
+      --rent: #38bdf8;
+      --rent-bright: #7dd3fc;
+      --rent-soft: rgba(56, 189, 248, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 44%),
+        radial-gradient(circle at 88% 18%, var(--bg-glow-2), transparent 46%),
+        var(--bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Toast — pinned at top: 8px so mobile & capture iframe never collide with bottom-left #actionChip */
+    .toast {
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 9999;
+      background: rgba(10, 17, 32, 0.96);
+      border: 1.5px solid var(--buy-bright);
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 20px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+    .toast-undo-btn {
+      border: 1px solid rgba(52, 211, 153, 0.7);
+      background: rgba(16, 185, 129, 0.25);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .toast-undo-btn:hover {
+      background: rgba(16, 185, 129, 0.45);
+    }
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--buy-bright);
+      flex-shrink: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 22px calc(34px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.18));
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .free-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--buy-soft);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .free-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--buy-bright);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      background: rgba(30, 41, 59, 0.95);
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      border-color: transparent;
+      color: #04121d;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.24);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      border-color: transparent;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .col-controls, .col-visuals {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    /* City Presets */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      appearance: none;
+      background: var(--panel-inner);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 8px;
+      color: var(--muted);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .preset-btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: var(--text);
+    }
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14));
+      border-color: var(--rent);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+    }
+    .preset-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: inherit;
+    }
+    .preset-meta {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--subtle);
+    }
+    .preset-btn.active .preset-meta {
+      color: var(--rent-bright);
+    }
+
+    /* Sliders */
+    .sliders-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slider-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .slider-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .slider-val {
+      font-size: 14px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .slider-val.buy-accent { color: var(--buy-bright); }
+    .slider-val.rent-accent { color: var(--rent-bright); }
+    .slider-val.amber-accent { color: #fbbf24; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 3px solid var(--rent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 3px solid var(--rent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .hoa-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+    }
+    .hoa-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .hoa-sub {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--subtle);
+    }
+    .hoa-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 9px;
+      padding: 4px 8px;
+    }
+    .hoa-prefix {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .hoa-input {
+      width: 72px;
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .assumptions-bar {
+      margin-top: 10px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: var(--panel-inner);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .assumptions-bar span strong {
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    /* Verdict Hero Card */
+    .verdict-card {
+      position: relative;
+      overflow: hidden;
+      border-width: 1.5px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .verdict-card.winner-buy {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(13, 21, 38, 0.94) 55%);
+    }
+    .verdict-card.winner-rent {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(13, 21, 38, 0.94) 55%);
+    }
+
+    .verdict-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .verdict-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .breakeven-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .breakeven-badge.reached {
+      background: var(--buy-soft);
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #6ee7b7;
+    }
+
+    .verdict-headline {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 12px;
+    }
+    .verdict-card.winner-buy .verdict-headline {
+      color: var(--buy-bright);
+    }
+    .verdict-card.winner-rent .verdict-headline {
+      color: var(--rent-bright);
+    }
+
+    .networth-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .nw-box {
+      background: rgba(6, 11, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nw-box.buy-box {
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+    .nw-box.rent-box {
+      border-color: rgba(56, 189, 248, 0.34);
+    }
+    .nw-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-buy, .dot-rent {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-buy { background: var(--buy-bright); }
+    .dot-rent { background: var(--rent); }
+
+    .nw-amount {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .nw-sub {
+      font-size: 11px;
+      color: var(--subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chart Card */
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot-cross {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 238px;
+      border-radius: 13px;
+      background: var(--panel-inner);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+    canvas#crossover-chart {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    .chart-hover-tip {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(6, 11, 22, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .chart-hover-tip.visible {
+      opacity: 1;
+    }
+
+    /* Breakdown Table Card */
+    .table-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .table-scroll {
+      width: 100%;
+      max-height: 220px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: var(--panel-inner);
+    }
+    table.breakdown {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.breakdown th {
+      position: sticky;
+      top: 0;
+      background: #0d1628;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: right;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      white-space: nowrap;
+    }
+    table.breakdown th:first-child,
+    table.breakdown td:first-child {
+      text-align: left;
+    }
+    table.breakdown td {
+      padding: 7px 10px;
+      text-align: right;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    table.breakdown tr.highlight-row {
+      background: rgba(56, 189, 248, 0.09);
+      font-weight: 800;
+    }
+    .delta-buy { color: var(--buy-bright); font-weight: 800; }
+    .delta-rent { color: var(--rent-bright); font-weight: 800; }
+
+    /* Mobile Layout (<= 880px, including 390x844) */
+    @media (max-width: 880px) {
+      .app-shell {
+        padding: 12px 12px 24px;
+        gap: 10px;
+      }
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      /* Flatten columns on mobile so order is: Verdict -> Chart -> Presets/Sliders -> Breakdown Table */
+      .col-visuals, .col-controls {
+        display: contents;
+      }
+      #verdict-card { order: 1; }
+      #chart-card { order: 2; }
+      #controls-card { order: 3; }
+      #breakdown-card { order: 4; }
+
+      .brand-icon { width: 32px; height: 32px; border-radius: 9px; }
+      .brand-title { font-size: 16px; }
+      .brand-sub { display: none; }
+      .free-pill { display: none; }
+      .btn { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+
+      .card { padding: 12px; border-radius: 14px; }
+      .verdict-headline { font-size: 19px; margin-bottom: 9px; }
+      .nw-box { padding: 8px 10px; border-radius: 10px; }
+      .nw-amount { font-size: 17px; }
+      .nw-sub { font-size: 10px; }
+
+      .chart-wrap { height: 168px; }
+
+      .sliders-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+        align-items: end;
+      }
+      .slider-item {
+        min-width: 0;
+        justify-content: space-between;
+      }
+      .slider-top {
+        align-items: baseline;
+        gap: 4px;
+        min-height: 20px;
+        flex-wrap: nowrap;
+      }
+      .slider-label {
+        font-size: 10.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .slider-val {
+        font-size: 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .preset-row { margin-bottom: 10px; gap: 6px; }
+      .preset-btn { padding: 7px 8px; border-radius: 10px; }
+      .preset-name { font-size: 12px; }
+      .preset-meta { font-size: 9px; }
+      .assumptions-bar { margin-top: 10px; padding: 8px 9px; font-size: 10px; gap: 4px 8px; }
+      .table-scroll { max-height: 200px; }
+      table.breakdown { font-size: 10px; }
+      table.breakdown th { font-size: 8.5px; padding: 6px 4px; letter-spacing: 0.02em; }
+      table.breakdown td { padding: 6px 4px; }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      }
+      input:not([type="range"]),
+      select {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Clean Light Print Stylesheet */
+    @media print {
+      @page {
+        margin: 12mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .toast,
+      .topbar-actions,
+      .preset-row,
+      .chart-hover-tip {
+        display: none !important;
+      }
+      .app-shell {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .workspace {
+        display: block !important;
+      }
+      .card,
+      .verdict-card,
+      .verdict-card.winner-buy,
+      .verdict-card.winner-rent,
+      .nw-box,
+      .chart-wrap,
+      .table-scroll,
+      .assumptions-bar,
+      .hoa-row {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        margin-bottom: 12px;
+      }
+      .brand-title,
+      .verdict-headline,
+      .nw-amount,
+      .slider-val,
+      .hoa-input,
+      .assumptions-bar span strong {
+        color: #0f172a !important;
+      }
+      .brand-sub,
+      .section-title,
+      .verdict-kicker,
+      .nw-label,
+      .nw-sub,
+      .slider-label,
+      .hoa-label,
+      .assumptions-bar,
+      .chart-legend {
+        color: #334155 !important;
+      }
+      .table-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      table.breakdown th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-bottom: 1.5px solid #94a3b8 !important;
+      }
+      table.breakdown td {
+        color: #0f172a !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+      }
+      .delta-buy { color: #047857 !important; }
+      .delta-rent { color: #0369a1 !important; }
+    }
+
+    /* Ultra-compact Capture Iframe Studio Mode (405x462 viewport scaled 2x -> 810x924) */
+    @media (max-width: 460px) and (max-height: 520px) {
+      .app-shell {
+        padding: 6px 8px 34px;
+        gap: 5px;
+      }
+      .topbar { gap: 6px; }
+      .brand-icon { width: 22px; height: 22px; border-radius: 6px; }
+      .brand-icon svg { width: 13px; height: 13px; }
+      .brand-title { font-size: 12.5px; }
+      .btn { padding: 3.5px 8px; font-size: 9.5px; border-radius: 6px; }
+      .workspace { gap: 5px; }
+      .card { padding: 6px 8px; border-radius: 10px; }
+      .verdict-top { margin-bottom: 2px; }
+      .verdict-kicker { font-size: 8.5px; }
+      .breakeven-badge { padding: 1.5px 6px; font-size: 9px; }
+      .verdict-headline { font-size: 14px; margin-bottom: 4px; }
+      .networth-grid { gap: 5px; }
+      .nw-box { padding: 4px 7px; border-radius: 7px; gap: 0; }
+      .nw-label { font-size: 9px; }
+      .nw-amount { font-size: 13px; }
+      .nw-sub { font-size: 8.5px; }
+      .chart-header { margin-bottom: 3px; }
+      .section-title { font-size: 9px; }
+      .chart-legend { gap: 7px; font-size: 9px; }
+      .chart-wrap { height: 104px; border-radius: 8px; }
+      .section-head { margin-bottom: 5px; }
+      .preset-row { margin-bottom: 5px; gap: 5px; }
+      .preset-btn { padding: 3.5px 6px; border-radius: 7px; gap: 0; }
+      .preset-name { font-size: 10px; }
+      .preset-meta { font-size: 8px; }
+      .sliders-grid { gap: 5px 10px; }
+      .slider-item { gap: 2px; }
+      .slider-label { font-size: 9px; }
+      .slider-val { font-size: 10px; }
+      input[type="range"] { height: 4px; }
+      input[type="range"]::-webkit-slider-thumb { width: 12px; height: 12px; border-width: 2px; }
+      .assumptions-bar { margin-top: 5px; padding: 4px 6px; font-size: 8px; gap: 2px 7px; }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Brutally honest Rent vs. Buy reality calculator with 30-year mortgage amortization, stock opportunity cost, live Canvas crossover chart, and break-even year. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/rent_vs_buy_visualizer/" />
+<meta property="og:title" content="Free Rent vs. Buy Calculator — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Brutally honest Rent vs. Buy reality calculator with 30-year mortgage amortization, stock opportunity cost, live Canvas crossover chart, and break-even year. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/rent_vs_buy_visualizer/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Rent vs. Buy Calculator — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Brutally honest Rent vs. Buy reality calculator with 30-year mortgage amortization, stock opportunity cost, live Canvas crossover chart, and break-even year. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Rent vs. Buy Calculator","description":"Brutally honest Rent vs. Buy reality calculator with 30-year mortgage amortization, stock opportunity cost, live Canvas crossover chart, and break-even year. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/rent_vs_buy_visualizer/","applicationCategory":"FinanceApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <!-- Top Toast (top: 8px safe from bottom-left #actionChip) -->
+  <div id="toast" class="toast" data-testid="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text">Reality summary copied</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M3 18L9.5 12L14 14.5L21 6" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 13L10 11.5L15 10.5L21 9.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="13.2" cy="11.2" r="2.4" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Free Rent vs. Buy Calculator</h1>
+          <div class="brand-sub">RentVsBuy Reality · True amortization, PMI, insurance &amp; stock opportunity cost</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="free-pill"><span class="free-dot"></span>100% Free · Offline</span>
+        <button type="button" id="btn-copy-summary" data-testid="btn-copy-summary" class="btn btn-primary">
+          Copy Summary
+        </button>
+        <button type="button" id="btn-reset" data-testid="btn-reset" class="btn">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Controls Panel -->
+      <section class="col-controls">
+        <div class="card" id="controls-card">
+          <div class="section-head">
+            <span class="section-title">Market Presets &amp; Inputs</span>
+            <span id="monthly-spread-pill" data-testid="monthly-spread-pill" style="font-size:10.5px;font-weight:800;color:#94a3b8;">Yr 1: +$1,143/mo to buy</span>
+          </div>
+
+          <!-- City Presets -->
+          <div class="preset-row" role="group" aria-label="City Presets">
+            <button type="button" class="preset-btn active" id="preset-austin" data-preset="austin" data-testid="preset-austin">
+              <span class="preset-name">Austin</span>
+              <span class="preset-meta">$550k · $2.6k rent</span>
+            </button>
+            <button type="button" class="preset-btn" id="preset-bayarea" data-preset="bayarea" data-testid="preset-bayarea">
+              <span class="preset-name">Bay Area</span>
+              <span class="preset-meta">$1.25M · $4.1k rent</span>
+            </button>
+            <button type="button" class="preset-btn" id="preset-midwest" data-preset="midwest" data-testid="preset-midwest">
+              <span class="preset-name">Midwest</span>
+              <span class="preset-meta">$320k · $2.3k rent</span>
+            </button>
+          </div>
+
+          <!-- Financial Sliders -->
+          <div class="sliders-grid">
+            <div class="slider-item">
+              <div class="slider-top">
+                <label class="slider-label" for="slider-home-price">Home Price</label>
+                <span class="slider-val buy-accent" id="val-home-price" data-testid="val-home-price">$550,000</span>
+              </div>
+              <input type="range" id="slider-home-price" data-testid="slider-home-price" min="200000" max="1500000" step="10000" value="550000" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-top">
+                <label class="slider-label" for="slider-mortgage-rate">Mortgage Rate</label>
+                <span class="slider-val amber-accent" id="val-mortgage-rate" data-testid="val-mortgage-rate">6.5%</span>
+              </div>
+              <input type="range" id="slider-mortgage-rate" data-testid="slider-mortgage-rate" min="3.5" max="9.0" step="0.1" value="6.5" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-top">
+                <label class="slider-label" for="slider-monthly-rent">Monthly Rent</label>
+                <span class="slider-val rent-accent" id="val-monthly-rent" data-testid="val-monthly-rent">$2,600</span>
+              </div>
+              <input type="range" id="slider-monthly-rent" data-testid="slider-monthly-rent" min="1000" max="7000" step="50" value="2600" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-top">
+                <label class="slider-label" for="slider-years-held">Years Held</label>
+                <span class="slider-val" id="val-years-held" data-testid="val-years-held">10 yrs</span>
+              </div>
+              <input type="range" id="slider-years-held" data-testid="slider-years-held" min="2" max="30" step="1" value="10" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-top">
+                <label class="slider-label" for="slider-down-pct">Down Payment</label>
+                <span class="slider-val" id="val-down-pct" data-testid="val-down-pct">20% ($110k)</span>
+              </div>
+              <input type="range" id="slider-down-pct" data-testid="slider-down-pct" min="5" max="30" step="1" value="20" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-top">
+                <label class="slider-label" for="slider-stock-return">Stock Return</label>
+                <span class="slider-val rent-accent" id="val-stock-return" data-testid="val-stock-return">7.0%</span>
+              </div>
+              <input type="range" id="slider-stock-return" data-testid="slider-stock-return" min="4.0" max="10.0" step="0.5" value="7.0" />
+            </div>
+          </div>
+
+          <div class="hoa-row">
+            <label class="hoa-label" for="input-hoa-monthly">
+              <span>HOA Dues (optional)</span>
+              <span class="hoa-sub">Monthly condo/HOA fee added to buyer cost</span>
+            </label>
+            <div class="hoa-input-wrap">
+              <span class="hoa-prefix">$</span>
+              <input type="number" id="input-hoa-monthly" data-testid="input-hoa-monthly" class="hoa-input" min="0" max="2500" step="25" value="0" inputmode="numeric" aria-label="Monthly HOA dues in dollars" />
+              <span class="hoa-prefix">/mo</span>
+            </div>
+          </div>
+
+          <div class="assumptions-bar" id="assumptions-bar" aria-label="Model Assumptions">
+            <span>Tax <strong id="assump-tax">1.9%</strong></span>
+            <span>Ins <strong>0.4%</strong></span>
+            <span>Maint <strong>1.0%</strong></span>
+            <span id="assump-pmi">PMI <strong>0.7% (&lt;20% down)</strong></span>
+            <span>Home Appr <strong>+3.5%/yr</strong></span>
+            <span>Rent Infl <strong>+3.0%/yr</strong></span>
+            <span>Closing <strong>3% buy / 6% sell</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visuals & Breakdown Column -->
+      <section class="col-visuals">
+        <!-- Verdict Hero Card -->
+        <div class="card verdict-card winner-rent" id="verdict-card" data-testid="verdict-card">
+          <div class="verdict-top">
+            <span class="verdict-kicker" id="verdict-horizon-label" data-testid="verdict-horizon-label">10-YEAR NET WORTH REALITY</span>
+            <span class="breakeven-badge" id="breakeven-badge" data-testid="breakeven-badge">Never within 10 yrs</span>
+          </div>
+          <div class="verdict-headline" id="verdict-headline" data-testid="verdict-headline">
+            RENTING + INVESTING WINS BY +$62,400
+          </div>
+          <div class="networth-grid">
+            <div class="nw-box buy-box">
+              <div class="nw-label"><span class="dot-buy"></span>Buyer Net Worth</div>
+              <div class="nw-amount" id="buyer-net-worth" data-testid="buyer-net-worth">$356,800</div>
+              <div class="nw-sub" id="buyer-monthly-sub" data-testid="buyer-monthly-sub">Yr 1 cost: $3,743/mo</div>
+            </div>
+            <div class="nw-box rent-box">
+              <div class="nw-label"><span class="dot-rent"></span>Renter Portfolio</div>
+              <div class="nw-amount" id="renter-net-worth" data-testid="renter-net-worth">$419,200</div>
+              <div class="nw-sub" id="renter-monthly-sub" data-testid="renter-monthly-sub">Invests $126.5k + diff</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Crossover Chart -->
+        <div class="card" id="chart-card">
+          <div class="chart-header">
+            <span class="section-title">Net Worth Crossover Curve</span>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="dot-buy"></span>Buy Net Worth</span>
+              <span class="legend-item"><span class="dot-rent"></span>Rent + Invest</span>
+              <span class="legend-item"><span class="dot-cross"></span>Break-even</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="crossover-chart" data-testid="crossover-chart" aria-label="Rent vs Buy net worth crossover chart"></canvas>
+            <div id="chart-hover-tip" class="chart-hover-tip"></div>
+          </div>
+        </div>
+
+        <!-- Year-by-Year Reality Breakdown -->
+        <div class="card" id="breakdown-card">
+          <div class="table-head-row">
+            <span class="section-title">Year-by-Year Reality Breakdown</span>
+            <span style="font-size:11px;color:#64748b;font-weight:600;">Net after 6% sell cost</span>
+          </div>
+          <div class="table-scroll">
+            <table class="breakdown" id="breakdown-table" data-testid="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Yr</th>
+                  <th>Home</th>
+                  <th>Loan</th>
+                  <th>Home Eq</th>
+                  <th>Side Port</th>
+                  <th>Buy Net</th>
+                  <th>Rent</th>
+                  <th>Winner</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-tbody" data-testid="breakdown-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "rentvsbuy_reality_v1";
+
+      const ASSUMPTIONS = {
+        loanTermYears: 30,
+        propertyTaxRate: 0.011,   // default fallback; overridden per preset/state
+        insuranceRate: 0.004,     // 0.4% / yr homeowners insurance
+        pmiRate: 0.007,           // 0.7% / yr of initial loan when down < 20% until LTV <= 80%
+        maintenanceRate: 0.010,   // 1.0% / yr
+        homeAppreciation: 0.035,  // 3.5% / yr
+        rentInflation: 0.030,     // 3.0% / yr
+        buyClosingPct: 0.03,      // 3.0% upfront
+        sellClosingPct: 0.06,     // 6.0% at sale
+      };
+
+      const PRESETS = {
+        austin: {
+          name: "Austin",
+          homePrice: 550000,
+          downPaymentPct: 20,
+          mortgageRate: 6.5,
+          monthlyRent: 2600,
+          yearsHeld: 10,
+          stockReturn: 7.0,
+          propertyTaxRate: 0.019, // Accurate Travis County / Austin ~1.9%
+          hoaMonthly: 0,
+        },
+        bayarea: {
+          name: "Bay Area",
+          homePrice: 1250000,
+          downPaymentPct: 20,
+          mortgageRate: 6.5,
+          monthlyRent: 4100,
+          yearsHeld: 10,
+          stockReturn: 7.0,
+          propertyTaxRate: 0.011, // California Prop 13 ~1.1%
+          hoaMonthly: 0,
+        },
+        midwest: {
+          name: "Midwest",
+          homePrice: 320000,
+          downPaymentPct: 20,
+          mortgageRate: 6.2,
+          monthlyRent: 2300,
+          yearsHeld: 10,
+          stockReturn: 7.0,
+          propertyTaxRate: 0.011,
+          hoaMonthly: 0,
+        },
+      };
+
+      const DEFAULTS = { ...PRESETS.austin, activePreset: "austin" };
+
+      // DOM elements
+      const el = {
+        homePrice: document.getElementById("slider-home-price"),
+        downPct: document.getElementById("slider-down-pct"),
+        mortgageRate: document.getElementById("slider-mortgage-rate"),
+        monthlyRent: document.getElementById("slider-monthly-rent"),
+        yearsHeld: document.getElementById("slider-years-held"),
+        stockReturn: document.getElementById("slider-stock-return"),
+        hoaMonthly: document.getElementById("input-hoa-monthly"),
+
+        valHomePrice: document.getElementById("val-home-price"),
+        valDownPct: document.getElementById("val-down-pct"),
+        valMortgageRate: document.getElementById("val-mortgage-rate"),
+        valMonthlyRent: document.getElementById("val-monthly-rent"),
+        valYearsHeld: document.getElementById("val-years-held"),
+        valStockReturn: document.getElementById("val-stock-return"),
+        assumpTax: document.getElementById("assump-tax"),
+        assumpPmi: document.getElementById("assump-pmi"),
+        monthlySpreadPill: document.getElementById("monthly-spread-pill"),
+
+        verdictCard: document.getElementById("verdict-card"),
+        verdictHorizonLabel: document.getElementById("verdict-horizon-label"),
+        breakevenBadge: document.getElementById("breakeven-badge"),
+        verdictHeadline: document.getElementById("verdict-headline"),
+        buyerNetWorth: document.getElementById("buyer-net-worth"),
+        renterNetWorth: document.getElementById("renter-net-worth"),
+        buyerMonthlySub: document.getElementById("buyer-monthly-sub"),
+        renterMonthlySub: document.getElementById("renter-monthly-sub"),
+
+        canvas: document.getElementById("crossover-chart"),
+        hoverTip: document.getElementById("chart-hover-tip"),
+        tbody: document.getElementById("breakdown-tbody"),
+        btnCopy: document.getElementById("btn-copy-summary"),
+        btnReset: document.getElementById("btn-reset"),
+        toast: document.getElementById("toast"),
+        toastText: document.getElementById("toast-text"),
+        presetBtns: Array.from(document.querySelectorAll(".preset-btn")),
+      };
+
+      let state = loadState();
+      let lastSim = null;
+      let hoverYear = null;
+      let toastTimer = null;
+      let resetUndoSnapshot = null;
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULTS };
+          const parsed = JSON.parse(raw);
+          return {
+            homePrice: clamp(Number(parsed.homePrice) || DEFAULTS.homePrice, 200000, 1500000),
+            downPaymentPct: clamp(Number(parsed.downPaymentPct) || DEFAULTS.downPaymentPct, 5, 30),
+            mortgageRate: clamp(Number(parsed.mortgageRate) || DEFAULTS.mortgageRate, 3.5, 9.0),
+            monthlyRent: clamp(Number(parsed.monthlyRent) || DEFAULTS.monthlyRent, 1000, 7000),
+            yearsHeld: clamp(Math.round(Number(parsed.yearsHeld) || DEFAULTS.yearsHeld), 2, 30),
+            stockReturn: clamp(Number(parsed.stockReturn) || DEFAULTS.stockReturn, 4.0, 10.0),
+            propertyTaxRate: clamp(Number(parsed.propertyTaxRate) || DEFAULTS.propertyTaxRate, 0.003, 0.04),
+            hoaMonthly: clamp(Number(parsed.hoaMonthly) || 0, 0, 2500),
+            activePreset: typeof parsed.activePreset === "string" ? parsed.activePreset : "",
+          };
+        } catch (_err) {
+          return { ...DEFAULTS };
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      function fmtCurrency(n) {
+        const abs = Math.abs(Math.round(n));
+        const sign = n < 0 ? "-" : "";
+        return sign + "$" + abs.toLocaleString("en-US");
+      }
+
+      function fmtCompact(n) {
+        const abs = Math.abs(n);
+        const sign = n < 0 ? "-" : "";
+        if (abs >= 1_000_000) return sign + "$" + (abs / 1_000_000).toFixed(2) + "M";
+        if (abs >= 10_000) return sign + "$" + Math.round(abs / 1_000) + "k";
+        if (abs >= 1_000) return sign + "$" + (abs / 1_000).toFixed(1) + "k";
+        return sign + "$" + Math.round(abs);
+      }
+
+      function fmtSignedCompact(n) {
+        return (n >= 0 ? "+" : "-") + fmtCompact(Math.abs(n));
+      }
+
+      function showToast(msg, options = {}) {
+        const { duration = 2600, undoLabel = null, onUndo = null } = options;
+        el.toastText.textContent = msg;
+        const oldBtn = el.toast.querySelector(".toast-undo-btn");
+        if (oldBtn) oldBtn.remove();
+        if (undoLabel && typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.setAttribute("data-testid", "toast-undo-btn");
+          btn.textContent = undoLabel;
+          btn.addEventListener("click", () => {
+            onUndo();
+            el.toast.classList.remove("show");
+          });
+          el.toast.appendChild(btn);
+        }
+        el.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, duration);
+      }
+
+      /**
+       * Month-by-month amortization & investment opportunity cost engine.
+       * Includes Property Tax, Homeowners Insurance (0.4%/yr), Maintenance (1.0%/yr),
+       * PMI (0.7%/yr of loan when down < 20% until LTV <= 80%), and optional HOA $/mo.
+       * Both buyer and renter start with the exact same cash (down payment + 3% closing costs).
+       * Whichever path costs less in a given month invests the monthly savings at `stockReturn`.
+       */
+      function runSimulation(inp) {
+        const homePrice = inp.homePrice;
+        const downPayment = homePrice * (inp.downPaymentPct / 100);
+        const buyClosing = homePrice * ASSUMPTIONS.buyClosingPct;
+        const initialCash = downPayment + buyClosing;
+        const initialLoan = homePrice - downPayment;
+        const taxRate = inp.propertyTaxRate || ASSUMPTIONS.propertyTaxRate;
+        const hoaMonthly = Math.max(0, Number(inp.hoaMonthly) || 0);
+        const needsPmiInitially = inp.downPaymentPct < 20;
+        const monthlyPmiAmount = needsPmiInitially ? (initialLoan * ASSUMPTIONS.pmiRate) / 12 : 0;
+
+        const rMort = (inp.mortgageRate / 100) / 12;
+        const nPayments = ASSUMPTIONS.loanTermYears * 12;
+        const monthlyPI =
+          rMort === 0
+            ? initialLoan / nPayments
+            : (initialLoan * (rMort * Math.pow(1 + rMort, nPayments))) /
+              (Math.pow(1 + rMort, nPayments) - 1);
+
+        const rInvMonthly = Math.pow(1 + inp.stockReturn / 100, 1 / 12) - 1;
+
+        let loanBalance = initialLoan;
+        let renterPortfolio = initialCash;
+        let buyerSidePortfolio = 0;
+
+        const yr1CarryingRate = taxRate + ASSUMPTIONS.maintenanceRate + ASSUMPTIONS.insuranceRate;
+        const yr1BuyerMonthly =
+          monthlyPI +
+          (homePrice * yr1CarryingRate) / 12 +
+          monthlyPmiAmount +
+          hoaMonthly;
+
+        // Year 0 snapshot (immediately after closing: buyer has equity minus 6% sell friction)
+        const yr0Equity = homePrice - initialLoan - homePrice * ASSUMPTIONS.sellClosingPct;
+        const rows = [
+          {
+            year: 0,
+            homeValue: homePrice,
+            loanBalance: initialLoan,
+            homeNetEquity: yr0Equity,
+            buyerSidePortfolio: 0,
+            buyerNetWorth: yr0Equity,
+            renterNetWorth: initialCash,
+            advantage: yr0Equity - initialCash,
+            buyerMonthly: yr1BuyerMonthly,
+            monthlyRent: inp.monthlyRent,
+            pmiActive: needsPmiInitially,
+          },
+        ];
+
+        const maxYears = 30;
+        const buyCrossings = [];
+        const rentCrossings = [];
+        let pmiDropYear = needsPmiInitially ? null : 0;
+
+        for (let y = 1; y <= maxYears; y++) {
+          const currRent = inp.monthlyRent * Math.pow(1 + ASSUMPTIONS.rentInflation, y - 1);
+          let lastBuyerMonthly = yr1BuyerMonthly;
+          let pmiActiveYearEnd = false;
+
+          for (let m = 1; m <= 12; m++) {
+            const totalMonths = (y - 1) * 12 + m;
+            const homeValM = homePrice * Math.pow(1 + ASSUMPTIONS.homeAppreciation, totalMonths / 12);
+            const ltv = homeValM > 0 ? loanBalance / homeValM : 0;
+            const pmiThisMonth = needsPmiInitially && ltv > 0.80 ? monthlyPmiAmount : 0;
+            if (needsPmiInitially && pmiThisMonth === 0 && pmiDropYear === null) {
+              pmiDropYear = Number((totalMonths / 12).toFixed(1));
+            }
+            pmiActiveYearEnd = pmiThisMonth > 0;
+
+            const interest = loanBalance * rMort;
+            const principal = Math.min(loanBalance, Math.max(0, monthlyPI - interest));
+            loanBalance = Math.max(0, loanBalance - principal);
+
+            const monthlyTaxMaintIns = (homeValM * yr1CarryingRate) / 12;
+            const buyerMonthly = monthlyPI + monthlyTaxMaintIns + pmiThisMonth + hoaMonthly;
+            lastBuyerMonthly = buyerMonthly;
+
+            renterPortfolio *= 1 + rInvMonthly;
+            buyerSidePortfolio *= 1 + rInvMonthly;
+
+            const cashDiff = buyerMonthly - currRent;
+            if (cashDiff >= 0) {
+              renterPortfolio += cashDiff;
+            } else {
+              buyerSidePortfolio += -cashDiff;
+            }
+          }
+
+          const homeValueEnd = homePrice * Math.pow(1 + ASSUMPTIONS.homeAppreciation, y);
+          const sellCost = homeValueEnd * ASSUMPTIONS.sellClosingPct;
+          const homeNetEquity = homeValueEnd - loanBalance - sellCost;
+          const buyerNetWorth = homeNetEquity + buyerSidePortfolio;
+          const renterNetWorth = renterPortfolio;
+          const advantage = buyerNetWorth - renterNetWorth;
+
+          const prev = rows[y - 1];
+          if (prev.advantage < 0 && advantage >= 0) {
+            const frac = (0 - prev.advantage) / (advantage - prev.advantage || 1);
+            buyCrossings.push((y - 1) + frac);
+          } else if (prev.advantage >= 0 && advantage < 0) {
+            const frac = (0 - prev.advantage) / (advantage - prev.advantage || 1);
+            rentCrossings.push((y - 1) + frac);
+          }
+
+          rows.push({
+            year: y,
+            homeValue: homeValueEnd,
+            loanBalance,
+            homeNetEquity,
+            buyerSidePortfolio,
+            buyerNetWorth,
+            renterNetWorth,
+            advantage,
+            buyerMonthly: lastBuyerMonthly,
+            monthlyRent: currRent,
+            pmiActive: pmiActiveYearEnd,
+          });
+        }
+
+        const horizonRow = rows[inp.yearsHeld];
+        const winner = horizonRow.advantage >= 0 ? "buy" : "rent";
+
+        // Handle double-crossings honestly:
+        // Only report a sustained Break-even year when Buying actually wins at the chosen horizon!
+        const buyCrossingsInHorizon = buyCrossings.filter((yr) => yr <= inp.yearsHeld);
+        const rentCrossingsInHorizon = rentCrossings.filter((yr) => yr <= inp.yearsHeld);
+
+        let breakEvenWithinHorizon = null;
+        let rentOvertakeYear = null;
+        if (winner === "buy" && buyCrossingsInHorizon.length > 0) {
+          breakEvenWithinHorizon = buyCrossingsInHorizon[buyCrossingsInHorizon.length - 1];
+        } else if (winner === "rent" && buyCrossingsInHorizon.length > 0 && rentCrossingsInHorizon.length > 0) {
+          rentOvertakeYear = rentCrossingsInHorizon[rentCrossingsInHorizon.length - 1];
+        }
+
+        return {
+          inputs: { ...inp },
+          downPayment,
+          buyClosing,
+          initialCash,
+          initialLoan,
+          monthlyPI,
+          monthlyPmiAmount,
+          pmiDropYear,
+          yr1BuyerMonthly,
+          rows,
+          horizonRow,
+          winner,
+          advantage: horizonRow.advantage,
+          breakEvenAny: buyCrossings.length > 0 ? buyCrossings[0] : null,
+          breakEvenWithinHorizon,
+          rentOvertakeYear,
+        };
+      }
+
+      function syncInputsToDom() {
+        el.homePrice.value = String(state.homePrice);
+        el.downPct.value = String(state.downPaymentPct);
+        el.mortgageRate.value = String(state.mortgageRate);
+        el.monthlyRent.value = String(state.monthlyRent);
+        el.yearsHeld.value = String(state.yearsHeld);
+        el.stockReturn.value = String(state.stockReturn);
+        if (el.hoaMonthly) el.hoaMonthly.value = String(state.hoaMonthly);
+
+        const dpAmt = state.homePrice * (state.downPaymentPct / 100);
+        el.valHomePrice.textContent = fmtCurrency(state.homePrice);
+        el.valDownPct.textContent = state.downPaymentPct + "% (" + fmtCompact(dpAmt) + ")";
+        el.valMortgageRate.textContent = state.mortgageRate.toFixed(1) + "%";
+        el.valMonthlyRent.textContent = fmtCurrency(state.monthlyRent);
+        el.valYearsHeld.textContent = state.yearsHeld + " yrs";
+        el.valStockReturn.textContent = state.stockReturn.toFixed(1) + "%";
+        if (el.assumpTax) {
+          el.assumpTax.textContent = (state.propertyTaxRate * 100).toFixed(1) + "%";
+        }
+        if (el.assumpPmi) {
+          el.assumpPmi.innerHTML =
+            state.downPaymentPct < 20
+              ? 'PMI <strong style="color:#fbbf24;">0.7%/yr ACTIVE</strong>'
+              : 'PMI <strong>0% (≥20% down)</strong>';
+        }
+
+        el.presetBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
+        });
+      }
+
+      function renderVerdict(sim) {
+        const h = sim.horizonRow;
+        const years = sim.inputs.yearsHeld;
+        const absAdv = Math.abs(h.advantage);
+
+        el.verdictHorizonLabel.textContent = years + "-YEAR NET WORTH REALITY";
+        el.verdictCard.classList.toggle("winner-buy", sim.winner === "buy");
+        el.verdictCard.classList.toggle("winner-rent", sim.winner === "rent");
+
+        if (sim.winner === "buy") {
+          el.verdictHeadline.textContent = "BUYING WINS BY +" + fmtCurrency(absAdv);
+        } else {
+          el.verdictHeadline.textContent = "RENTING + INVESTING WINS BY +" + fmtCurrency(absAdv);
+        }
+
+        if (sim.breakEvenWithinHorizon !== null) {
+          const beYr = Math.max(1, Math.ceil(sim.breakEvenWithinHorizon));
+          el.breakevenBadge.textContent = "Break-even: Year " + beYr;
+          el.breakevenBadge.classList.add("reached");
+        } else if (sim.rentOvertakeYear !== null) {
+          const rvYr = Math.max(1, Math.ceil(sim.rentOvertakeYear));
+          el.breakevenBadge.textContent = "Rent retakes lead Yr " + rvYr;
+          el.breakevenBadge.classList.remove("reached");
+        } else {
+          el.breakevenBadge.textContent = "Never within " + years + " yrs";
+          el.breakevenBadge.classList.remove("reached");
+        }
+
+        el.buyerNetWorth.textContent = fmtCurrency(h.buyerNetWorth);
+        el.renterNetWorth.textContent = fmtCurrency(h.renterNetWorth);
+
+        const pmiNote = sim.monthlyPmiAmount > 0 ? " (incl. PMI)" : "";
+        const sideNote =
+          h.buyerSidePortfolio >= 500
+            ? " · Eq " + fmtCompact(h.homeNetEquity) + " + Side " + fmtCompact(h.buyerSidePortfolio)
+            : "";
+        el.buyerMonthlySub.textContent =
+          "Yr 1: " + fmtCurrency(sim.yr1BuyerMonthly) + "/mo" + pmiNote + sideNote;
+        el.renterMonthlySub.textContent =
+          "Invests " + fmtCompact(sim.initialCash) + " upfront";
+
+        const spread = sim.yr1BuyerMonthly - sim.inputs.monthlyRent;
+        if (spread >= 0) {
+          el.monthlySpreadPill.textContent = "Yr 1: +" + fmtCurrency(spread) + "/mo to buy";
+          el.monthlySpreadPill.style.color = "#7dd3fc";
+        } else {
+          el.monthlySpreadPill.textContent = "Yr 1: " + fmtCurrency(Math.abs(spread)) + "/mo cheaper to buy";
+          el.monthlySpreadPill.style.color = "#6ee7b7";
+        }
+      }
+
+      function renderTable(sim) {
+        const years = sim.inputs.yearsHeld;
+        const html = [];
+        for (let y = 1; y <= years; y++) {
+          const r = sim.rows[y];
+          const isLast = y === years;
+          const advClass = r.advantage >= 0 ? "delta-buy" : "delta-rent";
+          const advLabel = (r.advantage >= 0 ? "Buy " : "Rent ") + fmtSignedCompact(Math.abs(r.advantage));
+          html.push(
+            '<tr class="' + (isLast ? "highlight-row" : "") + '" data-year="' + y + '">' +
+              "<td>Yr " + y + "</td>" +
+              "<td>" + fmtCompact(r.homeValue) + "</td>" +
+              "<td>" + fmtCompact(r.loanBalance) + "</td>" +
+              "<td>" + fmtCompact(r.homeNetEquity) + "</td>" +
+              "<td>" + fmtCompact(r.buyerSidePortfolio) + "</td>" +
+              "<td>" + fmtCompact(r.buyerNetWorth) + "</td>" +
+              "<td>" + fmtCompact(r.renterNetWorth) + "</td>" +
+              '<td class="' + advClass + '">' + advLabel + "</td>" +
+            "</tr>"
+          );
+        }
+        el.tbody.innerHTML = html.join("");
+      }
+
+      function drawChart(sim) {
+        const canvas = el.canvas;
+        const rect = canvas.getBoundingClientRect();
+        const cssW = Math.max(260, Math.round(rect.width));
+        const cssH = Math.max(108, Math.round(rect.height));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+        if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+          canvas.width = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        const compact = cssH < 140;
+        const padL = compact ? 42 : 52;
+        const padR = compact ? 14 : 18;
+        const padT = compact ? 14 : 18;
+        const padB = compact ? 20 : 26;
+        const plotW = cssW - padL - padR;
+        const plotH = cssH - padT - padB;
+
+        const years = sim.inputs.yearsHeld;
+        const slice = sim.rows.slice(0, years + 1);
+
+        let minVal = 0;
+        let maxVal = 100000;
+        for (const r of slice) {
+          minVal = Math.min(minVal, r.buyerNetWorth, r.renterNetWorth);
+          maxVal = Math.max(maxVal, r.buyerNetWorth, r.renterNetWorth);
+        }
+        // Add headroom so top curve & badges never clip
+        const rangePad = (maxVal - minVal) * 0.14;
+        maxVal = maxVal + rangePad;
+        minVal = minVal < 0 ? minVal - rangePad * 0.5 : 0;
+
+        const xFor = (yr) => padL + (yr / years) * plotW;
+        const yFor = (val) => padT + plotH - ((val - minVal) / (maxVal - minVal || 1)) * plotH;
+
+        // Horizontal gridlines
+        const ticks = compact ? 3 : 4;
+        ctx.font = (compact ? "600 9px " : "600 10px ") + '-apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i <= ticks; i++) {
+          const v = minVal + ((maxVal - minVal) * i) / ticks;
+          const y = yFor(v);
+          ctx.strokeStyle = i === 0 ? "rgba(148,163,184,0.22)" : "rgba(148,163,184,0.11)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash(i === 0 ? [] : [3, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(cssW - padR, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#64748b";
+          ctx.fillText(fmtCompact(v), padL - 6, y);
+        }
+        ctx.setLineDash([]);
+
+        // X-axis year labels
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        const xSteps = years <= 5 ? years : compact ? 4 : 5;
+        for (let i = 0; i <= xSteps; i++) {
+          const yr = Math.round((years * i) / xSteps);
+          const x = xFor(yr);
+          ctx.fillStyle = "#64748b";
+          ctx.fillText("Y" + yr, x, cssH - padB + (compact ? 4 : 6));
+        }
+
+        // Helper to trace curve
+        function traceSeries(key) {
+          ctx.beginPath();
+          slice.forEach((r, idx) => {
+            const x = xFor(r.year);
+            const y = yFor(r[key]);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+        }
+
+        // Soft gradient fills
+        const gradRent = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        gradRent.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+        gradRent.addColorStop(1, "rgba(56, 189, 248, 0.01)");
+        traceSeries("renterNetWorth");
+        ctx.lineTo(xFor(years), yFor(minVal));
+        ctx.lineTo(xFor(0), yFor(minVal));
+        ctx.closePath();
+        ctx.fillStyle = gradRent;
+        ctx.fill();
+
+        const gradBuy = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        gradBuy.addColorStop(0, "rgba(16, 185, 129, 0.24)");
+        gradBuy.addColorStop(1, "rgba(16, 185, 129, 0.01)");
+        traceSeries("buyerNetWorth");
+        ctx.lineTo(xFor(years), yFor(minVal));
+        ctx.lineTo(xFor(0), yFor(minVal));
+        ctx.closePath();
+        ctx.fillStyle = gradBuy;
+        ctx.fill();
+
+        // Stroke Rent + Invest curve
+        traceSeries("renterNetWorth");
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = compact ? 2.2 : 2.8;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // Stroke Buy Home curve
+        traceSeries("buyerNetWorth");
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = compact ? 2.2 : 2.8;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // End dots
+        const endRow = slice[slice.length - 1];
+        const endX = xFor(years);
+        [
+          { y: yFor(endRow.renterNetWorth), color: "#38bdf8" },
+          { y: yFor(endRow.buyerNetWorth), color: "#34d399" },
+        ].forEach((pt) => {
+          ctx.beginPath();
+          ctx.arc(endX, pt.y, compact ? 3.5 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = pt.color;
+          ctx.fill();
+          ctx.strokeStyle = "#060b16";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // Glowing Crossover Marker Dot
+        if (sim.breakEvenWithinHorizon !== null) {
+          const be = sim.breakEvenWithinHorizon;
+          const lo = Math.floor(be);
+          const hi = Math.min(years, Math.ceil(be));
+          const t = be - lo;
+          const beVal =
+            slice[lo].renterNetWorth +
+            (slice[hi].renterNetWorth - slice[lo].renterNetWorth) * t;
+          const cx = xFor(be);
+          const cy = yFor(beVal);
+
+          // Vertical dashed guide
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cx, padT);
+          ctx.lineTo(cx, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Outer glow
+          ctx.beginPath();
+          ctx.arc(cx, cy, compact ? 8 : 10, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(245, 158, 11, 0.28)";
+          ctx.fill();
+
+          // Core dot
+          ctx.beginPath();
+          ctx.arc(cx, cy, compact ? 4 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#f59e0b";
+          ctx.fill();
+          ctx.strokeStyle = "#fef3c7";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Callout pill
+          const pillText = "Yr " + Math.max(1, Math.ceil(be));
+          ctx.font = (compact ? "800 9px " : "800 10px ") + '-apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+          const tw = ctx.measureText(pillText).width + 10;
+          const px = clamp(cx - tw / 2, padL + 2, cssW - padR - tw - 2);
+          const py = Math.max(padT + 2, cy - (compact ? 22 : 26));
+          ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(px, py, tw, compact ? 15 : 17, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#fcd34d";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(pillText, px + tw / 2, py + (compact ? 7.8 : 8.8));
+        }
+
+        // Interactive Hover Crosshair
+        if (hoverYear !== null && hoverYear >= 0 && hoverYear <= years) {
+          const hr = slice[hoverYear];
+          const hx = xFor(hoverYear);
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, padT);
+          ctx.lineTo(hx, padT + plotH);
+          ctx.stroke();
+
+          [
+            { y: yFor(hr.buyerNetWorth), c: "#34d399" },
+            { y: yFor(hr.renterNetWorth), c: "#38bdf8" },
+          ].forEach((p) => {
+            ctx.beginPath();
+            ctx.arc(hx, p.y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = p.c;
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+        }
+
+        ctx.restore();
+      }
+
+      function buildSummaryText(sim) {
+        const inp = sim.inputs;
+        const h = sim.horizonRow;
+        const beLabel =
+          sim.breakEvenWithinHorizon !== null
+            ? "Year " + Math.max(1, Math.ceil(sim.breakEvenWithinHorizon))
+            : sim.rentOvertakeYear !== null
+              ? "Rent retakes lead at Year " + Math.max(1, Math.ceil(sim.rentOvertakeYear))
+              : "Never within " + inp.yearsHeld + " yrs";
+        const winnerLine =
+          sim.winner === "buy"
+            ? "BUYING WINS by +" + fmtCurrency(Math.abs(h.advantage))
+            : "RENTING + INVESTING WINS by +" + fmtCurrency(Math.abs(h.advantage));
+
+        return [
+          "RentVsBuy Reality (" + inp.yearsHeld + "-Year Verdict)",
+          winnerLine + " | Break-even: " + beLabel,
+          "Home: " + fmtCurrency(inp.homePrice) + " (" + inp.downPaymentPct + "% down @ " + inp.mortgageRate.toFixed(1) + "%, tax " + (inp.propertyTaxRate * 100).toFixed(1) + "%, ins 0.4%" + (inp.hoaMonthly > 0 ? ", HOA $" + inp.hoaMonthly + "/mo" : "") + ")",
+          "Rent: " + fmtCurrency(inp.monthlyRent) + "/mo | Stock Return: " + inp.stockReturn.toFixed(1) + "%",
+          "Buyer Net Worth: " + fmtCurrency(h.buyerNetWorth) + " (Home Eq " + fmtCurrency(h.homeNetEquity) + " + Side Portfolio " + fmtCurrency(h.buyerSidePortfolio) + ") vs Renter Portfolio: " + fmtCurrency(h.renterNetWorth),
+        ].join("\n");
+      }
+
+      function updateAll() {
+        syncInputsToDom();
+        const sim = runSimulation(state);
+        lastSim = sim;
+        renderVerdict(sim);
+        renderTable(sim);
+        drawChart(sim);
+        saveState();
+
+        window.__rentVsBuy = {
+          state: { ...state },
+          winner: sim.winner,
+          advantage: Math.round(sim.advantage),
+          buyerNetWorth: Math.round(sim.horizonRow.buyerNetWorth),
+          buyerHomeEquity: Math.round(sim.horizonRow.homeNetEquity),
+          buyerSidePortfolio: Math.round(sim.horizonRow.buyerSidePortfolio),
+          renterNetWorth: Math.round(sim.horizonRow.renterNetWorth),
+          breakEvenWithinHorizon: sim.breakEvenWithinHorizon,
+          rentOvertakeYear: sim.rentOvertakeYear,
+          breakEvenAny: sim.breakEvenAny,
+          yr1BuyerMonthly: Math.round(sim.yr1BuyerMonthly),
+          monthlyPmiAmount: Math.round(sim.monthlyPmiAmount),
+          summaryText: buildSummaryText(sim),
+        };
+      }
+
+      // Wire sliders & HOA input
+      function bindSlider(inputEl, key, isFloat) {
+        inputEl.addEventListener("input", () => {
+          state[key] = isFloat ? parseFloat(inputEl.value) : parseInt(inputEl.value, 10);
+          state.activePreset = "";
+          updateAll();
+        });
+      }
+      bindSlider(el.homePrice, "homePrice", false);
+      bindSlider(el.downPct, "downPaymentPct", false);
+      bindSlider(el.mortgageRate, "mortgageRate", true);
+      bindSlider(el.monthlyRent, "monthlyRent", false);
+      bindSlider(el.yearsHeld, "yearsHeld", false);
+      bindSlider(el.stockReturn, "stockReturn", true);
+
+      if (el.hoaMonthly) {
+        el.hoaMonthly.addEventListener("input", () => {
+          const v = parseInt(el.hoaMonthly.value, 10);
+          state.hoaMonthly = clamp(Number.isFinite(v) ? v : 0, 0, 2500);
+          state.activePreset = "";
+          updateAll();
+        });
+      }
+
+      // Wire city presets
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.preset;
+          const p = PRESETS[key];
+          if (!p) return;
+          state = {
+            homePrice: p.homePrice,
+            downPaymentPct: p.downPaymentPct,
+            mortgageRate: p.mortgageRate,
+            monthlyRent: p.monthlyRent,
+            yearsHeld: p.yearsHeld,
+            stockReturn: p.stockReturn,
+            propertyTaxRate: p.propertyTaxRate,
+            hoaMonthly: p.hoaMonthly,
+            activePreset: key,
+          };
+          updateAll();
+          showToast(p.name + " market preset loaded");
+        });
+      });
+
+      // Wire Copy Summary with verified clipboard return check
+      el.btnCopy.addEventListener("click", async () => {
+        if (!lastSim) return;
+        const text = buildSummaryText(lastSim);
+        window.__lastCopiedSummary = text;
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (_err) {
+          copied = false;
+        }
+        if (!copied) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            copied = Boolean(document.execCommand("copy"));
+            document.body.removeChild(ta);
+          } catch (_e) {
+            copied = false;
+          }
+        }
+        if (copied) {
+          showToast("Summary copied (" + (lastSim.winner === "buy" ? "Buying wins" : "Rent + Invest wins") + ")");
+        } else {
+          showToast("⚠ Clipboard blocked — please copy manually");
+        }
+      });
+
+      // Wire Reset with 6s Undo snapshot
+      el.btnReset.addEventListener("click", () => {
+        resetUndoSnapshot = { ...state };
+        state = { ...DEFAULTS };
+        updateAll();
+        showToast("Reset to Austin defaults", {
+          duration: 6000,
+          undoLabel: "Undo",
+          onUndo: () => {
+            if (!resetUndoSnapshot) return;
+            state = { ...resetUndoSnapshot };
+            resetUndoSnapshot = null;
+            updateAll();
+            showToast("Previous scenario restored");
+          },
+        });
+      });
+
+      // Interactive chart hover (surfaces Home Equity + Side Portfolio transparently)
+      function handleChartPointer(clientX) {
+        if (!lastSim) return;
+        const rect = el.canvas.getBoundingClientRect();
+        const padL = rect.height < 140 ? 42 : 52;
+        const padR = rect.height < 140 ? 14 : 18;
+        const relX = clamp((clientX - rect.left - padL) / (rect.width - padL - padR), 0, 1);
+        const yr = Math.round(relX * lastSim.inputs.yearsHeld);
+        hoverYear = yr;
+        const r = lastSim.rows[yr];
+        const sidePart = r.buyerSidePortfolio >= 500 ? " (Eq " + fmtCompact(r.homeNetEquity) + " + Side " + fmtCompact(r.buyerSidePortfolio) + ")" : " (Eq " + fmtCompact(r.homeNetEquity) + ")";
+        el.hoverTip.textContent =
+          "Yr " + yr + " · Buy " + fmtCompact(r.buyerNetWorth) + sidePart + " vs Rent " + fmtCompact(r.renterNetWorth);
+        el.hoverTip.classList.add("visible");
+        drawChart(lastSim);
+      }
+
+      el.canvas.addEventListener("mousemove", (e) => handleChartPointer(e.clientX));
+      el.canvas.addEventListener("touchmove", (e) => {
+        if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+      }, { passive: true });
+      el.canvas.addEventListener("mouseleave", () => {
+        hoverYear = null;
+        el.hoverTip.classList.remove("visible");
+        if (lastSim) drawChart(lastSim);
+      });
+
+      // Resize redraw
+      let resizeRaf = 0;
+      window.addEventListener("resize", () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          if (lastSim) drawChart(lastSim);
+        });
+      });
+
+      // Initial render
+      updateAll();
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/rent_vs_buy_visualizer/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

@@ -1,0 +1,2836 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Markdown to Slides Presentation Maker — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-glow-1: rgba(56, 189, 248, 0.14);
+      --bg-glow-2: rgba(52, 211, 153, 0.11);
+      --panel-bg: rgba(15, 23, 42, 0.86);
+      --panel-inner: rgba(7, 11, 22, 0.86);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 44%),
+        radial-gradient(circle at 88% 18%, var(--bg-glow-2), transparent 46%),
+        var(--bg-base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Toast — ALWAYS top: 8px so mobile & capture iframe never collide with bottom-left #actionChip */
+    .toast {
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 9999;
+      background: rgba(10, 16, 30, 0.96);
+      border: 1.5px solid var(--accent-2);
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 20px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+    .toast-undo-btn {
+      border: 1px solid rgba(52, 211, 153, 0.7);
+      background: rgba(16, 185, 129, 0.25);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .toast-undo-btn:hover {
+      background: rgba(16, 185, 129, 0.45);
+    }
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    }
+
+    /* Main Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(52, 211, 153, 0.16));
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.2);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.13);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.005em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
+      background: rgba(30, 41, 59, 0.95);
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border-color: rgba(125, 211, 252, 0.6);
+      color: #03131d;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.07);
+      color: #020c14;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+    }
+    .btn-accent {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #bae6fd;
+    }
+    .btn-accent:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #ffffff;
+    }
+    .btn-ghost {
+      background: var(--panel-inner);
+      color: #cbd5e1;
+    }
+
+    /* Desktop 2-Column Studio Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+      gap: 18px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    /* Editor Column */
+    .editor-panel {
+      height: calc(100vh - 108px);
+      min-height: 560px;
+      max-height: 760px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .editor-stats {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .md-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .md-chip {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-inner);
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .md-chip:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .md-editor-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-radius: 13px;
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      background: rgba(5, 9, 18, 0.94);
+      overflow: hidden;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .md-editor-wrap:focus-within {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    #md-editor {
+      width: 100%;
+      flex: 1;
+      min-height: 110px;
+      border: 0;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 13px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.58;
+      tab-size: 2;
+    }
+    #md-editor::placeholder {
+      color: #475569;
+    }
+
+    .editor-hint {
+      font-size: 11px;
+      color: var(--subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .editor-hint code {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+    }
+
+    /* Stage Column */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Theme Bar */
+    .theme-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--panel-inner);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .theme-btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #ffffff;
+    }
+    .theme-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 6px 18px rgba(14, 165, 233, 0.18);
+    }
+
+    .theme-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+    .swatch-obsidian { background: linear-gradient(135deg, #070d1c 45%, #38bdf8 100%); }
+    .swatch-paper    { background: linear-gradient(135deg, #f8f2e4 50%, #c2410c 100%); border-color: rgba(28,25,23,0.3); }
+    .swatch-cobalt   { background: linear-gradient(135deg, #132d73 48%, #fbbf24 100%); }
+    .swatch-slate    { background: linear-gradient(135deg, #ffffff 48%, #4f46e5 100%); border-color: rgba(15,23,42,0.28); }
+
+    /* Live 16:9 Slide Stage Wrapper */
+    .stage-frame {
+      width: 100%;
+      border-radius: 16px;
+      padding: 10px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 58%),
+        rgba(5, 9, 19, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+    }
+
+    /* ==============================================================
+       PROPORTIONAL 16:9 SLIDE CANVAS (uses CSS Container Units cqw)
+       Scales identically across Desktop, Mobile, Iframe, Thumbnails & Present Mode!
+       ============================================================== */
+    .slide-canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      container-type: inline-size;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      user-select: text;
+    }
+
+    /* Theme 1: Obsidian Tech */
+    .slide-canvas[data-theme="obsidian"] {
+      --s-bg:
+        radial-gradient(circle at 86% 16%, rgba(56, 189, 248, 0.24), transparent 44%),
+        radial-gradient(circle at 12% 88%, rgba(52, 211, 153, 0.18), transparent 46%),
+        linear-gradient(145deg, #060b18 0%, #0f172a 56%, #0a1829 100%);
+      --s-ink: #f8fafc;
+      --s-muted: #94a3b8;
+      --s-accent: #38bdf8;
+      --s-accent2: #34d399;
+      --s-surface: rgba(15, 23, 42, 0.78);
+      --s-border: rgba(56, 189, 248, 0.26);
+      --s-code-bg: rgba(3, 7, 18, 0.88);
+      --s-code-ink: #bae6fd;
+      --s-heading-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      --s-body-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      background: var(--s-bg);
+      color: var(--s-ink);
+    }
+
+    /* Theme 2: Editorial Paper */
+    .slide-canvas[data-theme="paper"] {
+      --s-bg:
+        radial-gradient(circle at 90% 12%, rgba(194, 65, 12, 0.09), transparent 42%),
+        radial-gradient(circle at 8% 92%, rgba(180, 83, 9, 0.07), transparent 44%),
+        linear-gradient(155deg, #fdfaf3 0%, #f3ead8 100%);
+      --s-ink: #1c1917;
+      --s-muted: #57534e;
+      --s-accent: #c2410c;
+      --s-accent2: #b45309;
+      --s-surface: rgba(255, 252, 245, 0.78);
+      --s-border: rgba(120, 113, 108, 0.25);
+      --s-code-bg: #292524;
+      --s-code-ink: #fed7aa;
+      --s-heading-font: "Georgia", "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+      --s-body-font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: var(--s-bg);
+      color: var(--s-ink);
+    }
+
+    /* Theme 3: Founder Cobalt */
+    .slide-canvas[data-theme="cobalt"] {
+      --s-bg:
+        radial-gradient(circle at 88% 14%, rgba(251, 191, 36, 0.24), transparent 44%),
+        radial-gradient(circle at 10% 90%, rgba(59, 130, 246, 0.34), transparent 48%),
+        linear-gradient(145deg, #091742 0%, #132d73 55%, #1d3c8f 100%);
+      --s-ink: #ffffff;
+      --s-muted: #bfdbfe;
+      --s-accent: #fbbf24;
+      --s-accent2: #60a5fa;
+      --s-surface: rgba(9, 23, 66, 0.62);
+      --s-border: rgba(251, 191, 36, 0.32);
+      --s-code-bg: rgba(7, 15, 43, 0.88);
+      --s-code-ink: #fde68a;
+      --s-heading-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      --s-body-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      background: var(--s-bg);
+      color: var(--s-ink);
+    }
+
+    /* Theme 4: Minimal Slate */
+    .slide-canvas[data-theme="slate"] {
+      --s-bg:
+        radial-gradient(circle at 92% 10%, rgba(79, 70, 229, 0.1), transparent 40%),
+        linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
+      --s-ink: #0f172a;
+      --s-muted: #475569;
+      --s-accent: #4f46e5;
+      --s-accent2: #0ea5e9;
+      --s-surface: rgba(255, 255, 255, 0.86);
+      --s-border: rgba(79, 70, 229, 0.22);
+      --s-code-bg: #0f172a;
+      --s-code-ink: #c7d2fe;
+      --s-heading-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      --s-body-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      background: var(--s-bg);
+      color: var(--s-ink);
+    }
+
+    /* Subtle top accent bar & grid texture inside slide */
+    .slide-accent-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 0.7cqw;
+      background: linear-gradient(90deg, var(--s-accent), var(--s-accent2));
+      z-index: 2;
+    }
+
+    .slide-canvas[data-theme="obsidian"]::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 6cqw 6cqw;
+      pointer-events: none;
+    }
+
+    .slide-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      padding: 6.2cqw 7cqw 6.8cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.1cqw;
+      font-family: var(--s-body-font);
+      overflow: hidden;
+    }
+
+    .slide-inner.layout-hero {
+      justify-content: center;
+      align-items: flex-start;
+      gap: 2.4cqw;
+    }
+
+    .slide-inner.layout-content {
+      justify-content: flex-start;
+      padding-top: 6.6cqw;
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 1cqw;
+      font-size: 1.55cqw;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--s-accent);
+    }
+    .slide-kicker::before {
+      content: "";
+      width: 2.8cqw;
+      height: 0.38cqw;
+      border-radius: 99px;
+      background: var(--s-accent);
+      display: inline-block;
+    }
+
+    .slide-inner h1 {
+      font-family: var(--s-heading-font);
+      font-size: 5.9cqw;
+      font-weight: 900;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      color: var(--s-ink);
+    }
+
+    .slide-inner h2 {
+      font-family: var(--s-heading-font);
+      font-size: 4.1cqw;
+      font-weight: 850;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--s-ink);
+    }
+    .slide-inner.layout-hero h2 {
+      font-size: 2.9cqw;
+      font-weight: 600;
+      color: var(--s-muted);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-inner h3 {
+      font-family: var(--s-heading-font);
+      font-size: 2.6cqw;
+      font-weight: 800;
+      color: var(--s-accent);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-inner p {
+      font-size: 2.35cqw;
+      line-height: 1.44;
+      color: var(--s-muted);
+      font-weight: 500;
+    }
+
+    .slide-inner strong {
+      color: var(--s-ink);
+      font-weight: 800;
+    }
+
+    .slide-inner em {
+      color: var(--s-accent);
+      font-style: italic;
+    }
+
+    .slide-inner a.slide-link {
+      color: var(--s-accent);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      font-weight: 700;
+    }
+
+    .slide-inner img.slide-img {
+      max-width: 100%;
+      max-height: 30cqw;
+      border-radius: 1.1cqw;
+      border: 1px solid var(--s-border);
+      object-fit: contain;
+      display: block;
+      margin-top: 0.4cqw;
+    }
+
+    .s-table-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 1.1cqw;
+      border: 1px solid var(--s-border);
+      background: var(--s-surface);
+      margin-top: 0.3cqw;
+    }
+
+    .s-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.85cqw;
+      line-height: 1.35;
+    }
+
+    .s-table th,
+    .s-table td {
+      padding: 0.9cqw 1.3cqw;
+      border-bottom: 1px solid var(--s-border);
+      text-align: left;
+      color: var(--s-ink);
+    }
+
+    .s-table th {
+      font-weight: 800;
+      color: var(--s-accent);
+      background: rgba(148, 163, 184, 0.08);
+      text-transform: uppercase;
+      font-size: 1.45cqw;
+      letter-spacing: 0.05em;
+    }
+
+    .s-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .slide-inner code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 0.22cqw 0.85cqw;
+      border-radius: 0.6cqw;
+      background: var(--s-surface);
+      border: 1px solid var(--s-border);
+      color: var(--s-accent);
+      font-weight: 700;
+    }
+
+    .slide-inner ul,
+    .slide-inner ol {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35cqw;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .slide-inner ul li,
+    .slide-inner ol li {
+      position: relative;
+      padding-left: 3.1cqw;
+      font-size: 2.35cqw;
+      line-height: 1.38;
+      color: var(--s-ink);
+      font-weight: 500;
+    }
+
+    .slide-inner ul li::before {
+      content: "";
+      position: absolute;
+      left: 0.5cqw;
+      top: 1.05cqw;
+      width: 1.05cqw;
+      height: 1.05cqw;
+      border-radius: 99px;
+      background: var(--s-accent);
+      box-shadow: 0 0 0.9cqw var(--s-accent);
+    }
+
+    .slide-inner ol {
+      counter-reset: s-ol;
+    }
+
+    .slide-inner ol li {
+      counter-increment: s-ol;
+      padding-left: 3.8cqw;
+    }
+
+    .slide-inner ol li::before {
+      content: counter(s-ol);
+      position: absolute;
+      left: 0;
+      top: 0.15cqw;
+      width: 2.6cqw;
+      height: 2.6cqw;
+      border-radius: 99px;
+      background: var(--s-accent);
+      color: #06101f;
+      font-size: 1.55cqw;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+    }
+    .slide-canvas[data-theme="paper"] .slide-inner ol li::before,
+    .slide-canvas[data-theme="slate"] .slide-inner ol li::before {
+      color: #ffffff;
+    }
+
+    .slide-inner blockquote {
+      margin-top: 0.4cqw;
+      padding: 1.6cqw 2.4cqw;
+      border-left: 0.55cqw solid var(--s-accent);
+      border-radius: 0 1.2cqw 1.2cqw 0;
+      background: var(--s-surface);
+      font-size: 2.2cqw;
+      line-height: 1.4;
+      font-style: italic;
+      color: var(--s-ink);
+    }
+
+    .s-code-wrap {
+      border-radius: 1.3cqw;
+      background: var(--s-code-bg);
+      border: 1px solid var(--s-border);
+      overflow: hidden;
+      margin-top: 0.3cqw;
+    }
+    .s-code-bar {
+      padding: 0.7cqw 1.6cqw;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.35cqw;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--s-accent);
+    }
+    .s-code-dots {
+      display: inline-flex;
+      gap: 0.6cqw;
+    }
+    .s-code-dots i {
+      width: 0.9cqw;
+      height: 0.9cqw;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.45);
+      display: block;
+    }
+    .s-code-wrap pre {
+      padding: 1.5cqw 1.8cqw;
+      overflow: hidden;
+    }
+    .s-code-wrap pre code {
+      display: block;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: var(--s-code-ink);
+      font-size: 1.85cqw;
+      line-height: 1.45;
+      font-weight: 600;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .slide-footer {
+      position: absolute;
+      left: 7cqw;
+      right: 7cqw;
+      bottom: 2.3cqw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.45cqw;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--s-muted);
+      opacity: 0.78;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Slide Controls Row */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .slide-counter {
+      min-width: 96px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Speaker Notes Bar */
+    .speaker-notes-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.4;
+      color: #cbd5e1;
+    }
+    .notes-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Thumbnail Strip */
+    .thumb-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 3px 2px 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+    }
+
+    .thumb-card {
+      flex: 0 0 144px;
+      width: 144px;
+      min-width: 144px;
+      max-width: 144px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--panel-inner);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .thumb-card:hover {
+      border-color: rgba(148, 163, 184, 0.5);
+      color: #ffffff;
+    }
+    .thumb-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.32);
+    }
+
+    .thumb-preview {
+      width: 100%;
+      pointer-events: none;
+    }
+    .thumb-preview .slide-canvas {
+      border-radius: 6px;
+      box-shadow: none;
+    }
+
+    .thumb-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 0 2px;
+      min-width: 0;
+    }
+    .thumb-num {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .thumb-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ==============================================================
+       PRESENT MODE OVERLAY (In-app fullscreen cinema mode)
+       Works 100% reliably in headless browsers & iframes!
+       ============================================================== */
+    .present-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: rgba(3, 6, 14, 0.97);
+      backdrop-filter: blur(18px);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 24px 16px;
+      gap: 12px;
+    }
+    .present-overlay.open {
+      display: flex;
+    }
+
+    .present-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .present-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .present-stage-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .present-slide-box {
+      width: min(100%, 1140px, calc((100vh - 150px) * 16 / 9));
+      cursor: pointer;
+    }
+    .present-slide-box .slide-canvas {
+      border-radius: 16px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .present-blackout {
+      position: fixed;
+      inset: 0;
+      z-index: 5200;
+      background: #000000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: rgba(148, 163, 184, 0.5);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .present-blackout.open {
+      display: flex;
+    }
+
+    .present-overview {
+      position: fixed;
+      inset: 0;
+      z-index: 5100;
+      background: rgba(3, 6, 14, 0.96);
+      backdrop-filter: blur(16px);
+      display: none;
+      flex-direction: column;
+      padding: 20px 24px;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .present-overview.open {
+      display: flex;
+    }
+    .present-overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .present-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .overview-item {
+      border: 2px solid var(--border);
+      background: var(--panel-inner);
+      border-radius: 12px;
+      padding: 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      color: #cbd5e1;
+      font-family: inherit;
+    }
+    .overview-item:hover,
+    .overview-item.active {
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .present-bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .present-notes-drawer {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #e2e8f0;
+      display: none;
+    }
+    .present-notes-drawer.show {
+      display: block;
+    }
+
+    .present-progress {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .present-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease;
+    }
+
+    /* Print Deck (hidden on screen, 1 slide per landscape page in Print-to-PDF) */
+    #print-deck {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: 1280px 720px;
+        margin: 0;
+      }
+      html, body, * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 1280px !important;
+        height: auto !important;
+        background: transparent !important;
+      }
+      .app-shell,
+      .present-overlay,
+      .present-blackout,
+      .present-overview,
+      .toast {
+        display: none !important;
+      }
+      #print-deck {
+        display: block !important;
+      }
+      .print-slide-page {
+        width: 1280px;
+        height: 720px;
+        page-break-after: always;
+        break-after: page;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .print-slide-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-slide-page[data-theme="obsidian"] { background: #060b18 !important; }
+      .print-slide-page[data-theme="paper"] { background: #fdfaf3 !important; }
+      .print-slide-page[data-theme="cobalt"] { background: #091742 !important; }
+      .print-slide-page[data-theme="slate"] { background: #ffffff !important; }
+      .print-slide-page .slide-canvas {
+        width: 1280px;
+        height: 720px;
+        aspect-ratio: 16 / 9;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* ==============================================================
+       MOBILE LAYOUT (390x844 iPhone) — 0px horizontal overflow
+       Live 16:9 Slide Stage at top, Controls + Themes + Thumbnails + Editor below
+       ============================================================== */
+    @media (max-width: 859px) {
+      .app-shell {
+        padding: 10px 10px calc(18px + env(safe-area-inset-bottom, 0px));
+        gap: 9px;
+      }
+      .topbar {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+      }
+      .brand-icon svg {
+        width: 17px;
+        height: 17px;
+      }
+      .brand-title {
+        font-size: 13.5px;
+      }
+      .brand-sub,
+      .pill-badge {
+        display: none;
+      }
+      .topbar-actions {
+        gap: 5px;
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .btn {
+        height: 32px;
+        padding: 0 9px;
+        font-size: 11px;
+        border-radius: 8px;
+      }
+      .btn-label-long {
+        display: none;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+      .stage-panel {
+        order: -1;
+        gap: 8px;
+      }
+      .panel {
+        padding: 9px;
+        border-radius: 14px;
+        gap: 8px;
+      }
+      .stage-frame {
+        padding: 6px;
+        border-radius: 13px;
+      }
+      .controls-row {
+        gap: 5px;
+        flex-wrap: nowrap;
+      }
+      .nav-group {
+        gap: 5px;
+      }
+      .slide-counter {
+        min-width: 78px;
+        padding: 5px 8px;
+        font-size: 11px;
+        border-radius: 8px;
+      }
+      .theme-bar {
+        gap: 5px;
+      }
+      .theme-btn {
+        padding: 6px 5px;
+        font-size: 10.5px;
+        gap: 5px;
+        border-radius: 9px;
+      }
+      .theme-swatch {
+        width: 11px;
+        height: 11px;
+      }
+      .theme-label-long {
+        display: none;
+      }
+      .thumb-card {
+        flex: 0 0 120px;
+        width: 120px;
+        min-width: 120px;
+        max-width: 120px;
+        padding: 4px;
+      }
+      .editor-panel {
+        height: auto;
+        min-height: 0;
+        max-height: none;
+      }
+      #md-editor {
+        min-height: 210px;
+        font-size: 12px;
+        padding: 10px;
+        line-height: 1.5;
+      }
+      .present-overlay {
+        padding: 10px 12px 10px;
+        gap: 8px;
+      }
+      .present-slide-box {
+        width: min(100%, calc((100vh - 110px) * 16 / 9));
+      }
+    }
+
+    @media (max-width: 640px) and (min-height: 541px) {
+      input,
+      select,
+      textarea#md-editor {
+        font-size: 16px !important;
+      }
+    }
+
+    /* ==============================================================
+       CAPTURE IFRAME MODE (405x462)
+       Keeps Topbar + Live 16:9 Slide Stage + Controls + 4 Themes + Live Editor
+       ALL simultaneously visible inside 462px height with zero scroll!
+       ============================================================== */
+    @media (max-width: 859px) and (max-height: 540px) {
+      .app-shell {
+        padding: 6px 8px 6px;
+        gap: 5px;
+        min-height: 462px;
+      }
+      .brand-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+      }
+      .brand-title {
+        font-size: 14px;
+      }
+      .btn {
+        height: 25px;
+        padding: 0 8px;
+        font-size: 10.5px;
+      }
+      .workspace {
+        gap: 5px;
+      }
+      .stage-panel {
+        gap: 5px;
+      }
+      .panel {
+        padding: 6px 7px;
+        gap: 5px;
+        border-radius: 11px;
+      }
+      .stage-frame {
+        padding: 4px;
+        border-radius: 10px;
+      }
+      .stage-canvas-limiter {
+        max-width: 344px;
+        margin: 0 auto;
+      }
+      .slide-counter {
+        min-width: 72px;
+        padding: 4px 7px;
+        font-size: 10.5px;
+      }
+      .theme-btn {
+        padding: 5px 4px;
+        font-size: 10px;
+        gap: 4px;
+      }
+      .thumb-strip,
+      .speaker-notes-bar,
+      .md-toolbar,
+      .editor-hint {
+        display: none;
+      }
+      .panel-header {
+        margin-bottom: 0;
+      }
+      .panel-kicker {
+        font-size: 9.5px;
+      }
+      .editor-stats {
+        font-size: 9.5px;
+        padding: 2px 7px;
+      }
+      #md-editor {
+        min-height: 82px;
+        height: 86px;
+        font-size: 10.5px;
+        padding: 6px 8px;
+        line-height: 1.42;
+      }
+      .present-overlay {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .present-badge {
+        font-size: 10px;
+        padding: 3px 9px;
+      }
+      .present-slide-box {
+        width: min(100%, 384px);
+      }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Turn plain Markdown separated by --- into sleek 16:9 presentation slides with 4 themes, presenter mode, speaker notes, and 1-tap standalone HTML deck export. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/markdown_slide_deck/" />
+<meta property="og:title" content="Free Markdown to Slides Presentation Maker — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Turn plain Markdown separated by --- into sleek 16:9 presentation slides with 4 themes, presenter mode, speaker notes, and 1-tap standalone HTML deck export. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/markdown_slide_deck/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Markdown to Slides Presentation Maker — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Turn plain Markdown separated by --- into sleek 16:9 presentation slides with 4 themes, presenter mode, speaker notes, and 1-tap standalone HTML deck export. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Markdown to Slides Presentation Maker","description":"Turn plain Markdown separated by --- into sleek 16:9 presentation slides with 4 themes, presenter mode, speaker notes, and 1-tap standalone HTML deck export. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/markdown_slide_deck/","applicationCategory":"DesignApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <!-- Top Toast (top: 8px — never collides with bottom-left #actionChip) -->
+  <div id="toast" data-testid="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-text">Ready</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="4" width="19" height="13" rx="3" stroke="#38bdf8" stroke-width="2" />
+            <path d="M6.5 8.5h6M6.5 12h9" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
+            <path d="M8.5 20h7M12 17v3" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Free Markdown to Slides Presentation Maker</h1>
+          <div class="brand-sub">DeckForge · Instant Markdown-to-Slide-Deck Studio</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill-badge"><span class="pill-dot"></span>100% Offline · Free</span>
+        <button id="btn-present" data-testid="btn-present" class="btn btn-accent" type="button" title="Launch Present Mode">
+          ▶ Present
+        </button>
+        <button id="btn-export-html" data-testid="btn-export-html" class="btn btn-primary" type="button" title="Export Standalone Clickable HTML Slide Deck">
+          ⬇ Export<span class="btn-label-long"> HTML Deck</span>
+        </button>
+        <button id="btn-print" data-testid="btn-print" class="btn btn-ghost" type="button" title="Print or Save as PDF">
+          PDF<span class="btn-label-long"> / Print</span>
+        </button>
+        <button id="btn-reset" data-testid="btn-reset" class="btn btn-ghost" type="button" title="Reset Starter Pitch Deck">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio Workspace -->
+    <main class="workspace">
+      <!-- Left: Real-Time Markdown Editor -->
+      <section class="panel editor-panel" aria-label="Markdown Slide Editor">
+        <div class="panel-header">
+          <span class="panel-kicker">Markdown Source · <code style="color:#38bdf8;font-family:monospace;">---</code> splits slides</span>
+          <span id="editor-stats" data-testid="editor-stats" class="editor-stats">4 slides · 0 words</span>
+        </div>
+
+        <div class="md-toolbar" aria-label="Insert Markdown Syntax">
+          <button class="md-chip" type="button" data-insert="\n# Headline\n"># H1</button>
+          <button class="md-chip" type="button" data-insert="\n## Section Title\n">## H2</button>
+          <button class="md-chip" type="button" data-insert="\n- **Key point** — details\n">• Bullet</button>
+          <button class="md-chip" type="button" data-insert="\n1. First step\n2. Second step\n">1. List</button>
+          <button class="md-chip" type="button" data-insert="\n```js\nconst deck = render(markdown);\n```\n">&lt;/&gt; Code</button>
+          <button class="md-chip" type="button" data-insert="\n> &quot;Clarity beats clutter every time.&quot;\n">&gt; Quote</button>
+          <button class="md-chip" type="button" data-insert="\n> Note: Speaker cue goes here.\n">Note</button>
+        </div>
+
+        <div class="md-editor-wrap">
+          <textarea
+            id="md-editor"
+            data-testid="md-editor"
+            spellcheck="false"
+            aria-label="Markdown slides input"
+            placeholder="# Slide Title&#10;&#10;Write plain Markdown and separate slides with ---"
+          ></textarea>
+        </div>
+
+        <div class="editor-hint">
+          <span>Supports <code># H1</code> <code>**bold**</code> <code>*italic*</code> <code>[link](url)</code> <code>| table |</code> <code>&gt; Note:</code></span>
+          <span>Auto-saved locally</span>
+        </div>
+      </section>
+
+      <!-- Right: Live 16:9 Stage, Controls, Themes & Thumbnails -->
+      <section class="stage-panel" aria-label="Live Slide Stage">
+        <!-- Theme Selector -->
+        <div class="theme-bar" role="radiogroup" aria-label="Slide Themes">
+          <button id="theme-obsidian" data-testid="theme-obsidian" class="theme-btn active" type="button" data-theme-id="obsidian">
+            <span class="theme-swatch swatch-obsidian"></span>
+            <span>Obsidian<span class="theme-label-long"> Tech</span></span>
+          </button>
+          <button id="theme-paper" data-testid="theme-paper" class="theme-btn" type="button" data-theme-id="paper">
+            <span class="theme-swatch swatch-paper"></span>
+            <span>Editorial<span class="theme-label-long"> Paper</span></span>
+          </button>
+          <button id="theme-cobalt" data-testid="theme-cobalt" class="theme-btn" type="button" data-theme-id="cobalt">
+            <span class="theme-swatch swatch-cobalt"></span>
+            <span>Founder<span class="theme-label-long"> Cobalt</span></span>
+          </button>
+          <button id="theme-slate" data-testid="theme-slate" class="theme-btn" type="button" data-theme-id="slate">
+            <span class="theme-swatch swatch-slate"></span>
+            <span>Minimal<span class="theme-label-long"> Slate</span></span>
+          </button>
+        </div>
+
+        <!-- Live 16:9 Slide Stage -->
+        <div class="stage-frame">
+          <div class="stage-canvas-limiter">
+            <div id="slide-stage" data-testid="slide-stage" class="slide-canvas" data-theme="obsidian" data-slide-index="0">
+              <div class="slide-accent-top"></div>
+              <div id="slide-inner" data-testid="slide-inner" class="slide-inner layout-hero"></div>
+              <div class="slide-footer">
+                <span id="slide-deck-badge">DECKFORGE STUDIO</span>
+                <span id="slide-page-badge">01 / 04</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide Navigation & Quick Insert -->
+        <div class="controls-row">
+          <div class="nav-group">
+            <button id="btn-prev" data-testid="btn-prev" class="btn" type="button" aria-label="Previous slide">← Prev</button>
+            <div id="slide-counter" data-testid="slide-counter" class="slide-counter">Slide 1 / 4</div>
+            <button id="btn-next" data-testid="btn-next" class="btn" type="button" aria-label="Next slide">Next →</button>
+          </div>
+          <button id="btn-add-slide" data-testid="btn-add-slide" class="btn btn-accent" type="button">
+            + Insert Slide
+          </button>
+        </div>
+
+        <!-- Speaker Notes Preview -->
+        <div id="speaker-notes-bar" data-testid="speaker-notes-bar" class="speaker-notes-bar">
+          <span class="notes-tag">Speaker Note</span>
+          <span id="speaker-notes-text">No speaker note on this slide. Add a line starting with &gt; Note:</span>
+        </div>
+
+        <!-- Thumbnail Strip -->
+        <div id="thumb-strip" data-testid="thumb-strip" class="thumb-strip" aria-label="Slide thumbnails"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Present Mode Overlay (In-app Fullscreen Cinema View) -->
+  <div id="present-overlay" data-testid="present-overlay" class="present-overlay" role="dialog" aria-modal="true" aria-label="Present Mode">
+    <div class="present-topbar">
+      <span class="present-badge"><span class="pill-dot"></span>Presenting Live</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+        <button id="btn-present-notes" data-testid="btn-present-notes" class="btn btn-ghost" type="button" title="Toggle Speaker Notes (N)">Notes (N)</button>
+        <button id="btn-present-grid" data-testid="btn-present-grid" class="btn btn-ghost" type="button" title="Slide Overview Grid (G)">Grid (G)</button>
+        <button id="btn-present-blackout" data-testid="btn-present-blackout" class="btn btn-ghost" type="button" title="Blackout Screen (B)">Black (B)</button>
+        <button id="btn-present-fullscreen" data-testid="btn-present-fullscreen" class="btn btn-ghost" type="button" title="Toggle Browser Fullscreen (F)">⛶ Full (F)</button>
+        <button id="btn-exit-present" data-testid="btn-exit-present" class="btn" type="button">✕ Exit (Esc)</button>
+      </div>
+    </div>
+
+    <div class="present-stage-wrap">
+      <div class="present-slide-box" id="present-slide-box" title="Click slide to advance">
+        <div id="present-slide-canvas" data-testid="present-slide-canvas" class="slide-canvas" data-theme="obsidian">
+          <div class="slide-accent-top"></div>
+          <div id="present-slide-inner" class="slide-inner layout-hero"></div>
+          <div class="slide-footer">
+            <span>DECKFORGE STUDIO</span>
+            <span id="present-page-badge">01 / 04</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="present-notes-drawer" class="present-notes-drawer"></div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="present-progress">
+        <div id="present-progress-fill" class="present-progress-fill" style="width:25%;"></div>
+      </div>
+      <div class="present-bottombar">
+        <div class="nav-group">
+          <button id="btn-present-prev" data-testid="btn-present-prev" class="btn" type="button">← Prev</button>
+          <div id="present-counter" data-testid="present-counter" class="slide-counter">Slide 1 / 4</div>
+          <button id="btn-present-next" data-testid="btn-present-next" class="btn" type="button">Next →</button>
+        </div>
+        <span style="font-size:11px;color:#94a3b8;font-weight:700;">Space/Click: Next · F: Fullscreen · N: Notes · B: Blackout · G: Grid · Esc: Exit</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Present Mode Blackout Overlay -->
+  <div id="present-blackout" data-testid="present-blackout" class="present-blackout" role="dialog" aria-label="Screen blackout">
+    <span>Screen blacked out — press B, Esc, or click to resume</span>
+  </div>
+
+  <!-- Present Mode Slide Overview Grid -->
+  <div id="present-overview" data-testid="present-overview" class="present-overview" role="dialog" aria-label="Slide overview grid">
+    <div class="present-overview-head">
+      <span class="present-badge">Slide Overview (G)</span>
+      <button id="btn-close-overview" class="btn" type="button">✕ Close Grid</button>
+    </div>
+    <div id="present-overview-grid" class="present-overview-grid"></div>
+  </div>
+
+  <!-- Print-to-PDF Container (1 slide per landscape page) -->
+  <div id="print-deck" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "deckforge_studio_v1";
+
+      const STARTER_MARKDOWN = `# Product Launch Pitch
+## Turn Plain Markdown Into Studio Slides
+
+- **Zero formatting drag** — write in plain text with \`---\` slide breaks
+- **Four curated themes** — switch from dark tech to editorial paper in one tap
+- **Standalone HTML export** — share one offline file with *zero* login or watermark
+
+> Note: Welcome everyone — this entire pitch deck is rendered live from plain Markdown.
+
+---
+
+## Why Paid Slide Apps Slow Teams Down
+
+- Teams burn **2+ hours** nudging text boxes and fixing broken alignment guides
+- Export paywalls lock your own presentation behind monthly subscriptions
+- Code snippets and bullet hierarchy look messy without manual styling
+
+> "Great ideas shouldn't wait two hours on alignment guides."
+
+> Note: Emphasize how DeckForge turns raw notes into clean 16:9 typography automatically.
+
+---
+
+## Built For Speed & Zero Friction
+
+1. Write your deck in clean Markdown using \`---\` between slides
+2. Pick **Obsidian Tech**, **Editorial Paper**, **Founder Cobalt**, or **Minimal Slate**
+3. Present full-screen or export a single clickable HTML presentation
+
+\`\`\`md
+# Q4 Roadmap
+- Ship **instant offline decks**
+- Zero paywall · *Zero* watermark
+\`\`\`
+
+> Note: Highlight real fenced code blocks, ordered lists, and inline code badges.
+
+---
+
+# Ship Decks In 60 Seconds
+### Ready for Founders, Engineers & Educators
+
+- **100% browser-native** — works offline with automatic \`localStorage\` sync
+- **Print-to-PDF ready** — clean one-slide-per-page landscape stylesheet
+- **Keyboard driven** — navigate slides effortlessly with \`←\` and \`→\`
+
+> Note: Wrap up with Q&A and click Export HTML Deck to share the file.`;
+
+      const THEMES = {
+        obsidian: { id: "obsidian", name: "Obsidian Tech" },
+        paper: { id: "paper", name: "Editorial Paper" },
+        cobalt: { id: "cobalt", name: "Founder Cobalt" },
+        slate: { id: "slate", name: "Minimal Slate" },
+      };
+
+      const state = {
+        markdown: STARTER_MARKDOWN,
+        theme: "obsidian",
+        currentIndex: 0,
+        slides: [],
+        presentOpen: false,
+        presentNotesOpen: false,
+        presentBlackout: false,
+        presentOverviewOpen: false,
+        lastExportHtml: "",
+      };
+
+      // DOM refs
+      const editorEl = document.getElementById("md-editor");
+      const statsEl = document.getElementById("editor-stats");
+      const stageCanvas = document.getElementById("slide-stage");
+      const stageInner = document.getElementById("slide-inner");
+      const pageBadge = document.getElementById("slide-page-badge");
+      const counterEl = document.getElementById("slide-counter");
+      const notesTextEl = document.getElementById("speaker-notes-text");
+      const thumbStrip = document.getElementById("thumb-strip");
+      const printDeck = document.getElementById("print-deck");
+
+      const presentOverlay = document.getElementById("present-overlay");
+      const presentSlideBox = document.getElementById("present-slide-box");
+      const presentCanvas = document.getElementById("present-slide-canvas");
+      const presentInner = document.getElementById("present-slide-inner");
+      const presentPageBadge = document.getElementById("present-page-badge");
+      const presentCounter = document.getElementById("present-counter");
+      const presentProgressFill = document.getElementById("present-progress-fill");
+      const presentNotesDrawer = document.getElementById("present-notes-drawer");
+      const presentBlackoutEl = document.getElementById("present-blackout");
+      const presentOverviewEl = document.getElementById("present-overview");
+      const presentOverviewGrid = document.getElementById("present-overview-grid");
+
+      const toastEl = document.getElementById("toast");
+      const toastTextEl = document.getElementById("toast-text");
+      let toastTimer = null;
+      let resetUndoSnapshot = null;
+
+      function showToast(msg, options = {}) {
+        const { duration = 2800, undoLabel = null, onUndo = null } = options;
+        toastTextEl.textContent = msg;
+        const oldBtn = toastEl.querySelector(".toast-undo-btn");
+        if (oldBtn) oldBtn.remove();
+        if (undoLabel && typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.setAttribute("data-testid", "toast-undo-btn");
+          btn.textContent = undoLabel;
+          btn.addEventListener("click", () => {
+            onUndo();
+            toastEl.classList.remove("show");
+          });
+          toastEl.appendChild(btn);
+        }
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, duration);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Strict URL protocol whitelist (zero XSS: blocks javascript:, data:, vbscript:, etc.)
+      function sanitizeSafeUrl(rawUrl, allowMailto) {
+        const cleaned = String(rawUrl || "").replace(/&amp;/g, "&").trim();
+        if (!cleaned) return null;
+        const re = allowMailto
+          ? /^(https?:\/\/|mailto:)[^\s"'<>]+$/i
+          : /^https?:\/\/[^\s"'<>]+$/i;
+        if (!re.test(cleaned)) return null;
+        return escapeHtml(cleaned);
+      }
+
+      function formatInline(raw) {
+        // Protect inline code, images, and links with tokens so emphasis regex never corrupts them
+        const tokens = [];
+        const stash = (html) => {
+          const idx = tokens.length;
+          tokens.push(html);
+          return "\u0000TOK" + idx + "\u0000";
+        };
+
+        let s = escapeHtml(raw);
+
+        // 1. Inline code (`...`)
+        s = s.replace(/`([^`]+)`/g, (_, inner) => stash("<code>" + inner + "</code>"));
+
+        // 2. Safe images: ![alt](https://...)
+        s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (full, alt, url) => {
+          const safe = sanitizeSafeUrl(url, false);
+          if (!safe) return full;
+          return stash('<img class="slide-img" src="' + safe + '" alt="' + alt + '" loading="lazy" />');
+        });
+
+        // 3. Safe links: [label](https://... or mailto:...)
+        s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (full, label, url) => {
+          const safe = sanitizeSafeUrl(url, true);
+          if (!safe) return label;
+          return stash(
+            '<a class="slide-link" href="' + safe + '" target="_blank" rel="noopener noreferrer">' + label + "</a>"
+          );
+        });
+
+        // 4. Bold (**text**) — requires non-whitespace boundaries
+        s = s.replace(/\*\*(?=\S)([^*]*?\S)\*\*/g, "<strong>$1</strong>");
+
+        // 5. Italic (*text*) — requires non-whitespace boundaries so "2 * 3 * 4" is NEVER mangled
+        s = s.replace(/(^|[^*])\*(?=\S)([^*]*?\S)\*(?!\*)/g, "$1<em>$2</em>");
+
+        // Restore stashed tokens
+        s = s.replace(/\u0000TOK(\d+)\u0000/g, (_, i) => tokens[Number(i)] || "");
+        return s;
+      }
+
+      function parseTableCells(line) {
+        return line
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => c.trim());
+      }
+
+      function isTableSeparatorLine(line) {
+        return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+      }
+
+      function splitSlides(markdown) {
+        const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+        const chunks = [];
+        let buf = [];
+        let inFence = false;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (/^\s*```/.test(line)) {
+            inFence = !inFence;
+            buf.push(line);
+            continue;
+          }
+          if (!inFence && /^\s*---\s*$/.test(line)) {
+            chunks.push(buf.join("\n"));
+            buf = [];
+            continue;
+          }
+          buf.push(line);
+        }
+        chunks.push(buf.join("\n"));
+        const nonEmpty = chunks.map((c) => c.trim()).filter((c) => c.length > 0);
+        return nonEmpty.length > 0 ? nonEmpty : ["# Untitled Slide\n\nStart typing Markdown..."];
+      }
+
+      function parseSingleSlide(rawSlide, slideIdx) {
+        const lines = rawSlide.split("\n");
+        const htmlParts = [];
+        const notes = [];
+        let title = "";
+        let firstHeadingLevel = 0;
+        let blockCount = 0;
+
+        let i = 0;
+        while (i < lines.length) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (!trimmed) {
+            i++;
+            continue;
+          }
+
+          // Fenced code block
+          const fenceMatch = trimmed.match(/^```([a-zA-Z0-9_-]*)/);
+          if (fenceMatch) {
+            const lang = fenceMatch[1] || "code";
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !/^\s*```/.test(lines[i])) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            if (i < lines.length) i++; // consume closing fence
+            htmlParts.push(
+              '<div class="s-code-wrap">' +
+                '<div class="s-code-bar"><span>' + escapeHtml(lang) + '</span><span class="s-code-dots"><i></i><i></i><i></i></span></div>' +
+                '<pre><code>' + escapeHtml(codeLines.join("\n")) + '</code></pre>' +
+              '</div>'
+            );
+            blockCount++;
+            continue;
+          }
+
+          // Speaker note (> Note: ...)
+          const noteMatch = trimmed.match(/^>\s*Note\s*:\s*(.+)$/i);
+          if (noteMatch) {
+            notes.push(noteMatch[1].trim());
+            i++;
+            continue;
+          }
+
+          // Blockquote (> ...)
+          if (/^>\s?/.test(trimmed)) {
+            const qLines = [];
+            while (i < lines.length && /^\s*>\s?/.test(lines[i]) && !/^\s*>\s*Note\s*:/i.test(lines[i])) {
+              qLines.push(lines[i].replace(/^\s*>\s?/, ""));
+              i++;
+            }
+            htmlParts.push("<blockquote>" + formatInline(qLines.join(" ")) + "</blockquote>");
+            blockCount++;
+            continue;
+          }
+
+          // Headings
+          const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+          if (hMatch) {
+            const level = hMatch[1].length;
+            const text = hMatch[2].trim();
+            if (!title) title = text.replace(/[*`]/g, "");
+            if (!firstHeadingLevel) firstHeadingLevel = level;
+            htmlParts.push("<h" + level + ">" + formatInline(text) + "</h" + level + ">");
+            blockCount++;
+            i++;
+            continue;
+          }
+
+          // Unordered list (- or *)
+          if (/^[-*]\s+/.test(trimmed)) {
+            const items = [];
+            while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+              const itemText = lines[i].replace(/^\s*[-*]\s+/, "").trim();
+              items.push("<li>" + formatInline(itemText) + "</li>");
+              i++;
+            }
+            htmlParts.push("<ul>" + items.join("") + "</ul>");
+            blockCount++;
+            continue;
+          }
+
+          // Ordered list (1. 2. ...)
+          if (/^\d+\.\s+/.test(trimmed)) {
+            const items = [];
+            while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+              const itemText = lines[i].replace(/^\s*\d+\.\s+/, "").trim();
+              items.push("<li>" + formatInline(itemText) + "</li>");
+              i++;
+            }
+            htmlParts.push("<ol>" + items.join("") + "</ol>");
+            blockCount++;
+            continue;
+          }
+
+          // GFM Table (header row with | followed by --- separator row)
+          if (trimmed.includes("|") && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1])) {
+            const headers = parseTableCells(trimmed);
+            const sepCells = parseTableCells(lines[i + 1]);
+            const aligns = sepCells.map((cell) => {
+              const left = cell.startsWith(":");
+              const right = cell.endsWith(":");
+              if (left && right) return "center";
+              if (right) return "right";
+              return "left";
+            });
+            i += 2;
+            const bodyRows = [];
+            while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+              bodyRows.push(parseTableCells(lines[i]));
+              i++;
+            }
+            const theadHtml =
+              "<thead><tr>" +
+              headers
+                .map((h, colIdx) => {
+                  const al = aligns[colIdx] || "left";
+                  return '<th style="text-align:' + al + ';">' + formatInline(h) + "</th>";
+                })
+                .join("") +
+              "</tr></thead>";
+            const tbodyHtml =
+              "<tbody>" +
+              bodyRows
+                .map(
+                  (row) =>
+                    "<tr>" +
+                    headers
+                      .map((_, colIdx) => {
+                        const al = aligns[colIdx] || "left";
+                        return '<td style="text-align:' + al + ';">' + formatInline(row[colIdx] || "") + "</td>";
+                      })
+                      .join("") +
+                    "</tr>"
+                )
+                .join("") +
+              "</tbody>";
+            htmlParts.push('<div class="s-table-wrap"><table class="s-table">' + theadHtml + tbodyHtml + "</table></div>");
+            blockCount++;
+            continue;
+          }
+
+          // Plain paragraph
+          const pLines = [];
+          while (
+            i < lines.length &&
+            lines[i].trim() &&
+            !/^\s*(#{1,3}\s|[-*]\s|\d+\.\s|>\s?|```)/.test(lines[i]) &&
+            !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1]))
+          ) {
+            pLines.push(lines[i].trim());
+            i++;
+          }
+          const pText = pLines.join(" ");
+          if (!title) title = pText.replace(/[*`]/g, "").slice(0, 42);
+          htmlParts.push("<p>" + formatInline(pText) + "</p>");
+          blockCount++;
+        }
+
+        const isHero = firstHeadingLevel === 1 && blockCount <= 4;
+        const kickerHtml =
+          '<div class="slide-kicker">Slide ' + String(slideIdx + 1).padStart(2, "0") + "</div>";
+
+        return {
+          index: slideIdx,
+          title: title || "Slide " + (slideIdx + 1),
+          notes: notes.join(" "),
+          isHero,
+          html: kickerHtml + htmlParts.join(""),
+          raw: rawSlide,
+        };
+      }
+
+      function parseDeck(markdown) {
+        return splitSlides(markdown).map((chunk, idx) => parseSingleSlide(chunk, idx));
+      }
+
+      function formatBadge(idx, total) {
+        return String(idx + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+      }
+
+      function syncPublicApi() {
+        window.__deckForge = {
+          slideCount: state.slides.length,
+          currentIndex: state.currentIndex,
+          theme: state.theme,
+          presentOpen: state.presentOpen,
+          slides: state.slides.map((s) => ({ index: s.index, title: s.title, notes: s.notes })),
+          lastExportHtml: state.lastExportHtml,
+        };
+        window.__lastExportHtml = state.lastExportHtml;
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              markdown: state.markdown,
+              theme: state.theme,
+              currentIndex: state.currentIndex,
+            })
+          );
+        } catch (_) {
+          // Ignore storage quota / privacy errors
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.markdown === "string" && parsed.markdown.trim().length > 0) {
+            state.markdown = parsed.markdown;
+          }
+          if (typeof parsed.theme === "string" && THEMES[parsed.theme]) {
+            state.theme = parsed.theme;
+          }
+          if (typeof parsed.currentIndex === "number" && parsed.currentIndex >= 0) {
+            state.currentIndex = parsed.currentIndex;
+          }
+        } catch (_) {
+          // Ignore malformed storage
+        }
+      }
+
+      function renderActiveSlide() {
+        const total = state.slides.length;
+        if (state.currentIndex >= total) state.currentIndex = Math.max(0, total - 1);
+        if (state.currentIndex < 0) state.currentIndex = 0;
+
+        const slide = state.slides[state.currentIndex];
+        const layoutClass = slide.isHero ? "slide-inner layout-hero" : "slide-inner layout-content";
+        const badgeText = formatBadge(state.currentIndex, total);
+
+        // Main stage
+        stageCanvas.setAttribute("data-theme", state.theme);
+        stageCanvas.setAttribute("data-slide-index", String(state.currentIndex));
+        stageInner.className = layoutClass;
+        stageInner.innerHTML = slide.html;
+        pageBadge.textContent = badgeText;
+        counterEl.textContent = "Slide " + (state.currentIndex + 1) + " / " + total;
+
+        // Speaker notes
+        notesTextEl.textContent =
+          slide.notes || "No speaker note on this slide. Add a line starting with > Note:";
+
+        // Present mode mirror
+        presentCanvas.setAttribute("data-theme", state.theme);
+        presentInner.className = layoutClass;
+        presentInner.innerHTML = slide.html;
+        presentPageBadge.textContent = badgeText;
+        presentCounter.textContent = "Slide " + (state.currentIndex + 1) + " / " + total;
+        presentProgressFill.style.width = (((state.currentIndex + 1) / total) * 100).toFixed(2) + "%";
+        presentNotesDrawer.textContent = slide.notes
+          ? "Speaker Note: " + slide.notes
+          : "No speaker note for Slide " + (state.currentIndex + 1) + ".";
+
+        // Active thumbnail highlight
+        const cards = thumbStrip.querySelectorAll(".thumb-card");
+        cards.forEach((c, idx) => {
+          c.classList.toggle("active", idx === state.currentIndex);
+        });
+
+        // Theme buttons active state
+        document.querySelectorAll(".theme-btn").forEach((btn) => {
+          const isAct = btn.getAttribute("data-theme-id") === state.theme;
+          btn.classList.toggle("active", isAct);
+          btn.setAttribute("aria-checked", isAct ? "true" : "false");
+        });
+
+        syncPublicApi();
+      }
+
+      function renderThumbnailsAndPrint() {
+        const total = state.slides.length;
+        const thumbFrag = document.createDocumentFragment();
+        const printFrag = document.createDocumentFragment();
+
+        state.slides.forEach((slide, idx) => {
+          const layoutClass = slide.isHero ? "slide-inner layout-hero" : "slide-inner layout-content";
+          const badge = formatBadge(idx, total);
+
+          // Thumbnail card
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "thumb-card" + (idx === state.currentIndex ? " active" : "");
+          btn.setAttribute("data-testid", "thumb-" + idx);
+          btn.setAttribute("aria-label", "Go to Slide " + (idx + 1) + ": " + slide.title);
+          btn.innerHTML =
+            '<div class="thumb-preview">' +
+              '<div class="slide-canvas" data-theme="' + state.theme + '">' +
+                '<div class="slide-accent-top"></div>' +
+                '<div class="' + layoutClass + '">' + slide.html + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="thumb-meta">' +
+              '<span class="thumb-num">' + String(idx + 1).padStart(2, "0") + '</span>' +
+              '<span class="thumb-title">' + escapeHtml(slide.title) + '</span>' +
+            '</div>';
+          btn.addEventListener("click", () => {
+            state.currentIndex = idx;
+            saveState();
+            renderActiveSlide();
+          });
+          thumbFrag.appendChild(btn);
+
+          // Print-to-PDF slide page (theme-matched backdrop!)
+          const pageDiv = document.createElement("div");
+          pageDiv.className = "print-slide-page";
+          pageDiv.setAttribute("data-theme", state.theme);
+          pageDiv.innerHTML =
+            '<div class="slide-canvas" data-theme="' + state.theme + '">' +
+              '<div class="slide-accent-top"></div>' +
+              '<div class="' + layoutClass + '">' + slide.html + '</div>' +
+              '<div class="slide-footer"><span>DECKFORGE STUDIO</span><span>' + badge + '</span></div>' +
+            '</div>';
+          printFrag.appendChild(pageDiv);
+        });
+
+        thumbStrip.innerHTML = "";
+        thumbStrip.appendChild(thumbFrag);
+
+        printDeck.innerHTML = "";
+        printDeck.appendChild(printFrag);
+      }
+
+      function updateStats() {
+        const words = state.markdown.trim() ? state.markdown.trim().split(/\s+/).length : 0;
+        const n = state.slides.length;
+        statsEl.textContent = n + (n === 1 ? " slide" : " slides") + " · " + words + " words";
+      }
+
+      function rebuildAll() {
+        state.slides = parseDeck(state.markdown);
+        if (state.currentIndex >= state.slides.length) {
+          state.currentIndex = Math.max(0, state.slides.length - 1);
+        }
+        updateStats();
+        renderThumbnailsAndPrint();
+        renderActiveSlide();
+        saveState();
+      }
+
+      function goToSlide(nextIdx) {
+        const clamped = Math.max(0, Math.min(state.slides.length - 1, nextIdx));
+        if (clamped === state.currentIndex) return;
+        state.currentIndex = clamped;
+        saveState();
+        renderActiveSlide();
+        const activeThumb = thumbStrip.querySelector('[data-testid="thumb-' + clamped + '"]');
+        if (activeThumb) {
+          activeThumb.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+        }
+      }
+
+      function setTheme(themeId) {
+        if (!THEMES[themeId]) return;
+        state.theme = themeId;
+        renderThumbnailsAndPrint();
+        renderActiveSlide();
+        saveState();
+        showToast("Theme → " + THEMES[themeId].name);
+      }
+
+      function insertNewSlide() {
+        const nextNum = state.slides.length + 1;
+        const template =
+          "\n\n---\n\n## Slide " +
+          nextNum +
+          ": Key Takeaway\n\n- **Fast iteration** — type Markdown, see instant 16:9 layout\n- **Zero friction** — works offline with one-tap HTML export\n\n> Note: Expand on this point during live Q&A.";
+        state.markdown = state.markdown.trimEnd() + template;
+        editorEl.value = state.markdown;
+        state.slides = parseDeck(state.markdown);
+        state.currentIndex = state.slides.length - 1;
+        updateStats();
+        renderThumbnailsAndPrint();
+        renderActiveSlide();
+        saveState();
+        editorEl.scrollTop = editorEl.scrollHeight;
+        showToast("Added Slide " + state.slides.length + " / " + state.slides.length);
+      }
+
+      function renderOverviewGrid() {
+        presentOverviewGrid.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        state.slides.forEach((slide, idx) => {
+          const layoutClass = slide.isHero ? "slide-inner layout-hero" : "slide-inner layout-content";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "overview-item" + (idx === state.currentIndex ? " active" : "");
+          btn.innerHTML =
+            '<div class="thumb-preview">' +
+              '<div class="slide-canvas" data-theme="' + state.theme + '">' +
+                '<div class="slide-accent-top"></div>' +
+                '<div class="' + layoutClass + '">' + slide.html + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="thumb-meta">' +
+              '<span class="thumb-num">' + String(idx + 1).padStart(2, "0") + '</span>' +
+              '<span class="thumb-title">' + escapeHtml(slide.title) + '</span>' +
+            '</div>';
+          btn.addEventListener("click", () => {
+            goToSlide(idx);
+            togglePresentOverview(false);
+          });
+          frag.appendChild(btn);
+        });
+        presentOverviewGrid.appendChild(frag);
+      }
+
+      function togglePresentNotes(forceVal) {
+        state.presentNotesOpen = typeof forceVal === "boolean" ? forceVal : !state.presentNotesOpen;
+        presentNotesDrawer.classList.toggle("show", state.presentNotesOpen);
+      }
+
+      function togglePresentBlackout(forceVal) {
+        state.presentBlackout = typeof forceVal === "boolean" ? forceVal : !state.presentBlackout;
+        presentBlackoutEl.classList.toggle("open", state.presentBlackout);
+      }
+
+      function togglePresentOverview(forceVal) {
+        state.presentOverviewOpen = typeof forceVal === "boolean" ? forceVal : !state.presentOverviewOpen;
+        if (state.presentOverviewOpen) renderOverviewGrid();
+        presentOverviewEl.classList.toggle("open", state.presentOverviewOpen);
+      }
+
+      function toggleBrowserFullscreen() {
+        try {
+          if (document.fullscreenElement) {
+            document.exitFullscreen?.().catch?.(() => {});
+          } else if (presentOverlay.requestFullscreen) {
+            presentOverlay.requestFullscreen().catch(() => {});
+          } else if (presentOverlay.webkitRequestFullscreen) {
+            presentOverlay.webkitRequestFullscreen();
+          }
+        } catch (_) {
+          // Graceful fallback in iframes / restricted contexts
+        }
+      }
+
+      function openPresentMode() {
+        state.presentOpen = true;
+        presentOverlay.classList.add("open");
+        togglePresentBlackout(false);
+        togglePresentOverview(false);
+        renderActiveSlide();
+        syncPublicApi();
+      }
+
+      function closePresentMode() {
+        state.presentOpen = false;
+        togglePresentBlackout(false);
+        togglePresentOverview(false);
+        presentOverlay.classList.remove("open");
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (_) {}
+        syncPublicApi();
+      }
+
+      function buildStandaloneHtmlDeck() {
+        const deckTitle = (state.slides[0] && state.slides[0].title) || "DeckForge Presentation";
+        const total = state.slides.length;
+        const themeId = state.theme;
+
+        const slidesMarkup = state.slides
+          .map((slide, idx) => {
+            const layoutClass = slide.isHero ? "slide-inner layout-hero" : "slide-inner layout-content";
+            const badge = formatBadge(idx, total);
+            return (
+              '<section class="deck-slide' + (idx === 0 ? " active" : "") + '" data-index="' + idx + '">' +
+                '<div class="slide-canvas" data-theme="' + themeId + '">' +
+                  '<div class="slide-accent-top"></div>' +
+                  '<div class="' + layoutClass + '">' + slide.html + '</div>' +
+                  '<div class="slide-footer"><span>' + escapeHtml(deckTitle) + '</span><span>' + badge + '</span></div>' +
+                '</div>' +
+              '</section>'
+            );
+          })
+          .join("\n");
+
+        return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(deckTitle)} — DeckForge Presentation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #050914; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    }
+    .deck-shell {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 20px 24px 16px; gap: 12px;
+    }
+    .deck-viewport {
+      flex: 1; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .deck-slide {
+      display: none;
+      width: min(100%, 1200px, calc((100vh - 110px) * 16 / 9));
+    }
+    .deck-slide.active { display: block; }
+    .slide-canvas {
+      width: 100%; aspect-ratio: 16 / 9; container-type: inline-size;
+      position: relative; overflow: hidden; border-radius: 16px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.68), 0 0 0 1px rgba(255,255,255,0.1);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .slide-canvas[data-theme="obsidian"] {
+      --s-bg: radial-gradient(circle at 86% 16%, rgba(56,189,248,0.24), transparent 44%), radial-gradient(circle at 12% 88%, rgba(52,211,153,0.18), transparent 46%), linear-gradient(145deg, #060b18 0%, #0f172a 56%, #0a1829 100%);
+      --s-ink: #f8fafc; --s-muted: #94a3b8; --s-accent: #38bdf8; --s-accent2: #34d399;
+      --s-surface: rgba(15,23,42,0.78); --s-border: rgba(56,189,248,0.26); --s-code-bg: rgba(3,7,18,0.88); --s-code-ink: #bae6fd;
+      --s-heading-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      --s-body-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: var(--s-bg); color: var(--s-ink);
+    }
+    .slide-canvas[data-theme="paper"] {
+      --s-bg: radial-gradient(circle at 90% 12%, rgba(194,65,12,0.09), transparent 42%), linear-gradient(155deg, #fdfaf3 0%, #f3ead8 100%);
+      --s-ink: #1c1917; --s-muted: #57534e; --s-accent: #c2410c; --s-accent2: #b45309;
+      --s-surface: rgba(255,252,245,0.78); --s-border: rgba(120,113,108,0.25); --s-code-bg: #292524; --s-code-ink: #fed7aa;
+      --s-heading-font: "Georgia", "Palatino Linotype", serif;
+      --s-body-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: var(--s-bg); color: var(--s-ink);
+    }
+    .slide-canvas[data-theme="cobalt"] {
+      --s-bg: radial-gradient(circle at 88% 14%, rgba(251,191,36,0.24), transparent 44%), radial-gradient(circle at 10% 90%, rgba(59,130,246,0.34), transparent 48%), linear-gradient(145deg, #091742 0%, #132d73 55%, #1d3c8f 100%);
+      --s-ink: #ffffff; --s-muted: #bfdbfe; --s-accent: #fbbf24; --s-accent2: #60a5fa;
+      --s-surface: rgba(9,23,66,0.62); --s-border: rgba(251,191,36,0.32); --s-code-bg: rgba(7,15,43,0.88); --s-code-ink: #fde68a;
+      --s-heading-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      --s-body-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: var(--s-bg); color: var(--s-ink);
+    }
+    .slide-canvas[data-theme="slate"] {
+      --s-bg: radial-gradient(circle at 92% 10%, rgba(79,70,229,0.1), transparent 40%), linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
+      --s-ink: #0f172a; --s-muted: #475569; --s-accent: #4f46e5; --s-accent2: #0ea5e9;
+      --s-surface: rgba(255,255,255,0.86); --s-border: rgba(79,70,229,0.22); --s-code-bg: #0f172a; --s-code-ink: #c7d2fe;
+      --s-heading-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      --s-body-font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: var(--s-bg); color: var(--s-ink);
+    }
+    .slide-accent-top { position: absolute; top: 0; left: 0; right: 0; height: 0.7cqw; background: linear-gradient(90deg, var(--s-accent), var(--s-accent2)); }
+    .slide-inner { position: relative; z-index: 1; width: 100%; height: 100%; padding: 6.2cqw 7cqw 6.8cqw; display: flex; flex-direction: column; justify-content: center; gap: 2.1cqw; font-family: var(--s-body-font); }
+    .slide-inner.layout-content { justify-content: flex-start; padding-top: 6.6cqw; }
+    .slide-kicker { display: inline-flex; align-items: center; gap: 1cqw; font-size: 1.55cqw; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--s-accent); }
+    .slide-kicker::before { content: ""; width: 2.8cqw; height: 0.38cqw; border-radius: 99px; background: var(--s-accent); display: inline-block; }
+    .slide-inner h1 { font-family: var(--s-heading-font); font-size: 5.9cqw; font-weight: 900; line-height: 1.07; letter-spacing: -0.03em; color: var(--s-ink); }
+    .slide-inner h2 { font-family: var(--s-heading-font); font-size: 4.1cqw; font-weight: 850; line-height: 1.14; color: var(--s-ink); }
+    .slide-inner.layout-hero h2 { font-size: 2.9cqw; font-weight: 600; color: var(--s-muted); }
+    .slide-inner h3 { font-family: var(--s-heading-font); font-size: 2.6cqw; font-weight: 800; color: var(--s-accent); }
+    .slide-inner p { font-size: 2.35cqw; line-height: 1.44; color: var(--s-muted); }
+    .slide-inner strong { color: var(--s-ink); font-weight: 800; }
+    .slide-inner em { color: var(--s-accent); font-style: italic; }
+    .slide-inner a.slide-link { color: var(--s-accent); text-decoration: underline; font-weight: 700; }
+    .slide-inner img.slide-img { max-width: 100%; max-height: 30cqw; border-radius: 1.1cqw; border: 1px solid var(--s-border); object-fit: contain; display: block; margin-top: 0.4cqw; }
+    .s-table-wrap { width: 100%; overflow: hidden; border-radius: 1.1cqw; border: 1px solid var(--s-border); background: var(--s-surface); margin-top: 0.3cqw; }
+    .s-table { width: 100%; border-collapse: collapse; font-size: 1.85cqw; line-height: 1.35; }
+    .s-table th, .s-table td { padding: 0.9cqw 1.3cqw; border-bottom: 1px solid var(--s-border); text-align: left; color: var(--s-ink); }
+    .s-table th { font-weight: 800; color: var(--s-accent); background: rgba(148,163,184,0.08); text-transform: uppercase; font-size: 1.45cqw; letter-spacing: 0.05em; }
+    .s-table tr:last-child td { border-bottom: none; }
+    .slide-inner code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; padding: 0.22cqw 0.85cqw; border-radius: 0.6cqw; background: var(--s-surface); border: 1px solid var(--s-border); color: var(--s-accent); font-weight: 700; }
+    .slide-inner ul, .slide-inner ol { display: flex; flex-direction: column; gap: 1.35cqw; list-style: none; }
+    .slide-inner ul li, .slide-inner ol li { position: relative; padding-left: 3.1cqw; font-size: 2.35cqw; line-height: 1.38; color: var(--s-ink); }
+    .slide-inner ul li::before { content: ""; position: absolute; left: 0.5cqw; top: 1.05cqw; width: 1.05cqw; height: 1.05cqw; border-radius: 99px; background: var(--s-accent); }
+    .slide-inner ol { counter-reset: s-ol; }
+    .slide-inner ol li { counter-increment: s-ol; padding-left: 3.8cqw; }
+    .slide-inner ol li::before { content: counter(s-ol); position: absolute; left: 0; top: 0.15cqw; width: 2.6cqw; height: 2.6cqw; border-radius: 99px; background: var(--s-accent); color: #06101f; font-size: 1.55cqw; font-weight: 900; display: grid; place-items: center; }
+    .slide-inner blockquote { padding: 1.6cqw 2.4cqw; border-left: 0.55cqw solid var(--s-accent); border-radius: 0 1.2cqw 1.2cqw 0; background: var(--s-surface); font-size: 2.2cqw; font-style: italic; color: var(--s-ink); }
+    .s-code-wrap { border-radius: 1.3cqw; background: var(--s-code-bg); border: 1px solid var(--s-border); overflow: hidden; }
+    .s-code-bar { padding: 0.7cqw 1.6cqw; border-bottom: 1px solid rgba(148,163,184,0.16); display: flex; justify-content: space-between; font-family: monospace; font-size: 1.35cqw; font-weight: 800; color: var(--s-accent); }
+    .s-code-wrap pre { padding: 1.5cqw 1.8cqw; }
+    .s-code-wrap pre code { display: block; background: transparent; border: 0; padding: 0; color: var(--s-code-ink); font-size: 1.85cqw; line-height: 1.45; white-space: pre-wrap; }
+    .slide-footer { position: absolute; left: 7cqw; right: 7cqw; bottom: 2.3cqw; display: flex; justify-content: space-between; font-size: 1.45cqw; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--s-muted); opacity: 0.78; }
+    .deck-hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .deck-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.28); background: rgba(15,23,42,0.9); color: #f8fafc; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .deck-counter { font-weight: 800; font-size: 13px; color: #cbd5e1; }
+    @media print {
+      @page { size: 1280px 720px; margin: 0; }
+      html, body, * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body { overflow: visible; width: 1280px; height: auto; background: ${themeId === "paper" ? "#fdfaf3" : themeId === "slate" ? "#ffffff" : themeId === "cobalt" ? "#091742" : "#060b18"} !important; }
+      .deck-hud { display: none !important; }
+      .deck-shell { padding: 0; display: block; }
+      .deck-viewport { display: block; }
+      .deck-slide { display: block !important; width: 1280px; height: 720px; page-break-after: always; break-after: page; overflow: hidden; }
+      .deck-slide:last-child { page-break-after: auto; break-after: auto; }
+      .slide-canvas { width: 1280px; height: 720px; aspect-ratio: 16 / 9; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <div class="deck-viewport">
+      ${slidesMarkup}
+    </div>
+    <div class="deck-hud">
+      <div>
+        <button class="deck-btn" id="prev">← Prev</button>
+        <button class="deck-btn" id="next">Next →</button>
+      </div>
+      <div class="deck-counter" id="counter">Slide 1 / ${total}</div>
+      <div style="font-size:12px;color:#94a3b8;font-weight:700;">Use ← / → Arrow Keys · Standalone Deck</div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".deck-slide"));
+      var idx = 0;
+      var counter = document.getElementById("counter");
+      function show(n) {
+        idx = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach(function(s, i){ s.classList.toggle("active", i === idx); });
+        counter.textContent = "Slide " + (idx + 1) + " / " + slides.length;
+      }
+      document.getElementById("prev").addEventListener("click", function(){ show(idx - 1); });
+      document.getElementById("next").addEventListener("click", function(){ show(idx + 1); });
+      window.addEventListener("keydown", function(e){
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); show(idx + 1); }
+        if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(idx - 1); }
+        if (e.key === "Home") show(0);
+        if (e.key === "End") show(slides.length - 1);
+      });
+    })();
+  <\/script></body>
+</html>`;
+      }
+
+      function exportStandaloneHtml() {
+        const html = buildStandaloneHtmlDeck();
+        state.lastExportHtml = html;
+        syncPublicApi();
+
+        try {
+          const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "deckforge-slides.html";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (_) {
+          // Ignore download restriction in sandboxed environments
+        }
+
+        showToast("Exported standalone HTML deck (" + state.slides.length + " slides)");
+      }
+
+      // Wire event listeners
+      editorEl.addEventListener("input", () => {
+        state.markdown = editorEl.value;
+        rebuildAll();
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", () => goToSlide(state.currentIndex - 1));
+      document.getElementById("btn-next").addEventListener("click", () => goToSlide(state.currentIndex + 1));
+      document.getElementById("btn-add-slide").addEventListener("click", insertNewSlide);
+
+      document.getElementById("btn-present").addEventListener("click", openPresentMode);
+      document.getElementById("btn-exit-present").addEventListener("click", closePresentMode);
+      document.getElementById("btn-present-prev").addEventListener("click", () => goToSlide(state.currentIndex - 1));
+      document.getElementById("btn-present-next").addEventListener("click", () => goToSlide(state.currentIndex + 1));
+      document.getElementById("btn-present-notes").addEventListener("click", () => togglePresentNotes());
+      document.getElementById("btn-present-grid").addEventListener("click", () => togglePresentOverview());
+      document.getElementById("btn-present-blackout").addEventListener("click", () => togglePresentBlackout());
+      document.getElementById("btn-present-fullscreen").addEventListener("click", toggleBrowserFullscreen);
+      document.getElementById("btn-close-overview").addEventListener("click", () => togglePresentOverview(false));
+      presentBlackoutEl.addEventListener("click", () => togglePresentBlackout(false));
+
+      // Click-to-advance inside Present Mode (ignore links/interactive elements)
+      presentSlideBox.addEventListener("click", (e) => {
+        if (!state.presentOpen) return;
+        if (e.target && e.target.closest && e.target.closest("a, button")) return;
+        goToSlide(state.currentIndex + 1);
+      });
+
+      document.getElementById("btn-export-html").addEventListener("click", exportStandaloneHtml);
+      document.getElementById("btn-print").addEventListener("click", () => {
+        showToast("Opening Print / Save as PDF...");
+        setTimeout(() => window.print(), 120);
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        resetUndoSnapshot = {
+          markdown: state.markdown,
+          theme: state.theme,
+          currentIndex: state.currentIndex,
+        };
+        state.markdown = STARTER_MARKDOWN;
+        state.theme = "obsidian";
+        state.currentIndex = 0;
+        editorEl.value = state.markdown;
+        rebuildAll();
+        showToast("Reset to starter pitch deck", {
+          duration: 6000,
+          undoLabel: "Undo",
+          onUndo: () => {
+            if (!resetUndoSnapshot) return;
+            state.markdown = resetUndoSnapshot.markdown;
+            state.theme = resetUndoSnapshot.theme;
+            state.currentIndex = resetUndoSnapshot.currentIndex;
+            resetUndoSnapshot = null;
+            editorEl.value = state.markdown;
+            rebuildAll();
+            showToast("Previous deck restored");
+          },
+        });
+      });
+
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setTheme(btn.getAttribute("data-theme-id"));
+        });
+      });
+
+      document.querySelectorAll(".md-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const snippet = (chip.getAttribute("data-insert") || "").replace(/\\n/g, "\n");
+          const start = editorEl.selectionStart ?? editorEl.value.length;
+          const end = editorEl.selectionEnd ?? editorEl.value.length;
+          const val = editorEl.value;
+          editorEl.value = val.slice(0, start) + snippet + val.slice(end);
+          editorEl.focus();
+          const caret = start + snippet.length;
+          editorEl.setSelectionRange(caret, caret);
+          state.markdown = editorEl.value;
+          rebuildAll();
+        });
+      });
+
+      // Global keyboard navigation + Present Mode hotkeys (F, Space, N, B, G, Esc)
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (state.presentBlackout) {
+            e.preventDefault();
+            togglePresentBlackout(false);
+            return;
+          }
+          if (state.presentOverviewOpen) {
+            e.preventDefault();
+            togglePresentOverview(false);
+            return;
+          }
+          if (state.presentOpen) {
+            e.preventDefault();
+            closePresentMode();
+            return;
+          }
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "TEXTAREA" || activeTag === "INPUT") return;
+
+        if (state.presentOpen) {
+          const lower = e.key.toLowerCase();
+          if (lower === "f") {
+            e.preventDefault();
+            toggleBrowserFullscreen();
+            return;
+          }
+          if (lower === "n") {
+            e.preventDefault();
+            togglePresentNotes();
+            return;
+          }
+          if (lower === "b") {
+            e.preventDefault();
+            togglePresentBlackout();
+            return;
+          }
+          if (lower === "g") {
+            e.preventDefault();
+            togglePresentOverview();
+            return;
+          }
+          if (e.key === " ") {
+            e.preventDefault();
+            if (e.shiftKey) goToSlide(state.currentIndex - 1);
+            else goToSlide(state.currentIndex + 1);
+            return;
+          }
+        }
+
+        if (e.key === "ArrowRight" || e.key === "PageDown") {
+          e.preventDefault();
+          goToSlide(state.currentIndex + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goToSlide(state.currentIndex - 1);
+        }
+      });
+
+      // Initialize
+      loadState();
+      editorEl.value = state.markdown;
+      rebuildAll();
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/markdown_slide_deck/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>

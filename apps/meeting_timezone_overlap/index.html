@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Time Zone Converter &amp; Meeting Planner — Free Offline Tool · Micro Apps</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-grad: radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.16), transparent 44%),
+                 radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.13), transparent 40%),
+                 #070b14;
+      --surface: #0f172a;
+      --surface-2: #142038;
+      --surface-3: #1b2a47;
+      --ink: #f8fafc;
+      --ink-muted: #94a3b8;
+      --ink-dim: #64748b;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --cyan: #38bdf8;
+      --cyan-deep: #0284c7;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --rose: #f43f5e;
+      --rose-bright: #fb7185;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid #22d3ee;
+      outline-offset: 2px;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.32;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 8px 9px calc(26px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(14, 165, 233, 0.38);
+    }
+
+    .brand-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .badge-free {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    /* Fairness Banner */
+    .fairness-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(14, 165, 233, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .fairness-banner.tier-mid {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(14, 165, 233, 0.10));
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+
+    .fairness-banner.tier-low {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(30, 41, 59, 0.6));
+      border-color: rgba(251, 113, 133, 0.42);
+    }
+
+    .fairness-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .score-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1.5px solid var(--emerald-bright);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fairness-banner.tier-mid .score-ring { border-color: var(--amber-bright); }
+    .fairness-banner.tier-low .score-ring { border-color: var(--rose-bright); }
+
+    .score-pct {
+      font-size: 11px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .score-lbl {
+      font-size: 7px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .fairness-copy {
+      min-width: 0;
+    }
+
+    .fairness-headline {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fairness-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-best {
+      border: none;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      color: #031522;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.34);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-best:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-best:active {
+      transform: scale(0.96);
+    }
+
+    /* Scrubber Card */
+    .card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .scrubber-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .utc-readout {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .date-picker-input {
+      background: #09101f;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      font-family: inherit;
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    .scrubber-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .utc-pill {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .utc-time {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .dur-group {
+      display: inline-flex;
+      background: #09101f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .dur-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .dur-btn.active {
+      background: var(--cyan);
+      color: #051322;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+    }
+
+    .slider-wrap {
+      position: relative;
+      padding: 2px 0 1px;
+    }
+
+    input[type="range"]#utc-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1e293b 0%, #0ea5e9 50%, #1e293b 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]#utc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--cyan);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.8), 0 2px 6px rgba(0, 0, 0, 0.5);
+      cursor: grab;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]#utc-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.12);
+    }
+
+    input[type="range"]#utc-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--cyan);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+      cursor: grab;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--ink-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick Add City Bar */
+    .city-add-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .city-add-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tz-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .tz-search-input {
+      flex: 1;
+      min-width: 0;
+      background: #09101f;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      font-family: inherit;
+    }
+
+    .tz-search-input::placeholder {
+      color: var(--ink-dim);
+    }
+
+    .tz-search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #0b1326;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 40;
+      display: none;
+    }
+
+    .tz-search-results.open {
+      display: block;
+    }
+
+    .tz-search-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .tz-search-item:last-child {
+      border-bottom: none;
+    }
+
+    .tz-search-item:hover,
+    .tz-search-item:focus-visible {
+      background: rgba(56, 189, 248, 0.16);
+      color: #ffffff;
+    }
+
+    .tz-search-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .quick-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .quick-pill {
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      background: rgba(56, 189, 248, 0.11);
+      color: #bae6fd;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .quick-pill:hover {
+      background: rgba(56, 189, 248, 0.24);
+      color: #ffffff;
+      border-color: var(--cyan);
+    }
+
+    .picker-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .city-select {
+      background: #09101f;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 6px;
+      outline: none;
+      max-width: 128px;
+    }
+
+    .btn-add-city {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(14, 165, 233, 0.22);
+      color: #e0f2fe;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-add-city:hover {
+      background: rgba(14, 165, 233, 0.36);
+      color: #ffffff;
+    }
+
+    /* Legend */
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding: 0 2px;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .dot.ideal { background: var(--emerald); }
+    .dot.stretch { background: var(--amber); }
+    .dot.sleep { background: var(--rose); }
+
+    /* City Lanes */
+    .lanes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .city-lane {
+      background: linear-gradient(180deg, rgba(20, 32, 56, 0.94), rgba(13, 21, 38, 0.96));
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: var(--radius-md);
+      padding: 6px 9px 7px;
+      transition: border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .city-lane.status-stretch {
+      border-left-color: var(--amber);
+    }
+
+    .city-lane.status-sleep {
+      border-left-color: var(--rose);
+    }
+
+    .city-lane.just-added {
+      animation: lanePop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.55), 0 8px 24px rgba(14, 165, 233, 0.24);
+    }
+
+    @keyframes lanePop {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .lane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .lane-city {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .city-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .city-tz-abbr {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .day-delta {
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      flex-shrink: 0;
+    }
+
+    .lane-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .local-time {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .status-pill.ideal {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.42);
+    }
+
+    .status-pill.stretch {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+
+    .status-pill.sleep {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.42);
+    }
+
+    .btn-remove {
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .btn-remove:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.25);
+      color: #fda4af;
+    }
+
+    .btn-remove:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    /* 24-Hour Heat Strip */
+    .heat-strip-wrap {
+      position: relative;
+      height: 15px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #090e1c;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+    }
+
+    .heat-cells {
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      height: 100%;
+      width: 100%;
+      gap: 1px;
+    }
+
+    .heat-cell {
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.55);
+      user-select: none;
+    }
+
+    .heat-cell.ideal {
+      background: rgba(16, 185, 129, 0.44);
+      color: rgba(236, 253, 245, 0.85);
+    }
+
+    .heat-cell.stretch {
+      background: rgba(245, 158, 11, 0.36);
+      color: rgba(254, 243, 199, 0.8);
+    }
+
+    .heat-cell.sleep {
+      background: rgba(244, 63, 94, 0.16);
+      color: rgba(253, 164, 175, 0.45);
+    }
+
+    .time-needle-window {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(56, 189, 248, 0.34);
+      border-left: 2px solid #ffffff;
+      border-right: 1.5px solid #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      pointer-events: none;
+      z-index: 4;
+      transition: left 0.08s linear, width 0.12s ease;
+    }
+
+    .time-needle-window.wrapped {
+      border-left: none;
+      border-right: 1.5px solid #38bdf8;
+    }
+
+    .invite-actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .btn-invite-sec {
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-invite-sec:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    /* Right Panel: Golden Slots + Invite Copy */
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .golden-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .slot-chip {
+      border: 1px solid var(--border);
+      background: #0a1223;
+      border-radius: 8px;
+      padding: 6px 7px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+      min-width: 0;
+    }
+
+    .slot-chip:hover {
+      border-color: var(--cyan);
+      background: rgba(14, 165, 233, 0.12);
+    }
+
+    .slot-chip.active {
+      border-color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25);
+    }
+
+    .slot-time {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-meta {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .invite-preview {
+      background: #080e1c;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 7px;
+      max-height: 145px;
+      overflow-y: auto;
+    }
+
+    .btn-copy-invite {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      color: #041320;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.3);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-copy-invite:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-copy-invite:active {
+      transform: scale(0.98);
+    }
+
+    /* Toast */
+    .copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(6, 78, 59, 0.96);
+      color: #ecfdf5;
+      border: 1px solid #34d399;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 99;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo-btn {
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.25);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .toast-undo-btn:hover {
+      background: rgba(16, 185, 129, 0.45);
+    }
+
+    @media (max-width: 640px) {
+      input:not([type="range"]),
+      select {
+        font-size: 16px !important;
+      }
+      .date-picker-input {
+        padding: 4px 6px;
+        max-width: 148px;
+      }
+      .tz-search-input {
+        padding: 6px 10px;
+      }
+      .city-select {
+        max-width: 132px;
+      }
+    }
+
+    /* Compact tweaks for <= 430px (mobile & 405x462 capture iframe) */
+    @media (max-width: 430px) {
+      .badge-free {
+        display: none;
+      }
+      .fairness-banner {
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .fairness-headline {
+        font-size: 10.5px;
+      }
+      .fairness-sub {
+        font-size: 9px;
+      }
+      .btn-best {
+        font-size: 9px;
+        padding: 5px 7px;
+      }
+      .quick-pill:nth-child(n+4) {
+        display: none;
+      }
+      .city-select {
+        max-width: 106px;
+        padding: 3px 4px;
+      }
+      .btn-add-city {
+        font-size: 10.5px;
+        padding: 5px 8px;
+      }
+      .heat-cell.minor-tick {
+        font-size: 0;
+      }
+      .heat-cell.major-tick {
+        font-size: 7.5px;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .city-lane {
+        padding: 5px 8px 6px;
+      }
+      .status-pill {
+        padding: 1.5px 5px;
+        font-size: 8px;
+      }
+      .local-time {
+        font-size: 10.5px;
+      }
+    }
+
+    /* Desktop >= 960px spacious dashboard */
+    @media (min-width: 960px) {
+      .app-shell {
+        padding: 20px 24px 48px;
+      }
+      .app-header {
+        padding: 12px 18px;
+        margin-bottom: 16px;
+      }
+      .brand-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+      }
+      .brand-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+      .brand-title {
+        font-size: 19px;
+      }
+      .brand-sub {
+        font-size: 12px;
+      }
+      .main-grid {
+        grid-template-columns: 1.55fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .left-col, .right-col {
+        gap: 14px;
+      }
+      .card {
+        padding: 16px 18px;
+      }
+      .fairness-banner {
+        padding: 14px 16px;
+      }
+      .score-ring {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+      }
+      .score-pct {
+        font-size: 15px;
+      }
+      .score-lbl {
+        font-size: 8.5px;
+      }
+      .fairness-headline {
+        font-size: 15px;
+      }
+      .fairness-sub {
+        font-size: 12px;
+      }
+      .btn-best {
+        font-size: 12px;
+        padding: 9px 14px;
+      }
+      .utc-time {
+        font-size: 18px;
+      }
+      .dur-btn {
+        font-size: 12px;
+        padding: 5px 11px;
+      }
+      .slider-ticks {
+        font-size: 10.5px;
+      }
+      .city-lane {
+        padding: 12px 14px;
+      }
+      .city-name {
+        font-size: 15px;
+      }
+      .local-time {
+        font-size: 14px;
+      }
+      .status-pill {
+        font-size: 10.5px;
+        padding: 3px 9px;
+      }
+      .heat-strip-wrap {
+        height: 24px;
+        border-radius: 7px;
+      }
+      .heat-cell {
+        font-size: 8.5px;
+      }
+      .quick-pill {
+        font-size: 11.5px;
+        padding: 5px 10px;
+      }
+      .city-select, .btn-add-city {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+      .golden-slots-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .slot-chip {
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .slot-time {
+        font-size: 13px;
+      }
+      .slot-meta {
+        font-size: 11px;
+        margin-top: 0;
+      }
+      .invite-preview {
+        font-size: 12px;
+        padding: 12px 14px;
+        max-height: 240px;
+      }
+      .btn-copy-invite {
+        font-size: 13.5px;
+        padding: 11px 16px;
+      }
+    }
+  </style>
+
+<!-- microapps-favicon-start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mag%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23818cf8%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23090d16%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2213%22%20fill%3D%22none%22%20stroke%3D%22url(%23mag)%22%20stroke-opacity%3D%220.6%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2338bdf8%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2215%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23818cf8%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%2334d399%22%2F%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2214%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E" />
+<!-- microapps-favicon-end -->
+<!-- microapps-seo-start -->
+<meta name="description" content="Sync global remote teams with color-coded 24-hour work-hour heat strips, live UTC scrubber, smart Golden Window finder, and 1-tap invite copy. 100% free, zero login, runs offline in your browser." />
+<link rel="canonical" href="https://alejandrolechuga.github.io/micro-apps/apps/meeting_timezone_overlap/" />
+<meta property="og:title" content="Free Time Zone Converter &amp; Meeting Planner — Free Offline Tool · Micro Apps" />
+<meta property="og:description" content="Sync global remote teams with color-coded 24-hour work-hour heat strips, live UTC scrubber, smart Golden Window finder, and 1-tap invite copy. 100% free, zero login, runs offline in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alejandrolechuga.github.io/micro-apps/apps/meeting_timezone_overlap/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Time Zone Converter &amp; Meeting Planner — Free Offline Tool · Micro Apps" />
+<meta name="twitter:description" content="Sync global remote teams with color-coded 24-hour work-hour heat strips, live UTC scrubber, smart Golden Window finder, and 1-tap invite copy. 100% free, zero login, runs offline in your browser." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Free Time Zone Converter & Meeting Planner","description":"Sync global remote teams with color-coded 24-hour work-hour heat strips, live UTC scrubber, smart Golden Window finder, and 1-tap invite copy. 100% free, zero login, runs offline in your browser.","url":"https://alejandrolechuga.github.io/micro-apps/apps/meeting_timezone_overlap/","applicationCategory":"BusinessApplication","operatingSystem":"Any (Web Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- microapps-seo-end -->
+</head>
+<body>
+<!-- microapps-topbar-start -->
+<style>
+  .ma-topbar {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+  .ma-topbar--dark {
+    background: rgba(7, 11, 20, 0.94);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    color: #cbd5e1;
+  }
+  .ma-topbar--light {
+    background: rgba(248, 250, 252, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  .ma-topbar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-back {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+  }
+  .ma-topbar--dark .ma-topbar-back:hover { background: rgba(56, 189, 248, 0.22); }
+  .ma-topbar--light .ma-topbar-back {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+  }
+  .ma-topbar--light .ma-topbar-back:hover { background: #f1f5f9; }
+  .ma-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ma-topbar--dark .ma-topbar-pill {
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: #6ee7b7;
+  }
+  .ma-topbar--light .ma-topbar-pill {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: #047857;
+  }
+  .ma-topbar a:focus-visible, .ma-brand-footer a:focus-visible {
+    outline: 2px solid #38bdf8 !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-width: 520px) {
+    .ma-topbar { padding: 4px 10px; }
+    .ma-topbar-pill { font-size: 10px; padding: 2px 7px; }
+    .ma-topbar-back { min-height: 36px; padding: 6px 12px; }
+  }
+  @media print {
+    .ma-topbar { display: none !important; }
+  }
+  body.compact-mode .ma-topbar,
+  body.present-mode .ma-topbar,
+  body.presenting .ma-topbar { display: none !important; }
+</style>
+<nav class="ma-topbar ma-topbar--dark" aria-label="Micro Apps navigation">
+  <a class="ma-topbar-back" href="../../index.html">← All Micro Apps</a>
+  <span class="ma-topbar-pill">100% Free · Offline · Zero Login</span>
+</nav>
+<!-- microapps-topbar-end -->
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3.5 2"></path>
+            <path d="M3.6 9h16.8M3.6 15h16.8" opacity="0.45"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Free Time Zone Converter &amp; Meeting Planner</h1>
+          <div class="brand-sub">OverlapSync · Global Team Timezone Overlap Slider</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-free">100% Free · Offline</span>
+        <button type="button" id="reset-team-btn" class="btn-ghost" title="Reset starter team">Reset</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="left-col">
+        <!-- Team Fairness Banner -->
+        <div id="fairness-banner" class="fairness-banner" data-testid="fairness-banner">
+          <div class="fairness-left">
+            <div class="score-ring">
+              <span id="fairness-pct" class="score-pct" data-testid="fairness-pct">--%</span>
+              <span class="score-lbl">Fair</span>
+            </div>
+            <div class="fairness-copy">
+              <div id="fairness-headline" class="fairness-headline" data-testid="fairness-headline">Calculating overlap…</div>
+              <div id="fairness-sub" class="fairness-sub" data-testid="fairness-sub">Scrub UTC time to align global teams</div>
+            </div>
+          </div>
+          <button type="button" id="best-overlap-btn" class="btn-best" data-testid="best-overlap-btn">
+            ★ Jump to Best Overlap
+          </button>
+        </div>
+
+        <!-- Scrubber Controls -->
+        <div class="card">
+          <div class="scrubber-top">
+            <div class="utc-readout">
+              <span class="utc-pill">UTC</span>
+              <span id="utc-window-display" class="utc-time" data-testid="utc-window-display">12:00 – 13:00 UTC</span>
+            </div>
+            <div class="scrubber-controls-right">
+              <input type="date" id="meeting-date" class="date-picker-input" data-testid="meeting-date" aria-label="Meeting date for accurate DST offsets" />
+              <div class="dur-group" role="group" aria-label="Meeting duration">
+                <button type="button" class="dur-btn" data-dur="30" data-testid="dur-30">30m</button>
+                <button type="button" class="dur-btn" data-dur="45" data-testid="dur-45">45m</button>
+                <button type="button" class="dur-btn active" data-dur="60" data-testid="dur-60">60m</button>
+              </div>
+            </div>
+          </div>
+          <div class="slider-wrap">
+            <input
+              type="range"
+              id="utc-slider"
+              data-testid="utc-slider"
+              min="0"
+              max="1425"
+              step="15"
+              value="720"
+              aria-label="UTC meeting start time slider"
+            />
+            <div class="slider-ticks">
+              <span>00:00</span>
+              <span>06:00</span>
+              <span>12:00</span>
+              <span>18:00</span>
+              <span>23:45</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add City Bar -->
+        <div class="card" style="padding: 6px 9px;">
+          <div class="city-add-bar">
+            <div class="city-add-top">
+              <div id="quick-city-pills" class="quick-pills" data-testid="quick-city-pills"></div>
+              <div class="picker-group">
+                <select id="city-select" class="city-select" data-testid="city-select" aria-label="Choose a city to add"></select>
+                <button type="button" id="add-city-btn" class="btn-add-city" data-testid="add-city-btn">+ Add</button>
+              </div>
+            </div>
+            <div class="tz-search-wrap">
+              <input
+                type="search"
+                id="tz-search-input"
+                class="tz-search-input"
+                data-testid="tz-search-input"
+                placeholder="Search 400+ cities &amp; IANA time zones (e.g. Madrid, Denver, Seoul, UTC)…"
+                autocomplete="off"
+                aria-label="Search 400+ cities and IANA time zones"
+              />
+              <div id="tz-search-results" class="tz-search-results" data-testid="tz-search-results" role="listbox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-row">
+          <div class="legend-items">
+            <span class="legend-item"><i class="dot ideal"></i>Ideal (9a–6p)</span>
+            <span class="legend-item"><i class="dot stretch"></i>Early/Late</span>
+            <span class="legend-item"><i class="dot sleep"></i>Sleep</span>
+          </div>
+          <span id="team-count-label" data-testid="team-count-label">4 cities</span>
+        </div>
+
+        <!-- City Lanes -->
+        <div id="lanes-list" class="lanes-list" data-testid="lanes-list"></div>
+      </section>
+
+      <aside class="right-col">
+        <!-- Recommended Golden Hour Slots -->
+        <div class="card" id="golden-slots-card">
+          <div class="section-title">
+            <span>Recommended Golden Windows</span>
+            <span style="color: var(--emerald-bright); font-size: 9px;">1-Tap Jump</span>
+          </div>
+          <div id="golden-slots-grid" class="golden-slots-grid" data-testid="golden-slots-grid"></div>
+        </div>
+
+        <!-- 1-Tap Copy Invite Summary -->
+        <div class="card" id="invite-card">
+          <div class="section-title">
+            <span>Meeting Invite Summary</span>
+            <span style="color: var(--cyan); font-size: 9px;">Slack / Calendar Ready</span>
+          </div>
+          <pre id="invite-summary-text" class="invite-preview" data-testid="invite-summary-text"></pre>
+          <button type="button" id="copy-invite-btn" class="btn-copy-invite" data-testid="copy-invite-btn">
+            <span>Copy Invite Summary</span>
+          </button>
+          <div class="invite-actions-row">
+            <button type="button" id="download-ics-btn" class="btn-invite-sec" data-testid="download-ics-btn">⬇ .ics File</button>
+            <a id="gcal-link" class="btn-invite-sec" data-testid="gcal-link" href="#" target="_blank" rel="noopener">📅 Google Cal</a>
+            <button type="button" id="copy-share-link-btn" class="btn-invite-sec" data-testid="copy-share-link-btn">🔗 Share URL</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="copy-toast" class="copy-toast" data-testid="copy-toast" role="status" aria-live="polite">
+    ✓ Invite summary copied!
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "overlapsync_state_v1";
+
+      const CITY_CATALOG = [
+        { id: "sf", name: "San Francisco", region: "US", tz: "America/Los_Angeles" },
+        { id: "ny", name: "New York", region: "US", tz: "America/New_York" },
+        { id: "lon", name: "London", region: "UK", tz: "Europe/London" },
+        { id: "ber", name: "Berlin", region: "DE", tz: "Europe/Berlin" },
+        { id: "tok", name: "Tokyo", region: "JP", tz: "Asia/Tokyo" },
+        { id: "syd", name: "Sydney", region: "AU", tz: "Australia/Sydney" },
+        { id: "sgp", name: "Singapore", region: "SG", tz: "Asia/Singapore" },
+        { id: "aus", name: "Austin", region: "US", tz: "America/Chicago" },
+        { id: "sao", name: "São Paulo", region: "BR", tz: "America/Sao_Paulo" },
+        { id: "mum", name: "Mumbai", region: "IN", tz: "Asia/Kolkata" },
+        { id: "tor", name: "Toronto", region: "CA", tz: "America/Toronto" },
+        { id: "dxb", name: "Dubai", region: "AE", tz: "Asia/Dubai" },
+        { id: "sel", name: "Seoul", region: "KR", tz: "Asia/Seoul" },
+        { id: "par", name: "Paris", region: "FR", tz: "Europe/Paris" },
+      ];
+
+      // Build searchable IANA catalog (400+ offline zones via Intl.supportedValuesOf)
+      const ALL_IANA_ZONES = (() => {
+        try {
+          if (typeof Intl !== "undefined" && typeof Intl.supportedValuesOf === "function") {
+            return Intl.supportedValuesOf("timeZone");
+          }
+        } catch {
+          // fallback
+        }
+        return CITY_CATALOG.map((c) => c.tz);
+      })();
+
+      function formatIanaCityName(tz) {
+        const parts = tz.split("/");
+        const leaf = parts[parts.length - 1] || tz;
+        return leaf.replace(/_/g, " ");
+      }
+
+      function formatIanaRegion(tz) {
+        const parts = tz.split("/");
+        return parts.length > 1 ? parts[0].replace(/_/g, " ") : "UTC";
+      }
+
+      const SEARCHABLE_ZONES = (() => {
+        const list = CITY_CATALOG.map((c) => ({
+          id: c.id,
+          name: c.name,
+          region: c.region,
+          tz: c.tz,
+          searchKey: `${c.name} ${c.region} ${c.tz}`.toLowerCase(),
+        }));
+        const knownTzs = new Set(CITY_CATALOG.map((c) => c.tz));
+        for (const tz of ALL_IANA_ZONES) {
+          if (knownTzs.has(tz)) continue;
+          const name = formatIanaCityName(tz);
+          const region = formatIanaRegion(tz);
+          list.push({
+            id: `iana:${tz}`,
+            name,
+            region,
+            tz,
+            searchKey: `${name} ${region} ${tz}`.toLowerCase(),
+          });
+        }
+        return list;
+      })();
+
+      function resolveCityById(id) {
+        const preset = CITY_CATALOG.find((c) => c.id === id);
+        if (preset) return preset;
+        if (typeof id === "string" && id.startsWith("iana:")) {
+          const tz = id.slice(5);
+          if (ALL_IANA_ZONES.includes(tz)) {
+            return {
+              id,
+              name: formatIanaCityName(tz),
+              region: formatIanaRegion(tz),
+              tz,
+            };
+          }
+        }
+        return null;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getTodayDateStr() {
+        const d = new Date();
+        return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+      }
+
+      function isValidDateStr(s) {
+        return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+      }
+
+      const DEFAULT_STATE = {
+        cityIds: ["sf", "ny", "lon", "ber"],
+        utcMin: 720,
+        durationMin: 60,
+        dateStr: getTodayDateStr(),
+      };
+
+      const QUICK_ORDER = ["tok", "syd", "sgp", "mum", "sao", "dxb", "aus", "tor"];
+
+      function getBaseUtcMs() {
+        const ds = isValidDateStr(state?.dateStr) ? state.dateStr : getTodayDateStr();
+        const [y, m, d] = ds.split("-").map(Number);
+        return Date.UTC(y, m - 1, d, 0, 0, 0);
+      }
+
+      function formatHumanDate(dateStr) {
+        const [y, m, d] = (isValidDateStr(dateStr) ? dateStr : getTodayDateStr()).split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+        return new Intl.DateTimeFormat("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(dt);
+      }
+
+      // Cached Intl.DateTimeFormat instances per timezone
+      const formatterCache = new Map();
+      function getFormatter(tz) {
+        if (!formatterCache.has(tz)) {
+          formatterCache.set(
+            tz,
+            new Intl.DateTimeFormat("en-US", {
+              timeZone: tz,
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+              timeZoneName: "short",
+            })
+          );
+        }
+        return formatterCache.get(tz);
+      }
+
+      function getLocalParts(tz, utcMs) {
+        const parts = getFormatter(tz).formatToParts(new Date(utcMs));
+        let year = 2026, month = 1, day = 1, hour = 0, minute = 0, tzName = "UTC";
+        for (const p of parts) {
+          if (p.type === "year") year = Number(p.value);
+          else if (p.type === "month") month = Number(p.value);
+          else if (p.type === "day") day = Number(p.value);
+          else if (p.type === "hour") hour = Number(p.value) % 24;
+          else if (p.type === "minute") minute = Number(p.value);
+          else if (p.type === "timeZoneName") tzName = p.value;
+        }
+        const localDateMs = Date.UTC(year, month - 1, day, 0, 0, 0);
+        return { year, month, day, hour, minute, totalMin: hour * 60 + minute, localDateMs, dayDelta: 0, tzName };
+      }
+
+      function classifyHour(hourFloat) {
+        if (hourFloat >= 9 && hourFloat < 18) return "ideal";
+        if ((hourFloat >= 7 && hourFloat < 9) || (hourFloat >= 18 && hourFloat < 21)) return "stretch";
+        return "sleep";
+      }
+
+      const STATUS_RANK = { sleep: 0, stretch: 1, ideal: 2 };
+      function worseStatus(a, b) {
+        return STATUS_RANK[a] <= STATUS_RANK[b] ? a : b;
+      }
+
+      function statusMeta(status) {
+        if (status === "ideal") return { label: "Ideal Work Hours", short: "Ideal", cls: "ideal" };
+        if (status === "stretch") return { label: "Early/Late", short: "Early/Late", cls: "stretch" };
+        return { label: "Sleep Hours", short: "Sleep", cls: "sleep" };
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function formatRange12h(startH, startM, endH, endM) {
+        const sAm = startH >= 12 ? "PM" : "AM";
+        const eAm = endH >= 12 ? "PM" : "AM";
+        const s12 = startH % 12 === 0 ? 12 : startH % 12;
+        const e12 = endH % 12 === 0 ? 12 : endH % 12;
+        if (sAm === eAm) {
+          return `${pad2(s12)}:${pad2(startM)} – ${pad2(e12)}:${pad2(endM)} ${eAm}`;
+        }
+        return `${pad2(s12)}:${pad2(startM)} ${sAm} – ${pad2(e12)}:${pad2(endM)} ${eAm}`;
+      }
+
+      function formatUtcRange(utcMin, durationMin) {
+        const sH = Math.floor(utcMin / 60) % 24;
+        const sM = utcMin % 60;
+        const endTotal = (utcMin + durationMin) % 1440;
+        const eH = Math.floor(endTotal / 60);
+        const eM = endTotal % 60;
+        return `${pad2(sH)}:${pad2(sM)} – ${pad2(eH)}:${pad2(eM)} UTC`;
+      }
+
+      function formatIcsUtcStamp(utcMs) {
+        const d = new Date(utcMs);
+        return (
+          `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}` +
+          `T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`
+        );
+      }
+
+      function parseUrlState() {
+        try {
+          const hashStr = window.location.hash ? window.location.hash.replace(/^#/, "") : "";
+          const searchStr = window.location.search ? window.location.search.replace(/^\?/, "") : "";
+          const raw = hashStr || searchStr;
+          if (!raw || !raw.includes("=")) return null;
+          const params = new URLSearchParams(raw);
+          if (!params.has("c") && !params.has("m") && !params.has("d") && !params.has("dt")) return null;
+          const parsed = {};
+          if (params.has("c")) {
+            const ids = params.get("c").split(",").map((s) => s.trim()).filter((id) => Boolean(resolveCityById(id)));
+            if (ids.length > 0) parsed.cityIds = Array.from(new Set(ids));
+          }
+          if (params.has("m")) {
+            const m = Number(params.get("m"));
+            if (!Number.isNaN(m) && m >= 0 && m <= 1425) parsed.utcMin = Math.round(m / 15) * 15;
+          }
+          if (params.has("d")) {
+            const d = Number(params.get("d"));
+            if ([30, 45, 60].includes(d)) parsed.durationMin = d;
+          }
+          if (params.has("dt") && isValidDateStr(params.get("dt"))) {
+            parsed.dateStr = params.get("dt");
+          }
+          return parsed;
+        } catch {
+          return null;
+        }
+      }
+
+      function buildShareUrl() {
+        const params = new URLSearchParams();
+        params.set("c", state.cityIds.join(","));
+        params.set("m", String(state.utcMin));
+        params.set("d", String(state.durationMin));
+        params.set("dt", state.dateStr);
+        const base = window.location.href.split("#")[0].split("?")[0];
+        return `${base}#${params.toString()}`;
+      }
+
+      function syncUrlHash() {
+        try {
+          const params = new URLSearchParams();
+          params.set("c", state.cityIds.join(","));
+          params.set("m", String(state.utcMin));
+          params.set("d", String(state.durationMin));
+          params.set("dt", state.dateStr);
+          window.history.replaceState(null, "", `#${params.toString()}`);
+        } catch {
+          // ignore sandbox history errors
+        }
+      }
+
+      function loadState() {
+        let base = { ...DEFAULT_STATE, cityIds: [...DEFAULT_STATE.cityIds], dateStr: getTodayDateStr() };
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const validIds = Array.isArray(parsed.cityIds)
+              ? parsed.cityIds.filter((id) => Boolean(resolveCityById(id)))
+              : [];
+            if (validIds.length > 0) base.cityIds = Array.from(new Set(validIds));
+            if (typeof parsed.utcMin === "number" && parsed.utcMin >= 0 && parsed.utcMin <= 1425) {
+              base.utcMin = Math.round(parsed.utcMin / 15) * 15;
+            }
+            if ([30, 45, 60].includes(parsed.durationMin)) {
+              base.durationMin = parsed.durationMin;
+            }
+            if (isValidDateStr(parsed.dateStr)) {
+              base.dateStr = parsed.dateStr;
+            }
+          }
+        } catch {
+          // ignore storage errors
+        }
+        const fromUrl = parseUrlState();
+        if (fromUrl) {
+          base = { ...base, ...fromUrl };
+        }
+        return base;
+      }
+
+      function saveState(updateHash = true) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // ignore storage quota/sandbox issues
+        }
+        if (updateHash) syncUrlHash();
+      }
+
+      let state = loadState();
+      let lastAddedCityId = null;
+      let toastTimer = null;
+      let undoSnapshot = null;
+
+      function getActiveCities() {
+        return state.cityIds.map((id) => resolveCityById(id)).filter(Boolean);
+      }
+
+      function evaluateSlot(cities, utcMin, durationMin) {
+        const baseMs = getBaseUtcMs();
+        const startMs = baseMs + utcMin * 60000;
+        const endMs = startMs + durationMin * 60000;
+        // Evaluate last minute inside the slot so 17:00-18:00 is Ideal while 17:45-18:45 is Stretch
+        const endCheckMs = endMs - 60000;
+
+        let idealCount = 0;
+        let stretchCount = 0;
+        let sleepCount = 0;
+        let rawPoints = 0;
+        let rankScore = 0;
+
+        const homeStart = cities.length > 0 ? getLocalParts(cities[0].tz, startMs) : null;
+        const homeDateMs = homeStart ? homeStart.localDateMs : baseMs;
+
+        const details = cities.map((city) => {
+          const start = getLocalParts(city.tz, startMs);
+          const end = getLocalParts(city.tz, endMs);
+          const endCheck = getLocalParts(city.tz, endCheckMs);
+
+          // Anchor dayDelta (+1d / -1d) to the first/home city instead of UTC
+          start.dayDelta = Math.round((start.localDateMs - homeDateMs) / 86400000);
+          end.dayDelta = Math.round((end.localDateMs - homeDateMs) / 86400000);
+
+          const startHourFloat = start.totalMin / 60;
+          const endCheckHourFloat = endCheck.totalMin / 60;
+          const startStatus = classifyHour(startHourFloat);
+          const endStatus = classifyHour(endCheckHourFloat);
+          const status = worseStatus(startStatus, endStatus);
+
+          if (status === "ideal") {
+            idealCount++;
+            rawPoints += 100;
+            const middayBonus = Math.max(0, 12 - Math.abs(startHourFloat - 13) * 2);
+            rankScore += 1080 + middayBonus;
+          } else if (status === "stretch") {
+            stretchCount++;
+            rawPoints += 58;
+            const worstDist = Math.max(
+              startHourFloat < 9 ? 9 - startHourFloat : Math.max(0, startHourFloat - 18),
+              endCheckHourFloat < 9 ? 9 - endCheckHourFloat : Math.max(0, endCheckHourFloat - 18)
+            );
+            rankScore += 420 - worstDist * 30;
+          } else {
+            sleepCount++;
+            rawPoints += 0;
+            const deepNightPenalty = startHourFloat >= 1 && startHourFloat <= 5.5 ? 120 : 40;
+            rankScore -= deepNightPenalty;
+          }
+
+          return { city, start, end, status };
+        });
+
+        const fairnessPct = cities.length > 0 ? Math.round(rawPoints / cities.length) : 0;
+        return {
+          utcMin,
+          startMs,
+          endMs,
+          idealCount,
+          stretchCount,
+          sleepCount,
+          total: cities.length,
+          fairnessPct,
+          rankScore,
+          details,
+        };
+      }
+
+      function findGoldenSlots(cities, durationMin) {
+        const all = [];
+        for (let m = 0; m <= 1425; m += 15) {
+          all.push(evaluateSlot(cities, m, durationMin));
+        }
+        all.sort((a, b) => b.rankScore - a.rankScore || a.utcMin - b.utcMin);
+
+        const picked = [];
+        for (const cand of all) {
+          const tooClose = picked.some((p) => {
+            const diff = Math.abs(p.utcMin - cand.utcMin);
+            return Math.min(diff, 1440 - diff) < 60;
+          });
+          if (!tooClose) {
+            picked.push(cand);
+            if (picked.length === 3) break;
+          }
+        }
+        return picked;
+      }
+
+      // Build cached 24-hour strip classes for each city (indexed by UTC hour 0..23)
+      const cityStripCache = new Map();
+      function getCityStripHours(tz) {
+        const cacheKey = `${state.dateStr}|${tz}`;
+        if (!cityStripCache.has(cacheKey)) {
+          const baseMs = getBaseUtcMs();
+          const hours = [];
+          for (let h = 0; h < 24; h++) {
+            const p = getLocalParts(tz, baseMs + h * 3600000);
+            hours.push({
+              localHour: p.hour,
+              status: classifyHour(p.totalMin / 60),
+            });
+          }
+          cityStripCache.set(cacheKey, hours);
+        }
+        return cityStripCache.get(cacheKey);
+      }
+
+      function buildInviteSummary(evalResult) {
+        const utcStr = formatUtcRange(state.utcMin, state.durationMin);
+        const humanDate = formatHumanDate(state.dateStr);
+        const lines = [
+          `📅 Global Team Meeting (${state.durationMin} min) · ${humanDate}`,
+          `🌐 ${utcStr} · ${evalResult.idealCount}/${evalResult.total} Ideal (${evalResult.fairnessPct}%)`,
+        ];
+        for (const d of evalResult.details) {
+          const range = formatRange12h(d.start.hour, d.start.minute, d.end.hour, d.end.minute);
+          const delta = d.start.dayDelta > 0 ? ` (+${d.start.dayDelta}d)` : d.start.dayDelta < 0 ? ` (${d.start.dayDelta}d)` : "";
+          const meta = statusMeta(d.status);
+          lines.push(`• ${d.city.name}: ${range} ${d.start.tzName}${delta} [${meta.short}]`);
+        }
+        return lines.join("\n");
+      }
+
+      function buildGoogleCalendarUrl(evalResult, summaryText) {
+        const startStamp = formatIcsUtcStamp(evalResult.startMs);
+        const endStamp = formatIcsUtcStamp(evalResult.endMs);
+        const params = new URLSearchParams({
+          action: "TEMPLATE",
+          text: `Global Team Meeting (${state.durationMin} min)`,
+          dates: `${startStamp}/${endStamp}`,
+          details: summaryText,
+        });
+        return `https://calendar.google.com/calendar/render?${params.toString()}`;
+      }
+
+      function downloadIcsFile(evalResult, summaryText) {
+        const startStamp = formatIcsUtcStamp(evalResult.startMs);
+        const endStamp = formatIcsUtcStamp(evalResult.endMs);
+        const dtStamp = formatIcsUtcStamp(Date.now());
+        const uid = `overlapsync-${startStamp}-${Math.random().toString(36).slice(2, 8)}@micro-apps`;
+        const escapedDesc = summaryText.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+        const icsLines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//Micro Apps//OverlapSync//EN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          "BEGIN:VEVENT",
+          `UID:${uid}`,
+          `DTSTAMP:${dtStamp}`,
+          `DTSTART:${startStamp}`,
+          `DTEND:${endStamp}`,
+          `SUMMARY:Global Team Meeting (${state.durationMin} min)`,
+          `DESCRIPTION:${escapedDesc}`,
+          "END:VEVENT",
+          "END:VCALENDAR",
+        ];
+        const blob = new Blob([icsLines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `meeting-${state.dateStr}-${pad2(Math.floor(state.utcMin / 60))}${pad2(state.utcMin % 60)}utc.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("✓ Downloaded .ics calendar invite!");
+      }
+
+      // DOM refs
+      const fairnessBanner = document.getElementById("fairness-banner");
+      const fairnessPctEl = document.getElementById("fairness-pct");
+      const fairnessHeadlineEl = document.getElementById("fairness-headline");
+      const fairnessSubEl = document.getElementById("fairness-sub");
+      const bestOverlapBtn = document.getElementById("best-overlap-btn");
+      const utcDisplayEl = document.getElementById("utc-window-display");
+      const meetingDateEl = document.getElementById("meeting-date");
+      const utcSlider = document.getElementById("utc-slider");
+      const durBtns = Array.from(document.querySelectorAll(".dur-btn"));
+      const quickPillsEl = document.getElementById("quick-city-pills");
+      const citySelectEl = document.getElementById("city-select");
+      const addCityBtn = document.getElementById("add-city-btn");
+      const tzSearchInput = document.getElementById("tz-search-input");
+      const tzSearchResults = document.getElementById("tz-search-results");
+      const teamCountLabel = document.getElementById("team-count-label");
+      const lanesListEl = document.getElementById("lanes-list");
+      const goldenSlotsGrid = document.getElementById("golden-slots-grid");
+      const inviteSummaryEl = document.getElementById("invite-summary-text");
+      const copyInviteBtn = document.getElementById("copy-invite-btn");
+      const downloadIcsBtn = document.getElementById("download-ics-btn");
+      const gcalLinkEl = document.getElementById("gcal-link");
+      const copyShareLinkBtn = document.getElementById("copy-share-link-btn");
+      const copyToastEl = document.getElementById("copy-toast");
+      const resetTeamBtn = document.getElementById("reset-team-btn");
+
+      let lastEvalNow = null;
+
+      function showToast(msg, options = {}) {
+        const { duration = 2600, undoLabel = null, onUndo = null } = options;
+        copyToastEl.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        copyToastEl.appendChild(span);
+        if (undoLabel && typeof onUndo === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-undo-btn";
+          btn.setAttribute("data-testid", "toast-undo-btn");
+          btn.textContent = undoLabel;
+          btn.addEventListener("click", () => {
+            onUndo();
+            copyToastEl.classList.remove("show");
+          });
+          copyToastEl.appendChild(btn);
+        }
+        copyToastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          copyToastEl.classList.remove("show");
+        }, duration);
+      }
+
+      async function copyTextSafe(text, successMsg) {
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+        if (!copied) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            copied = Boolean(document.execCommand("copy"));
+            document.body.removeChild(ta);
+          } catch {
+            copied = false;
+          }
+        }
+        if (copied) {
+          showToast(successMsg);
+        } else {
+          showToast("⚠ Clipboard blocked — select & copy manually");
+        }
+        return copied;
+      }
+
+      function renderTzSearchDropdown() {
+        const q = tzSearchInput.value.trim().toLowerCase();
+        if (!q) {
+          tzSearchResults.classList.remove("open");
+          tzSearchResults.innerHTML = "";
+          return;
+        }
+        const matches = SEARCHABLE_ZONES.filter(
+          (z) => !state.cityIds.includes(z.id) && z.searchKey.includes(q)
+        ).slice(0, 12);
+
+        tzSearchResults.innerHTML = "";
+        if (matches.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "tz-search-item";
+          empty.style.color = "#94a3b8";
+          empty.textContent = "No matching time zones found";
+          tzSearchResults.appendChild(empty);
+        } else {
+          matches.forEach((z) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tz-search-item";
+            btn.setAttribute("role", "option");
+            btn.innerHTML = `<span>${escapeHtml(z.name)} (${escapeHtml(z.region)})</span><span class="tz-search-sub">${escapeHtml(z.tz)}</span>`;
+            btn.addEventListener("click", () => {
+              addCity(z.id);
+              tzSearchInput.value = "";
+              tzSearchResults.classList.remove("open");
+            });
+            tzSearchResults.appendChild(btn);
+          });
+        }
+        tzSearchResults.classList.add("open");
+      }
+
+      function render() {
+        const cities = getActiveCities();
+        const evalNow = evaluateSlot(cities, state.utcMin, state.durationMin);
+        lastEvalNow = evalNow;
+        const goldenSlots = findGoldenSlots(cities, state.durationMin);
+
+        // 1. Sync slider, date picker & UTC display
+        utcSlider.value = String(state.utcMin);
+        meetingDateEl.value = state.dateStr;
+        utcDisplayEl.textContent = formatUtcRange(state.utcMin, state.durationMin);
+        durBtns.forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.dur) === state.durationMin);
+        });
+
+        // 2. Fairness Banner
+        fairnessPctEl.textContent = `${evalNow.fairnessPct}%`;
+        fairnessBanner.classList.remove("tier-mid", "tier-low");
+        let badgeTag = "Golden Window!";
+        if (evalNow.idealCount === evalNow.total) {
+          badgeTag = "Golden Window!";
+        } else if (evalNow.sleepCount === 0 && evalNow.idealCount >= Math.ceil(evalNow.total * 0.6)) {
+          badgeTag = "Golden Window!";
+        } else if (evalNow.fairnessPct >= 62) {
+          fairnessBanner.classList.add("tier-mid");
+          badgeTag = "Workable";
+        } else {
+          fairnessBanner.classList.add("tier-low");
+          badgeTag = "Off-Hours";
+        }
+        fairnessHeadlineEl.textContent = `${evalNow.idealCount}/${evalNow.total} Ideal · ${badgeTag}`;
+        fairnessSubEl.textContent = `${evalNow.idealCount} ideal · ${evalNow.stretchCount} early/late · ${evalNow.sleepCount} sleeping`;
+
+        // 3. Add City Picker & Quick Pills
+        const available = CITY_CATALOG.filter((c) => !state.cityIds.includes(c.id));
+        const quickAvailable = QUICK_ORDER.map((id) => available.find((c) => c.id === id))
+          .filter(Boolean)
+          .slice(0, 4);
+
+        quickPillsEl.innerHTML = "";
+        quickAvailable.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-pill";
+          btn.textContent = `+ ${c.name}`;
+          btn.dataset.cityId = c.id;
+          btn.setAttribute("data-testid", `quick-add-${c.id}`);
+          btn.addEventListener("click", () => addCity(c.id));
+          quickPillsEl.appendChild(btn);
+        });
+
+        const prevSelected = citySelectEl.value;
+        citySelectEl.innerHTML = "";
+        if (available.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Use search for 400+ zones";
+          citySelectEl.appendChild(opt);
+          addCityBtn.disabled = true;
+        } else {
+          available.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c.id;
+            opt.textContent = `${c.name} (${c.region})`;
+            citySelectEl.appendChild(opt);
+          });
+          if (available.some((c) => c.id === prevSelected)) {
+            citySelectEl.value = prevSelected;
+          }
+          addCityBtn.disabled = false;
+        }
+
+        teamCountLabel.textContent = `${cities.length} ${cities.length === 1 ? "city" : "cities"}`;
+
+        // 4. City Lanes
+        const needleLeftPct = (state.utcMin / 1440) * 100;
+        const needleWidthPct = Math.max(2.2, (state.durationMin / 1440) * 100);
+        const overflowsMidnight = needleLeftPct + needleWidthPct > 100;
+        const primaryWidthPct = overflowsMidnight ? 100 - needleLeftPct : needleWidthPct;
+        const wrappedWidthPct = overflowsMidnight ? needleLeftPct + needleWidthPct - 100 : 0;
+
+        lanesListEl.innerHTML = "";
+        evalNow.details.forEach((item) => {
+          const { city, start, end, status } = item;
+          const meta = statusMeta(status);
+          const lane = document.createElement("div");
+          lane.className = `city-lane status-${status}${lastAddedCityId === city.id ? " just-added" : ""}`;
+          lane.setAttribute("data-testid", "city-lane");
+          lane.setAttribute("data-city-id", city.id);
+          lane.setAttribute("data-city-name", city.name);
+          lane.setAttribute("data-status", status);
+
+          const rangeText = formatRange12h(start.hour, start.minute, end.hour, end.minute);
+          const deltaBadge =
+            start.dayDelta > 0
+              ? `<span class="day-delta" data-testid="day-delta">+${start.dayDelta} day</span>`
+              : start.dayDelta < 0
+                ? `<span class="day-delta" data-testid="day-delta">${start.dayDelta} day</span>`
+                : "";
+
+          const stripHours = getCityStripHours(city.tz);
+          const cellsHtml = stripHours
+            .map((h) => {
+              const isMajor = h.localHour % 6 === 0;
+              const isMinor = !isMajor && h.localHour % 3 === 0;
+              const tickClass = isMajor ? " major-tick" : isMinor ? " minor-tick" : "";
+              const label = isMajor || isMinor ? h.localHour : "";
+              return `<div class="heat-cell ${h.status}${tickClass}" title="${escapeHtml(city.name)} ${pad2(h.localHour)}:00 local">${label}</div>`;
+            })
+            .join("");
+
+          const wrappedNeedleHtml = overflowsMidnight
+            ? `<div class="time-needle-window wrapped" data-testid="wrapped-needle" style="left:0%;width:${wrappedWidthPct.toFixed(3)}%;"></div>`
+            : "";
+
+          lane.innerHTML = `
+            <div class="lane-header">
+              <div class="lane-city">
+                <span class="city-name">${escapeHtml(city.name)}</span>
+                <span class="city-tz-abbr">${escapeHtml(start.tzName)}</span>
+                ${deltaBadge}
+              </div>
+              <div class="lane-right">
+                <span class="local-time" data-testid="local-time">${rangeText}</span>
+                <span class="status-pill ${meta.cls}" data-testid="status-pill">${meta.label}</span>
+                <button type="button" class="btn-remove" data-testid="remove-city-${escapeHtml(city.id)}" title="Remove ${escapeHtml(city.name)}" ${cities.length <= 1 ? "disabled" : ""}>×</button>
+              </div>
+            </div>
+            <div class="heat-strip-wrap" data-testid="heat-strip" title="Click anywhere on timeline to jump">
+              <div class="heat-cells">${cellsHtml}</div>
+              <div class="time-needle-window" style="left:${needleLeftPct.toFixed(3)}%;width:${primaryWidthPct.toFixed(3)}%;"></div>
+              ${wrappedNeedleHtml}
+            </div>
+          `;
+
+          const removeBtn = lane.querySelector(".btn-remove");
+          if (removeBtn) {
+            removeBtn.addEventListener("click", () => removeCity(city.id));
+          }
+
+          const stripWrap = lane.querySelector(".heat-strip-wrap");
+          if (stripWrap) {
+            stripWrap.addEventListener("click", (ev) => {
+              const rect = stripWrap.getBoundingClientRect();
+              const ratio = Math.max(0, Math.min(0.999, (ev.clientX - rect.left) / rect.width));
+              const clickedMin = Math.min(1425, Math.round((ratio * 1440) / 15) * 15);
+              setUtcMin(clickedMin);
+            });
+          }
+
+          lanesListEl.appendChild(lane);
+        });
+        lastAddedCityId = null;
+
+        // 5. Recommended Golden Slots
+        goldenSlotsGrid.innerHTML = "";
+        goldenSlots.forEach((slot, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `slot-chip${slot.utcMin === state.utcMin ? " active" : ""}`;
+          btn.setAttribute("data-testid", `golden-slot-${idx}`);
+          btn.dataset.utcMin = String(slot.utcMin);
+          btn.innerHTML = `
+            <div class="slot-time">${formatUtcRange(slot.utcMin, state.durationMin).replace(" UTC", "")}</div>
+            <div class="slot-meta">${slot.idealCount}/${slot.total} Ideal · ${slot.fairnessPct}%</div>
+          `;
+          btn.addEventListener("click", () => setUtcMin(slot.utcMin));
+          goldenSlotsGrid.appendChild(btn);
+        });
+
+        // 6. Invite Summary Preview & Calendar Links
+        const summaryText = buildInviteSummary(evalNow);
+        inviteSummaryEl.textContent = summaryText;
+        gcalLinkEl.href = buildGoogleCalendarUrl(evalNow, summaryText);
+      }
+
+      function setUtcMin(min) {
+        state.utcMin = Math.max(0, Math.min(1425, Math.round(min / 15) * 15));
+        saveState();
+        render();
+      }
+
+      function addCity(cityId) {
+        if (!cityId || state.cityIds.includes(cityId) || !resolveCityById(cityId)) return;
+        state.cityIds.push(cityId);
+        lastAddedCityId = cityId;
+        saveState();
+        render();
+      }
+
+      function removeCity(cityId) {
+        if (state.cityIds.length <= 1) return;
+        state.cityIds = state.cityIds.filter((id) => id !== cityId);
+        saveState();
+        render();
+      }
+
+      // Wire events
+      utcSlider.addEventListener("input", (e) => {
+        setUtcMin(Number(e.target.value));
+      });
+
+      meetingDateEl.addEventListener("change", (e) => {
+        const val = e.target.value;
+        if (isValidDateStr(val)) {
+          state.dateStr = val;
+          cityStripCache.clear();
+          saveState();
+          render();
+        }
+      });
+
+      durBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.durationMin = Number(btn.dataset.dur);
+          saveState();
+          render();
+        });
+      });
+
+      addCityBtn.addEventListener("click", () => {
+        if (citySelectEl.value) addCity(citySelectEl.value);
+      });
+
+      tzSearchInput.addEventListener("input", renderTzSearchDropdown);
+      tzSearchInput.addEventListener("focus", renderTzSearchDropdown);
+      tzSearchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          tzSearchResults.classList.remove("open");
+        } else if (e.key === "Enter") {
+          const first = tzSearchResults.querySelector("button.tz-search-item");
+          if (first) {
+            e.preventDefault();
+            first.click();
+          }
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!tzSearchInput.contains(e.target) && !tzSearchResults.contains(e.target)) {
+          tzSearchResults.classList.remove("open");
+        }
+      });
+
+      bestOverlapBtn.addEventListener("click", () => {
+        const cities = getActiveCities();
+        const bestSlots = findGoldenSlots(cities, state.durationMin);
+        if (bestSlots.length > 0) {
+          setUtcMin(bestSlots[0].utcMin);
+          showToast(`★ Jumped to best overlap (${bestSlots[0].fairnessPct}% fair)`);
+        }
+      });
+
+      copyInviteBtn.addEventListener("click", () => {
+        copyTextSafe(inviteSummaryEl.textContent || "", "✓ Invite summary copied!");
+      });
+
+      downloadIcsBtn.addEventListener("click", () => {
+        if (lastEvalNow) {
+          downloadIcsFile(lastEvalNow, inviteSummaryEl.textContent || "");
+        }
+      });
+
+      copyShareLinkBtn.addEventListener("click", () => {
+        const url = buildShareUrl();
+        syncUrlHash();
+        copyTextSafe(url, "✓ Shareable link copied!");
+      });
+
+      resetTeamBtn.addEventListener("click", () => {
+        undoSnapshot = {
+          cityIds: [...state.cityIds],
+          utcMin: state.utcMin,
+          durationMin: state.durationMin,
+          dateStr: state.dateStr,
+        };
+        state = { ...DEFAULT_STATE, cityIds: [...DEFAULT_STATE.cityIds], dateStr: getTodayDateStr() };
+        cityStripCache.clear();
+        saveState();
+        render();
+        showToast("Reset to starter 4-city team", {
+          duration: 6000,
+          undoLabel: "Undo",
+          onUndo: () => {
+            if (!undoSnapshot) return;
+            state = { ...undoSnapshot, cityIds: [...undoSnapshot.cityIds] };
+            cityStripCache.clear();
+            saveState();
+            render();
+            undoSnapshot = null;
+          },
+        });
+      });
+
+      // Expose lightweight helper for automated testing/demos if needed
+      window.__overlapsync = {
+        getState: () => ({ ...state }),
+        setUtcMin,
+        addCity,
+        evaluateSlot: () => lastEvalNow,
+      };
+
+      render();
+    })();
+  </script>
+
+<!-- microapps-footer-start -->
+<style>
+  .ma-brand-footer {
+    max-width: 1180px;
+    margin: 22px auto 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .ma-brand-footer--dark {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, rgba(9, 13, 22, 0.9), rgba(15, 23, 42, 0.88));
+    color: #e2e8f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ma-brand-footer--light {
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #f8fafc;
+    color: #1e293b;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .ma-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .ma-brand-sub { font-weight: 500; opacity: 0.78; }
+  .ma-brand-links { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ma-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ma-brand-footer--dark .ma-brand-link {
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+  }
+  .ma-brand-footer--dark .ma-brand-link:hover { background: rgba(56, 189, 248, 0.2); }
+  .ma-brand-footer--light .ma-brand-link {
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .ma-brand-footer--light .ma-brand-link:hover { background: #e2e8f0; }
+  @media (max-width: 640px) {
+    .ma-brand-link { min-height: 42px; padding: 8px 14px; }
+  }
+  @media print {
+    .ma-brand-footer { display: none !important; }
+  }
+</style>
+<footer class="ma-brand-footer ma-brand-footer--dark" data-brand="MicroApps">
+  <div class="ma-brand-left">
+    <span>Micro Apps</span>
+    <span class="ma-brand-sub">· 100% Free · Zero Login · Runs Offline</span>
+  </div>
+  <div class="ma-brand-links">
+    <a class="ma-brand-link" href="../../index.html">← All Micro Apps</a>
+    <a class="ma-brand-link" href="https://github.com/alejandrolechuga/micro-apps/blob/main/apps/meeting_timezone_overlap/index.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+  </div>
+</footer>
+<!-- microapps-footer-end -->
+</body>
+</html>
